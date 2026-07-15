@@ -14,6 +14,7 @@ import {DesktopSearch} from '#/view/shell/desktop/Search'
 import {SidebarTrendingTopics} from '#/view/shell/desktop/SidebarTrendingTopics'
 import {
   atoms as a,
+  tokens,
   useGutters,
   useLayoutBreakpoints,
   useTheme,
@@ -30,7 +31,9 @@ import {
   APP_QR_CARD_WIDTH,
   AppQrCard,
 } from '#/features/appQrCard'
+import {NewsFeedRightRail} from '#/features/newsFeed/components/NewsFeedRightRail'
 import {SidebarLiveEventFeedsBanner} from '#/features/liveEvents/components/SidebarLiveEventFeedsBanner'
+import {NewsroomRightRail} from '#/features/newsrooms/components/NewsroomRightRail'
 
 function useWebQueryParams() {
   const navigation = useNavigation()
@@ -88,6 +91,49 @@ export function DesktopRightNav({
   const right = windowWidth / 2 + translateX + outerWidth
   const qrCardOverlaps =
     windowWidth - APP_QR_CARD_MARGIN - APP_QR_CARD_WIDTH < right
+  // The news surfaces swap the default search/feeds column for their own
+  // rails, each cross-linking the other.
+  const railContent =
+    routeName === 'Newsroom' ? (
+      <NewsroomRightRail />
+    ) : routeName === 'NewsFeed' ? (
+      <NewsFeedRightRail />
+    ) : null
+
+  if (railContent) {
+    return (
+      <View
+        style={[
+          {
+            // The rail's modules carry their own px_lg edge padding and 2xl
+            // top padding (they are shared with the Explore screen), so back
+            // those out of the shell gutters to keep the rail's content
+            // aligned with the other right columns.
+            paddingTop: 0,
+            paddingBottom: gutters.paddingBottom,
+            paddingLeft: gutters.paddingLeft - tokens.space.lg,
+          },
+          a.pr_2xs,
+          web({
+            position: 'fixed',
+            left: '50%',
+            transform: [
+              {
+                translateX:
+                  300 + (centerColumnOffset ? CENTER_COLUMN_OFFSET : 0),
+              },
+              ...a.scrollbar_offset.transform,
+            ],
+            width: width + gutters.paddingLeft + 2,
+            maxHeight: '100vh',
+          }),
+        ]}>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {railContent}
+        </ScrollView>
+      </View>
+    )
+  }
 
   return (
     <View

@@ -300,7 +300,7 @@ let PostFeed = ({
   headerOffset?: number
   progressViewOffset?: number
   desktopFixedHeightOffset?: number
-  ListHeaderComponent?: () => React.ReactElement
+  ListHeaderComponent?: React.ReactElement | (() => React.ReactElement)
   extraData?: Record<string, unknown>
   savedFeedConfig?: app.bsky.actor.defs.SavedFeed
   initialNumToRender?: number

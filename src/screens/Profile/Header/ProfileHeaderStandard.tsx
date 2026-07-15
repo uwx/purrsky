@@ -45,6 +45,8 @@ import {
   Check_Stroke2_Corner0_Rounded as Check,
   DoubleCheck_Stroke2_Corner0_Rounded as DoubleCheck,
 } from '#/components/icons/Check'
+import {Globe_Stroke2_Corner0_Rounded as Globe} from '#/components/icons/Globe'
+import {Newspaper2_Stroke2_Corner2_Rounded as NewsroomIcon} from '#/components/icons/Newspaper2'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {
   KnownFollowers,
@@ -65,6 +67,7 @@ import {ProfileHeaderLinks} from '#/features/profileLinks'
 import {type app} from '#/lexicons'
 import {GermButton, isGermButtonShown} from '../components/GermButton'
 import {ProfileHeaderDisplayName} from './DisplayName'
+import {getNewsroomPublisherByDidOrHandle} from '#/features/newsrooms/publishers'
 import {EditProfileDialog} from './EditProfileDialog'
 import {ProfileHeaderHandle} from './Handle'
 import {ProfileHeaderMetrics} from './Metrics'
@@ -465,6 +468,9 @@ export function HeaderStandardButtons({
       }
     }
   }
+  // Featured publishers get a shortcut from their profile to their curated
+  // "newsroom" page (the RSS front page plus their conversation).
+  const curatedPublisher = getNewsroomPublisherByDidOrHandle(profile.did)
 
   const onPressFollow = () => {
     playHaptic.confirm()
@@ -523,6 +529,19 @@ export function HeaderStandardButtons({
 
   return (
     <>
+      {curatedPublisher && (
+        <Link
+          testID="profileHeaderNewsroomButton"
+          to={`/newsroom/${profile.did}`}
+          label={_(msg`Visit the ${curatedPublisher.displayName} newsroom`)}
+          size="small"
+          color="secondary">
+          <ButtonIcon icon={NewsroomIcon} />
+          <ButtonText>
+            <Trans>Newsroom</Trans>
+          </ButtonText>
+        </Link>
+      )}
       {isMe ? (
         <>
           <Button

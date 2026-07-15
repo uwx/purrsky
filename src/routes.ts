@@ -29,6 +29,8 @@ export const router = new Router<AllNavigatableRoutes>({
   Drive: '/drive',
   DriveEditor: '/drive/new',
   DriveItem: '/:name/drive/:rkey',
+  NewsFeed: '/news',
+  Newsroom: ['/newsroom/:name', '/newsroom'],
   // moderation
   Moderation: '/moderation',
   ModerationInbox: '/moderation/inbox',

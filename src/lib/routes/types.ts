@@ -55,6 +55,8 @@ export type CommonNavigatorParams = {
    * of the author's repos holds it: the space's, or the public one.
    */
   DriveItem: {name: string; rkey: string; private?: boolean | '1'}
+  NewsFeed: undefined
+  Newsroom: {name?: string}
   Moderation: undefined
   ModerationInbox: {
     tab?: ModerationInboxTab

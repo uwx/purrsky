@@ -155,6 +155,7 @@ import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
 import {TileAppScreen} from '#/features/tiles/screens/TileAppScreen'
 import {useLogAppQrOpen} from '#/features/appQrCard/useLogAppQrOpen'
 import {PostImageScreen} from '#/features/postImage'
+import {NewsroomScreen} from '#/features/newsrooms/NewsroomScreen'
 import {router} from '#/routes'
 
 function deferredNamedScreen<
@@ -495,6 +496,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="EmojiPack"
         getComponent={() => EmojiPackScreen}
         options={{title: title(msg`Emoji pack`)}}
+      />
+      <Stack.Screen
+        name="Newsroom"
+        getComponent={() => NewsroomScreen}
+        options={{title: title(msg`Mu Newsrooms`), requireAuth: true}}
       />
       <Stack.Screen
         name="Moderation"

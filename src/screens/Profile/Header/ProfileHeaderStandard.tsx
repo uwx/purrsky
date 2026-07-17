@@ -67,7 +67,7 @@ import {ProfileHeaderLinks} from '#/features/profileLinks'
 import {type app} from '#/lexicons'
 import {GermButton, isGermButtonShown} from '../components/GermButton'
 import {ProfileHeaderDisplayName} from './DisplayName'
-import {getNewsroomPublisherByDidOrHandle} from '#/features/newsrooms/publishers'
+import {getNewsroomPublisherByDid} from '#/features/newsrooms/publishers'
 import {EditProfileDialog} from './EditProfileDialog'
 import {ProfileHeaderHandle} from './Handle'
 import {ProfileHeaderMetrics} from './Metrics'
@@ -470,7 +470,7 @@ export function HeaderStandardButtons({
   }
   // Featured publishers get a shortcut from their profile to their curated
   // "newsroom" page (the RSS front page plus their conversation).
-  const curatedPublisher = getNewsroomPublisherByDidOrHandle(profile.did)
+  const newsroomPublisher = getNewsroomPublisherByDid(profile.did)
 
   const onPressFollow = () => {
     playHaptic.confirm()
@@ -529,11 +529,13 @@ export function HeaderStandardButtons({
 
   return (
     <>
-      {curatedPublisher && (
+      {newsroomPublisher && (
         <Link
           testID="profileHeaderNewsroomButton"
           to={`/newsroom/${profile.did}`}
-          label={_(msg`Visit the ${curatedPublisher.displayName} newsroom`)}
+          label={_(
+            msg`Visit the ${profile.displayName || sanitizeHandle(profile.handle)} newsroom`,
+          )}
           size="small"
           color="secondary">
           <ButtonIcon icon={NewsroomIcon} />

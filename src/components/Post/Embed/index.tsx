@@ -68,6 +68,7 @@ import {
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {app} from '#/lexicons'
+import {NewsroomLinkChip} from '#/features/newsrooms/components/NewsroomLinkChip'
 import * as bsky from '#/types/bsky'
 export {PostPoll} from '#/features/pollblue/components/PostPoll'
 import {
@@ -355,6 +356,8 @@ function MediaEmbed({
             postText={postRecord?.text}
             postFacets={postRecord?.facets}
           />
+          {/* EUROSKY: links a post to the newsroom of the org it links to. */}
+          <NewsroomLinkChip url={embed.view.external.uri} style={[a.mt_xs]} />
         </ContentHider>
       )
     }

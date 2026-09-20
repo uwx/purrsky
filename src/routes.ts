@@ -30,6 +30,9 @@ export const router = new Router<AllNavigatableRoutes>({
   DriveEditor: '/drive/new',
   DriveItem: '/:name/drive/:rkey',
   NewsFeed: '/news',
+  // Matched before the publisher route, whose `:name` would otherwise swallow
+  // `/newsroom/explore`.
+  NewsroomExplore: '/newsroom/explore',
   Newsroom: ['/newsroom/:name', '/newsroom'],
   // moderation
   Moderation: '/moderation',

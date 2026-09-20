@@ -42,6 +42,12 @@ export type ScreenProps = React.ComponentProps<typeof View> & {
   minimalShell?: boolean
   /** Skip the centered desktop-width borders for immersive content. */
   fullBleed?: boolean
+  /**
+   * Skips the fixed center-column edges, for a screen that lays its content out
+   * at another width and draws its own frame (e.g. the newsroom explore
+   * spread, which reaches into the right column).
+   */
+  noCenterBorders?: boolean
 }
 
 /**
@@ -52,6 +58,7 @@ export const Screen = memo(function Screen({
   noInsetTop,
   minimalShell = false,
   fullBleed = false,
+  noCenterBorders = false,
   ...props
 }: ScreenProps) {
   const {top} = useSafeAreaInsets()
@@ -62,7 +69,7 @@ export const Screen = memo(function Screen({
 
   return (
     <>
-      {IS_WEB && !fullBleed && !isWithinSplitView ? (
+      {IS_WEB && !fullBleed && !noCenterBorders && !isWithinSplitView ? (
         <WebCenterBorders />
       ) : !fullBleed && gtMobile && !isWithinSplitView ? (
         <NativeCenterBorders />

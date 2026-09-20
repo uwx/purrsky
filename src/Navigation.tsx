@@ -155,6 +155,7 @@ import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
 import {TileAppScreen} from '#/features/tiles/screens/TileAppScreen'
 import {useLogAppQrOpen} from '#/features/appQrCard/useLogAppQrOpen'
 import {PostImageScreen} from '#/features/postImage'
+import {NewsroomExploreScreen} from '#/features/newsrooms/explore'
 import {NewsroomScreen} from '#/features/newsrooms/NewsroomScreen'
 import {router} from '#/routes'
 
@@ -501,6 +502,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="Newsroom"
         getComponent={() => NewsroomScreen}
         options={{title: title(msg`Mu Newsrooms`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="NewsroomExplore"
+        getComponent={() => NewsroomExploreScreen}
+        options={{title: title(msg`Explore Newsrooms`), requireAuth: true}}
       />
       <Stack.Screen
         name="Moderation"

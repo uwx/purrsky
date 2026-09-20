@@ -75,7 +75,13 @@ export function DesktopRightNav({
   const {width: windowWidth} = useWindowDimensions()
   const [height, setHeight] = useState(0)
 
-  if (!rightNavVisible || isMessagesRelatedScreen) {
+  /*
+   * The newsroom explore spread lays itself out across the center and right
+   * columns, so the shell leaves the right column to it.
+   */
+  const isNewsroomExplore = routeName === 'NewsroomExplore'
+
+  if (!rightNavVisible || isMessagesRelatedScreen || isNewsroomExplore) {
     return null
   }
 

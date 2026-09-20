@@ -33,6 +33,7 @@ import {
 } from '#/features/appQrCard'
 import {NewsFeedRightRail} from '#/features/newsFeed/components/NewsFeedRightRail'
 import {SidebarLiveEventFeedsBanner} from '#/features/liveEvents/components/SidebarLiveEventFeedsBanner'
+import {NewsroomArticleRightRail} from '#/features/newsrooms/article/NewsroomArticleRightRail'
 import {NewsroomRightRail} from '#/features/newsrooms/components/NewsroomRightRail'
 
 function useWebQueryParams() {
@@ -102,6 +103,8 @@ export function DesktopRightNav({
   const railContent =
     routeName === 'Newsroom' ? (
       <NewsroomRightRail />
+    ) : routeName === 'NewsroomArticle' ? (
+      <NewsroomArticleRightRail />
     ) : routeName === 'NewsFeed' ? (
       <NewsFeedRightRail />
     ) : null

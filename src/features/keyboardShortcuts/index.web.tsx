@@ -350,6 +350,9 @@ export function KeyboardShortcuts() {
       case 'h':
         void navigateToPath('/')
         break
+      case 'w':
+        void navigate('NewsroomExplore')
+        break
       case 'e':
         void navigateToPath('/search')
         break

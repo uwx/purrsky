@@ -72,6 +72,10 @@ import {
   Apps_Filled_Corner0_Rounded as AppsFilledIcon,
   Apps_Stroke2_Corner0_Rounded as AppsIcon,
 } from '#/components/icons/Apps'
+import {
+  Newspaper_Filled_Corner2_Rounded as NewspaperFilledIcon,
+  Newspaper_Stroke2_Corner2_Rounded as NewspaperIcon,
+} from '#/components/icons/Newspaper'
 import {ArrowBoxLeft_Stroke2_Corner0_Rounded as LeaveIcon} from '#/components/icons/Arrow'
 import {
   Bell_Filled_Corner0_Rounded as BellFilledIcon,
@@ -555,7 +559,14 @@ interface NavItemProps {
 const APPS_ROUTES = ['Apps', 'TileApp']
 /** The Drive list, the paste editor and an item's own page. */
 const DRIVE_ROUTES = ['Drive', 'DriveItem', 'DriveEditor']
-
+/** Every route of the news hub, so its nav item stays lit across its tabs. */
+const NEWS_HUB_ROUTES = [
+  'NewsFeed',
+  'NewsroomLocal',
+  'NewsroomDirectory',
+  'Newsroom',
+  'NewsroomArticle',
+]
 function NavItem({
   beta,
   count,
@@ -568,6 +579,7 @@ function NavItem({
   navItem,
   relatedRoutes,
   onNavigateTab,
+  relatedRoutes,
 }: NavItemProps) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -598,9 +610,8 @@ function NavItem({
       ? getTabState(navigationState, tab) !== TabState.Outside
       : isCurrent
   const isRelated =
-    !exactMatch &&
-    (currentRouteInfo.name.startsWith(pathName) ||
-      !!relatedRoutes?.includes(currentRouteInfo.name))
+    currentRouteInfo.name.startsWith(pathName) ||
+    !!relatedRoutes?.includes(currentRouteInfo.name)
   const navigation = useNavigation<NavigationProp>()
   const onPressWrapped = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
@@ -889,6 +900,17 @@ export function DesktopLeftNav({
             icons={{
               inactive: HomeIcon,
               active: HomeFilledIcon,
+            }}
+          />
+          <NavItem
+            label={l`Newsrooms`}
+            href="/newsroom/explore"
+            navItem="news"
+            relatedRoutes={NEWS_HUB_ROUTES}
+            minimal={leftNavMinimal}
+            icons={{
+              inactive: NewspaperIcon,
+              active: NewspaperFilledIcon,
             }}
           />
           {/* EUROSKY: the tiles the account has installed. */}

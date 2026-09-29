@@ -31,7 +31,6 @@ import {
   APP_QR_CARD_WIDTH,
   AppQrCard,
 } from '#/features/appQrCard'
-import {NewsFeedRightRail} from '#/features/newsFeed/components/NewsFeedRightRail'
 import {SidebarLiveEventFeedsBanner} from '#/features/liveEvents/components/SidebarLiveEventFeedsBanner'
 import {NewsroomArticleRightRail} from '#/features/newsrooms/article/NewsroomArticleRightRail'
 import {NewsroomRightRail} from '#/features/newsrooms/components/NewsroomRightRail'
@@ -77,10 +76,15 @@ export function DesktopRightNav({
   const [height, setHeight] = useState(0)
 
   /*
-   * The newsroom explore spread lays itself out across the center and right
-   * columns, so the shell leaves the right column to it.
+   * The newsroom hub pages lay themselves out across the center and right
+   * columns, so the shell leaves the right column to them. The news feed
+   * keeps a right column but draws it itself (see `NewsFeedRailColumn`).
    */
-  const isNewsroomExplore = routeName === 'NewsroomExplore'
+  const isNewsroomExplore =
+    routeName === 'NewsroomExplore' ||
+    routeName === 'NewsroomLocal' ||
+    routeName === 'NewsroomDirectory' ||
+    routeName === 'NewsFeed'
 
   if (!rightNavVisible || isMessagesRelatedScreen || isNewsroomExplore) {
     return null
@@ -105,8 +109,6 @@ export function DesktopRightNav({
       <NewsroomRightRail />
     ) : routeName === 'NewsroomArticle' ? (
       <NewsroomArticleRightRail />
-    ) : routeName === 'NewsFeed' ? (
-      <NewsFeedRightRail />
     ) : null
 
   if (railContent) {

@@ -58,6 +58,7 @@ import {BetaTag} from '#/components/BetaTag'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {Divider} from '#/components/Divider'
+import {Newspaper_Stroke2_Corner2_Rounded as Newspaper} from '#/components/icons/Newspaper'
 import {Apps_Stroke2_Corner0_Rounded as AppsIcon} from '#/components/icons/Apps'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRightIcon} from '#/components/icons/Arrow'
 import {
@@ -431,6 +432,12 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
     setDrawerOpen(false)
   }, [navigation, setDrawerOpen, ax])
 
+  const onPressNews = useCallback(() => {
+    ax.metric('nav:click', {item: 'news', surface: 'drawer'})
+    navigation.navigate('NewsroomExplore')
+    setDrawerOpen(false)
+  }, [navigation, setDrawerOpen, ax])
+
   const onPressBookmarks = useCallback(() => {
     ax.metric('nav:click', {item: 'saved', surface: 'drawer'})
     if (IS_WEB) navigation.dispatch(getTabNavigationAction('Bookmarks'))
@@ -507,6 +514,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
             <HomeMenuItem isActive={isAtHome} onPress={onPressHome} />
             {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
             <DriveMenuItem onPress={onPressDrive} />
+            <NewsMenuItem onPress={onPressNews} />
             <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
             <NotificationsMenuItem
               isActive={isAtNotifications}
@@ -839,6 +847,20 @@ let DriveMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
   )
 }
 DriveMenuItem = memo(DriveMenuItem)
+
+let NewsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
+  const {_} = useLingui()
+  const t = useTheme()
+
+  return (
+    <MenuItem
+      icon={<Newspaper style={[t.atoms.text]} width={iconWidth} />}
+      label={_(msg`Newsrooms`)}
+      onPress={onPress}
+    />
+  )
+}
+NewsMenuItem = memo(NewsMenuItem)
 
 let BookmarksMenuItem = ({
   isActive,

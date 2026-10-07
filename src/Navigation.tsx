@@ -155,12 +155,10 @@ import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
 import {TileAppScreen} from '#/features/tiles/screens/TileAppScreen'
 import {useLogAppQrOpen} from '#/features/appQrCard/useLogAppQrOpen'
 import {PostImageScreen} from '#/features/postImage'
+import {NewsSettingsScreen} from '#/features/newsFeed/NewsSettingsScreen'
 import {NewsroomArticleScreen} from '#/features/newsrooms/article/NewsroomArticleScreen'
 import {NewsroomDirectoryScreen} from '#/features/newsrooms/directory'
-import {
-  NewsroomExploreScreen,
-  NewsroomLocalScreen,
-} from '#/features/newsrooms/explore'
+import {NewsroomExploreScreen} from '#/features/newsrooms/explore'
 import {NewsroomScreen} from '#/features/newsrooms/NewsroomScreen'
 import {router} from '#/routes'
 
@@ -504,6 +502,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{title: title(msg`Emoji pack`)}}
       />
       <Stack.Screen
+        name="NewsSettings"
+        getComponent={() => NewsSettingsScreen}
+        options={{title: title(msg`News settings`), requireAuth: true}}
+      />
+      <Stack.Screen
         name="Newsroom"
         getComponent={() => NewsroomScreen}
         options={{title: title(msg`Mu News`), requireAuth: true}}
@@ -511,12 +514,10 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="NewsroomExplore"
         getComponent={() => NewsroomExploreScreen}
-        options={{title: title(msg`Latest News`), requireAuth: true}}
-      />
-      <Stack.Screen
-        name="NewsroomLocal"
-        getComponent={() => NewsroomLocalScreen}
-        options={{title: title(msg`Local News`), requireAuth: true}}
+        options={{
+          title: title(msg`${BRAND.name} News`),
+          requireAuth: true,
+        }}
       />
       <Stack.Screen
         name="NewsroomDirectory"

@@ -56,9 +56,9 @@ export type CommonNavigatorParams = {
    */
   DriveItem: {name: string; rkey: string; private?: boolean | '1'}
   NewsFeed: undefined
+  NewsSettings: undefined
   Newsroom: {name?: string}
   NewsroomExplore: undefined
-  NewsroomLocal: undefined
   NewsroomDirectory: undefined
   NewsroomArticle: {
     url: string

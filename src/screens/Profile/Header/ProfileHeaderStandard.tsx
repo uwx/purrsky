@@ -63,6 +63,11 @@ import {TealNowPlaying} from '#/features/TealNowPlaying'
 import {IS_IOS, IS_NATIVE} from '#/env'
 import {InviteFriendsDialog} from '#/features/inviteFriends'
 import {useActorStatus} from '#/features/liveNow'
+import {
+  findNewsroom,
+  newsroomPath,
+  useNewsrooms,
+} from '#/features/newsrooms/newsrooms'
 import {ProfileHeaderLinks} from '#/features/profileLinks'
 import {type app} from '#/lexicons'
 import {GermButton, isGermButtonShown} from '../components/GermButton'
@@ -470,7 +475,10 @@ export function HeaderStandardButtons({
   }
   // Featured publishers get a shortcut from their profile to their curated
   // "newsroom" page (the RSS front page plus their conversation).
-  const newsroomPublisher = getNewsroomPublisherByDid(profile.did)
+  /* An account that is one of the news aggregator's outlets has a newsroom. */
+  const {newsrooms} = useNewsrooms()
+
+  const newsroom = findNewsroom(newsrooms, profile.did)
 
   const onPressFollow = () => {
     playHaptic.confirm()
@@ -529,10 +537,10 @@ export function HeaderStandardButtons({
 
   return (
     <>
-      {newsroomPublisher && (
+      {newsroom && (
         <Link
           testID="profileHeaderNewsroomButton"
-          to={`/newsroom/${profile.did}`}
+          to={newsroomPath(newsroom)}
           label={_(
             msg`Visit the ${sanitizeDisplayName(
               profile.displayName || profile.handle,

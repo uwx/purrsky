@@ -32,6 +32,8 @@ import {
   AppQrCard,
 } from '#/features/appQrCard'
 import {SidebarLiveEventFeedsBanner} from '#/features/liveEvents/components/SidebarLiveEventFeedsBanner'
+import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
+import {NewsFeedRightRail as LegacyNewsFeedRightRail} from '#/features/newsFeed/legacy/NewsFeedRightRail'
 import {NewsroomArticleRightRail} from '#/features/newsrooms/article/NewsroomArticleRightRail'
 import {NewsroomRightRail} from '#/features/newsrooms/components/NewsroomRightRail'
 
@@ -81,10 +83,11 @@ export function DesktopRightNav({
    * keeps a right column but draws it itself (see `NewsFeedRailColumn`).
    */
   const isNewsroomExplore =
-    routeName === 'NewsroomExplore' ||
-    routeName === 'NewsroomDirectory' ||
-    routeName === 'NewsFeed' ||
-    routeName === 'NewsSettings'
+    NEWS_V2_ENABLED &&
+    (routeName === 'NewsroomExplore' ||
+      routeName === 'NewsroomDirectory' ||
+      routeName === 'NewsFeed' ||
+      routeName === 'NewsSettings')
 
   if (!rightNavVisible || isMessagesRelatedScreen || isNewsroomExplore) {
     return null
@@ -107,6 +110,10 @@ export function DesktopRightNav({
   const railContent =
     routeName === 'Newsroom' ? (
       <NewsroomRightRail />
+    ) : !NEWS_V2_ENABLED ? (
+      routeName === 'NewsFeed' ? (
+        <LegacyNewsFeedRightRail />
+      ) : null
     ) : routeName === 'NewsroomArticle' ? (
       <NewsroomArticleRightRail />
     ) : null

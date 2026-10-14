@@ -145,6 +145,7 @@ import {useActorStatus} from '#/features/liveNow'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {type app} from '#/lexicons'
 import {router} from '#/routes'
 import {useHiddenAccountsElsewhere} from '#/storage/hooks/hidden-accounts-elsewhere'
@@ -903,10 +904,10 @@ export function DesktopLeftNav({
             }}
           />
           <NavItem
-            label={l`Newsrooms`}
-            href="/newsroom/explore"
+            label={NEWS_V2_ENABLED ? l`Newsrooms` : l`News`}
+            href={NEWS_V2_ENABLED ? '/newsroom/explore' : '/news'}
             navItem="news"
-            relatedRoutes={NEWS_HUB_ROUTES}
+            relatedRoutes={NEWS_V2_ENABLED ? NEWS_HUB_ROUTES : undefined}
             minimal={leftNavMinimal}
             icons={{
               inactive: NewspaperIcon,

@@ -110,6 +110,7 @@ import {useActorStatus} from '#/features/liveNow'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 
 const iconWidth = 26
 type SecondarySidebarTab =
@@ -434,7 +435,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
 
   const onPressNews = useCallback(() => {
     ax.metric('nav:click', {item: 'news', surface: 'drawer'})
-    navigation.navigate('NewsroomExplore')
+    navigation.navigate(NEWS_V2_ENABLED ? 'NewsroomExplore' : 'NewsFeed')
     setDrawerOpen(false)
   }, [navigation, setDrawerOpen, ax])
 
@@ -855,7 +856,7 @@ let NewsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
   return (
     <MenuItem
       icon={<Newspaper style={[t.atoms.text]} width={iconWidth} />}
-      label={_(msg`Newsrooms`)}
+      label={NEWS_V2_ENABLED ? _(msg`Newsrooms`) : _(msg`News`)}
       onPress={onPress}
     />
   )

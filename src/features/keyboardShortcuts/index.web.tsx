@@ -11,6 +11,7 @@ import {atoms as a, useTheme} from '#/alf'
 import * as Dialog from '#/components/Dialog'
 import {Text} from '#/components/Typography'
 import {handleOverlayNavigation} from '#/features/keyboardShortcuts/overlayNavigation.web'
+import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {goBack, navigate, navigateToPath} from '#/Navigation'
 import {router} from '#/routes'
 import {listenOpenKeyboardShortcuts} from './events'
@@ -351,7 +352,7 @@ export function KeyboardShortcuts() {
         void navigateToPath('/')
         break
       case 'w':
-        void navigate('NewsroomExplore')
+        void navigate(NEWS_V2_ENABLED ? 'NewsroomExplore' : 'NewsFeed')
         break
       case 'e':
         void navigateToPath('/search')

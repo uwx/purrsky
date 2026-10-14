@@ -155,10 +155,13 @@ import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
 import {TileAppScreen} from '#/features/tiles/screens/TileAppScreen'
 import {useLogAppQrOpen} from '#/features/appQrCard/useLogAppQrOpen'
 import {PostImageScreen} from '#/features/postImage'
+import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
+import {NewsFeedScreen as LegacyNewsFeedScreen} from '#/features/newsFeed/legacy/NewsFeedScreen'
 import {NewsSettingsScreen} from '#/features/newsFeed/NewsSettingsScreen'
 import {NewsroomArticleScreen} from '#/features/newsrooms/article/NewsroomArticleScreen'
 import {NewsroomDirectoryScreen} from '#/features/newsrooms/directory'
 import {NewsroomExploreScreen} from '#/features/newsrooms/explore'
+import {NewsroomScreen as LegacyNewsroomScreen} from '#/features/newsrooms/legacy/NewsroomScreen'
 import {NewsroomScreen} from '#/features/newsrooms/NewsroomScreen'
 import {router} from '#/routes'
 
@@ -502,18 +505,36 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{title: title(msg`Emoji pack`)}}
       />
       <Stack.Screen
+        name="NewsFeed"
+        getComponent={() =>
+          NEWS_V2_ENABLED ? NewsFeedScreen : LegacyNewsFeedScreen
+        }
+        options={{title: title(msg`News`), requireAuth: true}}
+      />
+      <Stack.Screen
         name="NewsSettings"
-        getComponent={() => NewsSettingsScreen}
+        getComponent={() =>
+          NEWS_V2_ENABLED ? NewsSettingsScreen : NotFoundScreen
+        }
         options={{title: title(msg`News settings`), requireAuth: true}}
       />
       <Stack.Screen
         name="Newsroom"
-        getComponent={() => NewsroomScreen}
-        options={{title: title(msg`Mu News`), requireAuth: true}}
+        getComponent={() =>
+          NEWS_V2_ENABLED ? NewsroomScreen : LegacyNewsroomScreen
+        }
+        options={{
+          title: NEWS_V2_ENABLED
+            ? title(msg`${BRAND.name} News`)
+            : title(msg`${BRAND.name} Newsrooms`),
+          requireAuth: true,
+        }}
       />
       <Stack.Screen
         name="NewsroomExplore"
-        getComponent={() => NewsroomExploreScreen}
+        getComponent={() =>
+          NEWS_V2_ENABLED ? NewsroomExploreScreen : NotFoundScreen
+        }
         options={{
           title: title(msg`${BRAND.name} News`),
           requireAuth: true,
@@ -521,12 +542,16 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       />
       <Stack.Screen
         name="NewsroomDirectory"
-        getComponent={() => NewsroomDirectoryScreen}
+        getComponent={() =>
+          NEWS_V2_ENABLED ? NewsroomDirectoryScreen : NotFoundScreen
+        }
         options={{title: title(msg`Newsrooms`), requireAuth: true}}
       />
       <Stack.Screen
         name="NewsroomArticle"
-        getComponent={() => NewsroomArticleScreen}
+        getComponent={() =>
+          NEWS_V2_ENABLED ? NewsroomArticleScreen : NotFoundScreen
+        }
         options={{title: title(msg`Article`), requireAuth: true}}
       />
       <Stack.Screen

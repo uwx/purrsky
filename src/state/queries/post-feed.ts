@@ -82,7 +82,7 @@ export type FeedDescriptor =
   | `posts|${PostsUriList}`
   | 'seen'
   | `newsfeed|${string}`
-  | `newsroom|${string}`
+  | `frontpage|${string}`
   | 'demo'
 export interface FeedParams {
   mergeFeedEnabled?: boolean
@@ -580,8 +580,8 @@ function createApi({
     })
   } else if (feedDesc === 'seen') {
     return new SeenPostsFeedAPI({client})
-  } else if (feedDesc.startsWith('newsroom')) {
-    // A newsroom page merges its publisher account and reporters the same way
+  } else if (feedDesc.startsWith('frontpage')) {
+    // A frontpage merges its publisher account and reporters the same way
     // the news feed merges its sources: round-robin across author feeds.
     const [__, dids] = feedDesc.split('|')
     return new NewsFeedAPI({client, dids: dids ? dids.split(',') : []})

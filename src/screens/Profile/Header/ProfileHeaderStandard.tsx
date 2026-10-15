@@ -46,7 +46,7 @@ import {
   DoubleCheck_Stroke2_Corner0_Rounded as DoubleCheck,
 } from '#/components/icons/Check'
 import {Globe_Stroke2_Corner0_Rounded as Globe} from '#/components/icons/Globe'
-import {Newspaper2_Stroke2_Corner2_Rounded as NewsroomIcon} from '#/components/icons/Newspaper2'
+import {Newspaper2_Stroke2_Corner2_Rounded as FrontpageIcon} from '#/components/icons/Newspaper2'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {
   KnownFollowers,
@@ -61,6 +61,7 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {TealNowPlaying} from '#/features/TealNowPlaying'
 import {IS_IOS, IS_NATIVE} from '#/env'
+import {useProfileFrontpagePath} from '#/features/frontpages/useProfileFrontpagePath'
 import {InviteFriendsDialog} from '#/features/inviteFriends'
 import {useActorStatus} from '#/features/liveNow'
 import {
@@ -478,7 +479,7 @@ export function HeaderStandardButtons({
   /* An account that is one of the news aggregator's outlets has a newsroom. */
   const {newsrooms} = useNewsrooms()
 
-  const newsroom = findNewsroom(newsrooms, profile.did)
+  const frontpagePath = useProfileFrontpagePath(newsrooms, profile.did)
 
   const onPressFollow = () => {
     playHaptic.confirm()
@@ -537,21 +538,21 @@ export function HeaderStandardButtons({
 
   return (
     <>
-      {newsroom && (
+      {frontpagePath && (
         <Link
-          testID="profileHeaderNewsroomButton"
-          to={newsroomPath(newsroom)}
+          testID="profileHeaderFrontpageButton"
+          to={frontpagePath}
           label={_(
             msg`Visit the ${sanitizeDisplayName(
               profile.displayName || profile.handle,
               moderation.ui('displayName'),
-            )} newsroom`,
+            )} frontpage`,
           )}
           size="small"
           color="secondary">
-          <ButtonIcon icon={NewsroomIcon} />
+          <ButtonIcon icon={FrontpageIcon} />
           <ButtonText>
-            <Trans>Newsroom</Trans>
+            <Trans>Frontpage</Trans>
           </ButtonText>
         </Link>
       )}

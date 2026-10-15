@@ -17,7 +17,7 @@ import {
   getPublisherName,
   NEWSROOM_PUBLISHERS,
   type NewsroomPublisher,
-} from '#/features/newsrooms/publishers'
+} from '#/features/frontpages/legacy/publishers'
 import {type app} from '#/lexicons'
 
 /**

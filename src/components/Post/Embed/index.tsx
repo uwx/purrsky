@@ -67,6 +67,10 @@ import {
 } from '#/features/tokimeki/parse'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {matchCustomEmbed} from '#/features/customEmbeds/registry'
+import {FrontpageLinkChip as AggregatorFrontpageLinkChip} from '#/features/frontpages/components/FrontpageLinkChip'
+import {NewsroomLinkChip as LegacyFrontpageLinkChip} from '#/features/frontpages/legacy/NewsroomLinkChip'
+import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {app} from '#/lexicons'
 import {NewsroomLinkChip} from '#/features/newsrooms/components/NewsroomLinkChip'
 import * as bsky from '#/types/bsky'
@@ -86,6 +90,11 @@ import {ModeratedListEmbed} from './ListEmbed'
 import {PostPlaceholder as PostPlaceholderText} from './PostPlaceholder'
 import {type CommonProps, type EmbedProps, PostEmbedViewContext} from './types'
 import {VideoEmbed} from './VideoEmbed'
+
+/** Picked once per build: the news hub's chip reads the aggregator's outlets. */
+const FrontpageLinkChip = NEWS_V2_ENABLED
+  ? AggregatorFrontpageLinkChip
+  : LegacyFrontpageLinkChip
 
 export {PostEmbedViewContext} from './types'
 
@@ -356,8 +365,8 @@ function MediaEmbed({
             postText={postRecord?.text}
             postFacets={postRecord?.facets}
           />
-          {/* EUROSKY: links a post to the newsroom of the org it links to. */}
-          <NewsroomLinkChip url={embed.view.external.uri} style={[a.mt_xs]} />
+          {/* EUROSKY: links a post to the frontpage of the org it links to. */}
+          <FrontpageLinkChip url={embed.view.external.uri} style={[a.mt_xs]} />
         </ContentHider>
       )
     }

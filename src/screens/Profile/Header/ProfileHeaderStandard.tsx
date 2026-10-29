@@ -67,13 +67,11 @@ import {useActorStatus} from '#/features/liveNow'
 import {
   findNewsroom,
   newsroomPath,
-  useNewsrooms,
 } from '#/features/newsrooms/newsrooms'
 import {ProfileHeaderLinks} from '#/features/profileLinks'
 import {type app} from '#/lexicons'
 import {GermButton, isGermButtonShown} from '../components/GermButton'
 import {ProfileHeaderDisplayName} from './DisplayName'
-import {getNewsroomPublisherByDid} from '#/features/newsrooms/publishers'
 import {EditProfileDialog} from './EditProfileDialog'
 import {ProfileHeaderHandle} from './Handle'
 import {ProfileHeaderMetrics} from './Metrics'
@@ -476,10 +474,7 @@ export function HeaderStandardButtons({
   }
   // Featured publishers get a shortcut from their profile to their curated
   // "newsroom" page (the RSS front page plus their conversation).
-  /* An account that is one of the news aggregator's outlets has a newsroom. */
-  const {newsrooms} = useNewsrooms()
-
-  const frontpagePath = useProfileFrontpagePath(newsrooms, profile.did)
+  const frontpagePath = useProfileFrontpagePath(profile)
 
   const onPressFollow = () => {
     playHaptic.confirm()

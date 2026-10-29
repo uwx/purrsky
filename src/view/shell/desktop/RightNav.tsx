@@ -6,7 +6,12 @@ import {Trans} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
 import {FEEDBACK_FORM_URL, HELP_DESK_URL} from '#/lib/constants'
+
 import {userStyle} from '#/lib/userstyles'
+
+import {useNavigationState} from '@react-navigation/native'
+
+import {getCurrentRoute} from '#/lib/routes/helpers'
 import {useSession} from '#/state/session'
 import {useLogoVariant} from '#/view/icons/useLogoVariant'
 import {DesktopFeeds} from '#/view/shell/desktop/Feeds'
@@ -66,6 +71,13 @@ export function DesktopRightNav({
   const {hasSession, currentAccount} = useSession()
   const logoVariant = useLogoVariant()
   const gutters = useGutters(['base', 0, 'base', 'wide'])
+  const frontpageView = useNavigationState(state =>
+    state
+      ? (getCurrentRoute(state).params as {view?: string} | undefined)?.view
+      : undefined,
+  )
+  const isPublicationSpread =
+    routeName === 'Frontpage' && frontpageView !== 'conversation'
   const isSearchScreen = routeName === 'Search'
   const isMessagesRelatedScreen = routeName.startsWith('Messages')
   const webqueryParams = useWebQueryParams()
@@ -89,7 +101,12 @@ export function DesktopRightNav({
       routeName === 'NewsFeed' ||
       routeName === 'NewsSettings')
 
-  if (!rightNavVisible || isMessagesRelatedScreen || isNewsExplore) {
+  if (
+    !rightNavVisible ||
+    isMessagesRelatedScreen ||
+    isNewsExplore ||
+    isPublicationSpread
+  ) {
     return null
   }
 

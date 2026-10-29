@@ -15,6 +15,11 @@ import {
   PublicationScreen,
   PublicationStatus,
 } from '../PublicationScreen'
+import {
+  PublicationConversation,
+  PublicationScreen,
+  PublicationStatus,
+} from '../PublicationScreen'
 import {NewsroomRightRail} from './NewsroomRightRail'
 import {NewsroomSwitcher} from './NewsroomSwitcher'
 import {
@@ -47,7 +52,43 @@ export function NewsroomScreen({route, navigation}: Props) {
       navigation.setParams({name: publication.slug})
   }, [name, publication, navigation])
 
+<<<<<<< HEAD
   if (lookUpHandle && named.isLoading) return <PublicationLoading view={view} />
+  if (!publication)
+||||||| parent of 2cb449a8b2 (editorial profiles)
+  // "The conversation" merges the publisher account and its reporters,
+  // round-robin across their author feeds (see NewsFeedAPI).
+  const feed =
+    `newsroom|${getPublisherFeedDids(publisher).join(',')}` as FeedDescriptor
+
+  if (resolvingName) {
+=======
+  if (lookUpHandle && named.isLoading)
+>>>>>>> 2cb449a8b2 (editorial profiles)
+    return (
+<<<<<<< HEAD
+      <PublicationStatus>
+        <Text>
+          <Trans>There is no newsroom here.</Trans>
+        </Text>
+      </PublicationStatus>
+||||||| parent of 2cb449a8b2 (editorial profiles)
+      <Layout.Screen testID="newsroomScreen">
+        <Layout.Center style={[a.flex_1, a.justify_center, a.align_center]}>
+          <Loader size="xl" />
+        </Layout.Center>
+      </Layout.Screen>
+=======
+      <PublicationStatus>
+        <Loader size="xl" />
+      </PublicationStatus>
+>>>>>>> 2cb449a8b2 (editorial profiles)
+    )
+<<<<<<< HEAD
+||||||| parent of 2cb449a8b2 (editorial profiles)
+  }
+
+=======
   if (!publication)
     return (
       <PublicationStatus>
@@ -56,6 +97,7 @@ export function NewsroomScreen({route, navigation}: Props) {
         </Text>
       </PublicationStatus>
     )
+>>>>>>> 2cb449a8b2 (editorial profiles)
   return (
     <PublicationScreen
       key={publication.slug}

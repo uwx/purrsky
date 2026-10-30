@@ -96,6 +96,35 @@ import {
   SectionResizeBar,
   SectionToolbar,
 } from './Section'
+import {
+  addSection,
+  articleSize,
+  type Curation,
+  defaultCuration,
+  endsWithOwnPosts,
+  fillFeeds,
+  isOwnPostUri,
+  layoutSections,
+  moveSection,
+  ownRoom,
+  pinnedUris,
+  pinStory,
+  type PlacedSection,
+  type PlacedSlot,
+  placeStory,
+  referenceKind,
+  removeSection,
+  setArticleSize,
+  setCover,
+  setSectionFill,
+  setSectionKind,
+  setSectionLength,
+  setStarterPackView,
+  splitSection,
+  starterPackView,
+  unpinStory,
+  updateSection,
+} from './curation'
 import {InsertSlotButton, SlotPicker, type SlotStep} from './SlotPicker'
 import {
   SortableStories,
@@ -378,7 +407,9 @@ export function EditorialFrontpage({
       <ArticleControls
         article={article}
         dragHandle={
-          <StoryDragHandle uri={article.item.uri} title={article.title} />
+          canPin ? (
+            <StoryDragHandle uri={article.item.uri} title={article.title} />
+          ) : null
         }
         size={card ? undefined : size}
         lead={lead}
@@ -390,6 +421,20 @@ export function EditorialFrontpage({
               onChange={view =>
                 changeCuration(current =>
                   setStarterPackView(current, article.item.uri, view),
+                )
+              }
+            />
+          ) : !isResourceItem(article) ? (
+            <PinToggle
+              pinned={slot.pinned}
+              canPin={canPin}
+              title={article.title}
+              disabled={disabled}
+              onChange={pin =>
+                changeCuration(value =>
+                  pin
+                    ? pinStory(value, section.id, article.item.uri)
+                    : unpinStory(value, article.item.uri),
                 )
               }
             />

@@ -564,6 +564,7 @@ const DRIVE_ROUTES = ['Drive', 'DriveItem', 'DriveEditor']
 const NEWS_HUB_ROUTES = [
   'NewsFeed',
   'NewsSettings',
+  'NewsOutlets',
   'OutletDirectory',
   'Frontpage',
   'NewsArticle',

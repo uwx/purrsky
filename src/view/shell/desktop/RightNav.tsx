@@ -97,6 +97,7 @@ export function DesktopRightNav({
   const isNewsExplore =
     NEWS_V2_ENABLED &&
     (routeName === 'NewsExplore' ||
+      routeName === 'NewsOutlets' ||
       routeName === 'OutletDirectory' ||
       routeName === 'NewsFeed' ||
       routeName === 'NewsSettings')

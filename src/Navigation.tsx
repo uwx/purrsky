@@ -160,6 +160,7 @@ import {FrontpageScreen} from '#/features/frontpages/FrontpageScreen'
 import {NewsroomScreen as LegacyFrontpageScreen} from '#/features/frontpages/legacy/NewsroomScreen'
 import {NewsArticleScreen} from '#/features/news/article/NewsArticleScreen'
 import {NewsExploreScreen} from '#/features/news/explore'
+import {NewsOutletsScreen} from '#/features/news/outlets'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {NewsFeedScreen as LegacyNewsFeedScreen} from '#/features/newsFeed/legacy/NewsFeedScreen'
 import {NewsSettingsScreen} from '#/features/newsFeed/NewsSettingsScreen'
@@ -539,6 +540,13 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
           title: title(msg`${BRAND.name} News`),
           requireAuth: true,
         }}
+      />
+      <Stack.Screen
+        name="NewsOutlets"
+        getComponent={() =>
+          NEWS_V2_ENABLED ? NewsOutletsScreen : NotFoundScreen
+        }
+        options={{title: title(msg`Outlets`), requireAuth: true}}
       />
       <Stack.Screen
         name="OutletDirectory"

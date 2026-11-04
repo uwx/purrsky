@@ -77,7 +77,9 @@ export function DesktopRightNav({
       : undefined,
   )
   const isPublicationSpread =
-    routeName === 'Frontpage' && frontpageView !== 'conversation'
+    NEWS_V2_ENABLED &&
+    routeName === 'Frontpage' &&
+    frontpageView !== 'conversation'
   const isSearchScreen = routeName === 'Search'
   const isMessagesRelatedScreen = routeName.startsWith('Messages')
   const webqueryParams = useWebQueryParams()

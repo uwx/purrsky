@@ -100,6 +100,9 @@ export function DesktopRightNav({
     NEWS_V2_ENABLED &&
     (routeName === 'NewsExplore' ||
       routeName === 'NewsOutlets' ||
+      routeName === 'Supplements' ||
+      routeName === 'SupplementNew' ||
+      routeName === 'Supplement' ||
       routeName === 'OutletDirectory' ||
       routeName === 'NewsFeed' ||
       routeName === 'NewsSettings')

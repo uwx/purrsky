@@ -97,11 +97,13 @@ import {
   SectionToolbar,
 } from './Section'
 import {
+  addFeaturedFeeds,
   addSection,
   articleSize,
   type Curation,
   defaultCuration,
   endsWithOwnPosts,
+  featuredFeeds,
   fillFeeds,
   isOwnPostUri,
   layoutSections,
@@ -123,8 +125,11 @@ import {
   splitSection,
   starterPackView,
   unpinStory,
+  updateFeaturedFeeds,
   updateSection,
 } from './curation'
+import {EmptySlot} from './EmptySlot'
+import {FeaturedFeedsSlot} from './FeaturedFeeds'
 import {InsertSlotButton, SlotPicker, type SlotStep} from './SlotPicker'
 import {
   SortableStories,
@@ -424,17 +429,14 @@ export function EditorialFrontpage({
                 )
               }
             />
-          ) : !isResourceItem(article) ? (
+          ) : isArticleItem(article) && !slot.pinned ? (
             <PinToggle
-              pinned={slot.pinned}
               canPin={canPin}
               title={article.title}
               disabled={disabled}
-              onChange={pin =>
+              onPin={() =>
                 changeCuration(value =>
-                  pin
-                    ? pinStory(value, section.id, article.item.uri)
-                    : unpinStory(value, article.item.uri),
+                  pinStory(value, section.id, article.item.uri),
                 )
               }
             />

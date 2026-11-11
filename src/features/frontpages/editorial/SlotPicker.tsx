@@ -185,7 +185,86 @@ export function SlotPicker({
         onSelect={onSelect}
         onSaveFeatured={onSaveFeatured}
       />
-    </Dialog.Outer>
+    )
+  return <ChooseKind control={control} onSplit={onSplit} onChoose={setStep} />
+}
+
+/** The first step: what kind of thing goes in the spot. */
+function ChooseKind({
+  control,
+  onSplit,
+  onChoose,
+}: {
+  control: Dialog.DialogControlProps
+  onSplit?: () => void
+  onChoose: (step: 'posts' | 'featured') => void
+}) {
+  const t = useTheme()
+  const {t: l} = useLingui()
+  const options = [
+    {
+      step: 'posts' as const,
+      testID: 'chooseFrontpagePost',
+      icon: PostIcon,
+      title: l`Post`,
+      description: l`One of your posts, a feed or a starter pack`,
+    },
+    {
+      step: 'featured' as const,
+      testID: 'chooseFrontpageFeaturedFeeds',
+      icon: FeedsIcon,
+      title: l`Featured feeds`,
+      description: l`Several feeds together in one card`,
+    },
+  ]
+  return (
+    <Dialog.ScrollableInner
+      label={l`Add to front page`}
+      style={web({maxWidth: 560})}>
+      <View testID="frontpageSlotKinds" style={[a.gap_md]}>
+        <StepHeading title={l`Add to front page`} />
+        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+          <Trans>Choose how to fill this slot.</Trans>
+        </Text>
+        <View style={[a.gap_sm]}>
+          {options.map(option => (
+            <Pressable
+              key={option.step}
+              testID={option.testID}
+              accessibilityRole="button"
+              accessibilityLabel={option.title}
+              accessibilityHint={option.description}
+              onPress={() => onChoose(option.step)}
+              style={({pressed}) => [
+                a.flex_row,
+                a.align_center,
+                a.gap_md,
+                a.p_md,
+                a.rounded_md,
+                a.border,
+                t.atoms.border_contrast_low,
+                pressed && t.atoms.bg_contrast_25,
+              ]}>
+              <option.icon size="lg" fill={t.atoms.text.color} />
+              <View style={[a.flex_1, a.gap_2xs]}>
+                <Text style={[a.text_md, a.font_semi_bold]}>
+                  {option.title}
+                </Text>
+                <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                  {option.description}
+                </Text>
+              </View>
+              <ChevronIcon
+                size="sm"
+                fill={t.atoms.text_contrast_medium.color}
+              />
+            </Pressable>
+          ))}
+        </View>
+        {onSplit && <SplitRow control={control} onSplit={onSplit} />}
+      </View>
+      <Dialog.Close />
+    </Dialog.ScrollableInner>
   )
 }
 
@@ -201,6 +280,7 @@ function SlotDialogSteps({
   pinned: pinnedSlots,
   automatic,
   postsOnly = false,
+  onBack,
   onSplit,
   onSelect,
   onSaveFeatured,

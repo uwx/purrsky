@@ -412,9 +412,7 @@ export function EditorialFrontpage({
       <ArticleControls
         article={article}
         dragHandle={
-          canPin ? (
-            <StoryDragHandle uri={article.item.uri} title={article.title} />
-          ) : null
+          <StoryDragHandle uri={article.item.uri} title={article.title} />
         }
         size={card ? undefined : size}
         lead={lead}
@@ -431,7 +429,6 @@ export function EditorialFrontpage({
             />
           ) : isArticleItem(article) && !slot.pinned ? (
             <PinToggle
-              canPin={canPin}
               title={article.title}
               disabled={disabled}
               onPin={() =>

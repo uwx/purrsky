@@ -189,7 +189,7 @@ export function SlotPicker({
   return <ChooseKind control={control} onSplit={onSplit} onChoose={setStep} />
 }
 
-/** The first step: what kind of thing goes in the spot. */
+/** The first step: which component goes in the spot. */
 function ChooseKind({
   control,
   onSplit,
@@ -197,7 +197,7 @@ function ChooseKind({
 }: {
   control: Dialog.DialogControlProps
   onSplit?: () => void
-  onChoose: (step: 'posts' | 'featured') => void
+  onChoose: (step: 'posts' | 'feeds' | 'starterPacks' | 'featured') => void
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -207,7 +207,21 @@ function ChooseKind({
       testID: 'chooseFrontpagePost',
       icon: PostIcon,
       title: l`Post`,
-      description: l`One of your posts, a feed or a starter pack`,
+      description: l`One of your posts, or a post from a feed or a starter pack`,
+    },
+    {
+      step: 'feeds' as const,
+      testID: 'chooseFrontpageFeed',
+      icon: FeedIcon,
+      title: l`Feed`,
+      description: l`A feed's card, with its latest posts`,
+    },
+    {
+      step: 'starterPacks' as const,
+      testID: 'chooseFrontpageStarterPack',
+      icon: StarterPackIcon,
+      title: l`Starter pack`,
+      description: l`A starter pack's people, or its latest posts`,
     },
     {
       step: 'featured' as const,

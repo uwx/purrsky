@@ -65,6 +65,7 @@ import {Provider as RenderBridgedHtmlProvider} from './render-bridged-html'
 import {Provider as ReplyIconIndicatorsProvider} from './reply-icon-indicators'
 import {Provider as RepostCarouselProvider} from './repost-carousel-enabled'
 import {Provider as SeeThroughBlocksProvider} from './see-through-blocks'
+import {Provider as TealNowPlayingProvider} from './teal-now-playing'
 import {Provider as SeenPostsProvider} from './seen-posts'
 import {Provider as SettingsSyncProvider} from './settings-sync'
 import {Provider as ShowAvatarFollowButtonProvider} from './show-avatar-follow-button'
@@ -184,6 +185,10 @@ export {
 } from './reply-icon-indicators'
 export {useSeeThroughBlocks, useSetSeeThroughBlocks} from './see-through-blocks'
 export {
+  useSetShowTealNowPlaying,
+  useShowTealNowPlaying,
+} from './teal-now-playing'
+export {
   useSetSettingsSyncEnabled,
   useSettingsSyncEnabled,
 } from './settings-sync'
@@ -237,6 +242,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                     <ShowBiteButtonProvider>
                       <RenderBridgedHtmlProvider>
                         <SeeThroughBlocksProvider>
+                        <TealNowPlayingProvider>
                           <ConstellationProvider>
                             <ConstellationInstanceProvider>
                               <BluemojiInstanceProvider>
@@ -400,6 +406,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                               </BluemojiInstanceProvider>
                             </ConstellationInstanceProvider>
                           </ConstellationProvider>
+                        </TealNowPlayingProvider>
                         </SeeThroughBlocksProvider>
                       </RenderBridgedHtmlProvider>
                     </ShowBiteButtonProvider>

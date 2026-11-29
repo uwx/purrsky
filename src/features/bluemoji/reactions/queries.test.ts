@@ -98,6 +98,33 @@ it('treats a failed batch as no reactions rather than hanging', async () => {
   )
 })
 
+it('falls back to moji.blue when Sludge fails', async () => {
+  call.mockRejectedValueOnce(new Error('offline'))
+  const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({counts: [counts('at://post/a', 2)]}),
+  } as Response)
+  try {
+    await expect(
+      fetchReactionCounts('https://sludge.d.on-t.work', 'at://post/a'),
+    ).resolves.toMatchObject([{count: 2}])
+    expect(new URL(fetchSpy.mock.calls[0][0] as string).origin).toBe(
+      'https://moji.blue',
+    )
+  } finally {
+    fetchSpy.mockRestore()
+  }
+})
+
+it('accepts Sludge string counts and CID formats', () => {
+  expect(
+    parseGroup({
+      emoji: {...emoji, formats: {png_128: 'bafypng'}},
+      count: '2',
+    }),
+  ).toMatchObject([{count: 2, emoji: {formats: {png_128: 'bafypng'}}}])
+})
+
 it('drops groups with a zero count', async () => {
   call.mockResolvedValue({counts: [counts('at://post/a', 0)]})
 

@@ -31,6 +31,12 @@ wrote, and nothing validates them. So:
 
 ## Reactions
 
+Sludge is the default AppView for reaction counts. It implements only
+`getReactionCounts`, so discovery, reaction lists and image URLs use moji.blue;
+failed Sludge count requests also fall back to moji.blue. Selecting another
+AppView uses that service for all Bluemoji endpoints. Sludge's block enforcement
+is best-effort and applies only to newly indexed reactions.
+
 `src/features/bluemoji/reactions/` holds the whole feature:
 
 - `queries.ts`: counts, per-post groups, the viewer's own reactions, and

@@ -521,7 +521,7 @@ export const defaults: Schema = {
   alsoLikedCollapseByDefault: true,
   constellationInstance: 'https://constellation.microcosm.blue/',
   slingshotInstance: 'https://slingshot.microcosm.blue/',
-  bluemojiInstance: 'https://moji.blue/',
+  bluemojiInstance: 'https://sludge.d.on-t.work/',
   tokimekiInstance: 'https://api.tokimeki.tech/',
   tagSearchInstance: 'https://labeler.nothingeverhappen.com',
   showLinkInHandle: true,

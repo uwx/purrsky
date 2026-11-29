@@ -91,7 +91,10 @@ const SLINGSHOT_PRESETS = [
   'https://slingshot.wafflehouse.dev',
 ] as const
 
-const BLUEMOJI_PRESETS = ['https://moji.blue'] as const
+const BLUEMOJI_PRESETS = [
+  'https://sludge.d.on-t.work',
+  'https://moji.blue',
+] as const
 
 const TOKIMEKI_PRESETS = ['https://api.tokimeki.tech'] as const
 
@@ -199,7 +202,8 @@ export function RunesInfrastructureSettingsScreen() {
   ]
 
   const bluemojiItems = [
-    {value: BLUEMOJI_PRESETS[0], label: l`moji.blue`},
+    {value: BLUEMOJI_PRESETS[0], label: l`Sludge`},
+    {value: BLUEMOJI_PRESETS[1], label: l`moji.blue`},
     {value: 'custom', label: l`Custom`},
   ]
 
@@ -379,7 +383,8 @@ export function RunesInfrastructureSettingsScreen() {
         <View style={[a.gap_md, a.w_full]}>
           <Text style={[a.leading_snug]}>
             <Trans>
-              Used to find custom emoji and count reactions on them.
+              Used to find custom emoji and count reactions on them. Sludge
+              uses moji.blue for emoji and other unsupported features.
             </Trans>
           </Text>
           <Select.Root

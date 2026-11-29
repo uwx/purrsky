@@ -9,6 +9,9 @@ import {
 
 import * as persisted from '#/state/persisted'
 
+export const SLUDGE_BLUEMOJI = 'https://sludge.d.on-t.work'
+export const MOJI_BLUE = 'https://moji.blue'
+
 type StateContext = persisted.Schema['bluemojiInstance']
 type SetContext = (v: persisted.Schema['bluemojiInstance']) => void
 type CustomStateContext = persisted.Schema['bluemojiInstanceCustom']
@@ -93,12 +96,17 @@ export function useBluemojiInstanceCustom() {
  * Origin of the Bluemoji AppView, without a trailing slash, so callers can
  * join paths onto it.
  */
-export function useBluemojiInstance() {
+export function useBluemojiCountsInstance() {
   return (
     normalizeOrigin(
       useContext(stateContext) ?? persisted.defaults.bluemojiInstance!,
     ) ?? normalizeOrigin(persisted.defaults.bluemojiInstance!)!
   )
+}
+
+export function useBluemojiInstance() {
+  const instance = useBluemojiCountsInstance()
+  return instance === SLUDGE_BLUEMOJI ? MOJI_BLUE : instance
 }
 
 export function useSetBluemojiInstance() {
@@ -114,9 +122,9 @@ export function useSetBluemojiInstanceCustom() {
  * and module-level clients).
  */
 export function readBluemojiInstance() {
-  return (
+  const instance =
     normalizeOrigin(
       persisted.get('bluemojiInstance') ?? persisted.defaults.bluemojiInstance!,
     ) ?? normalizeOrigin(persisted.defaults.bluemojiInstance!)!
-  )
+  return instance === SLUDGE_BLUEMOJI ? MOJI_BLUE : instance
 }

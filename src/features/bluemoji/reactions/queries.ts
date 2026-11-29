@@ -3,7 +3,12 @@ import {useInfiniteQuery, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {useDeferredEnable} from '#/lib/hooks/useDeferredEnable'
 import {createServiceClient} from '#/lib/lexClient'
-import {useBluemojiInstance} from '#/state/preferences/bluemoji-instance'
+import {
+  MOJI_BLUE,
+  SLUDGE_BLUEMOJI,
+  useBluemojiCountsInstance,
+  useBluemojiInstance,
+} from '#/state/preferences/bluemoji-instance'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {usePdsClient, useSession} from '#/state/session'
@@ -58,12 +63,20 @@ async function flushCounts() {
             i * REACTION_COUNT_BATCH,
             (i + 1) * REACTION_COUNT_BATCH,
           )
-          return client
-            .call(
-              blue.moji.feed.getReactionCounts,
-              {uris: chunk as AtUriString[]},
-              {validateResponse: false},
-            )
+          const request =
+            instance === MOJI_BLUE
+              ? fetchMojiBlueCounts(chunk)
+              : client
+                  .call(
+                    blue.moji.feed.getReactionCounts,
+                    {uris: chunk as AtUriString[]},
+                    {validateResponse: false},
+                  )
+                  .catch(error => {
+                    if (instance !== SLUDGE_BLUEMOJI) throw error
+                    return fetchMojiBlueCounts(chunk)
+                  })
+          return request
             .then(result => parseCounts(result))
             .then(counts =>
               counts.forEach((groups, uri) =>
@@ -80,6 +93,14 @@ async function flushCounts() {
   for (const [key, {resolve}] of waiters) {
     resolve(results.get(key) ?? [])
   }
+}
+
+async function fetchMojiBlueCounts(uris: string[]) {
+  const url = new URL('/xrpc/blue.moji.feed.getReactionCounts', MOJI_BLUE)
+  url.searchParams.set('uris', uris.join(','))
+  const response = await fetch(url.toString())
+  if (!response.ok) throw new Error('Failed to fetch Bluemoji reaction counts')
+  return response.json()
 }
 
 function parseCounts(result: unknown) {
@@ -103,9 +124,15 @@ function parseCounts(result: unknown) {
 export function parseGroup(candidate: unknown): ReactionGroup[] {
   if (!candidate || typeof candidate !== 'object') return []
   const record = candidate as {emoji?: unknown; count?: unknown}
-  if (typeof record.count !== 'number' || record.count <= 0) return []
+  const count =
+    typeof record.count === 'string' && /^\d+$/.test(record.count)
+      ? Number(record.count)
+      : record.count
+  if (typeof count !== 'number' || !Number.isSafeInteger(count) || count <= 0) {
+    return []
+  }
   const emoji = parseEmojiRef(record.emoji)
-  return emoji ? [{emoji, count: record.count}] : []
+  return emoji ? [{emoji, count}] : []
 }
 
 /**
@@ -159,7 +186,7 @@ export function reactionCountsQueryOptions(instance: string, uri: string) {
 }
 
 export function useReactionCountsQuery(uri: string | undefined) {
-  const instance = useBluemojiInstance()
+  const instance = useBluemojiCountsInstance()
   const enabled = useDeferredEnable(Boolean(uri))
   return useQuery({...reactionCountsQueryOptions(instance, uri ?? ''), enabled})
 }
@@ -351,10 +378,11 @@ export function useTrendingEmojiQuery() {
 export function useInvalidateReactions() {
   const queryClient = useQueryClient()
   const instance = useBluemojiInstance()
+  const countsInstance = useBluemojiCountsInstance()
   return async (uri: string) => {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: createQueryKey(countsRoot, {instance, uri}),
+        queryKey: createQueryKey(countsRoot, {instance: countsInstance, uri}),
       }),
       queryClient.invalidateQueries({
         queryKey: createQueryKey(reactionsRoot, {instance, uri}),

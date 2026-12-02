@@ -32,15 +32,16 @@ export async function oauthResumeSession(
   refresh: boolean | 'auto' = 'auto',
 ) {
   let session: OAuthSession
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
     session = await Promise.race([
       restoreOAuthSession(account.did, refresh),
-      new Promise<never>((_, reject) =>
-        setTimeout(
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
           () => reject(new Error('OAuth session restore timed out')),
           OAUTH_RESTORE_TIMEOUT_MS,
-        ),
-      ),
+        )
+      }),
     ])
   } catch (e) {
     logger.error('oauthResumeSession: restore failed', {
@@ -48,6 +49,8 @@ export async function oauthResumeSession(
       error: e instanceof Error ? e.message : String(e),
     })
     throw e
+  } finally {
+    clearTimeout(timer)
   }
   const {scope} = await session.getTokenInfo(false)
   if (!hasOAuthAppViewScope(scope, readAppViewProxy())) {

@@ -59,7 +59,7 @@ export const ChooseAccountForm = ({
       } catch (err) {
         if (err instanceof Error && err.name === 'OAuthSessionBusyError') {
           setError(
-            l`Sign-in is taking too long. Another ${APP_NAME} tab or window may be using this account’s session. Close that view, then try again.`,
+            l`Sign-in is taking longer than usual. ${APP_NAME} may still be refreshing this account’s session, so try again in a moment. If this keeps happening, close any other ${APP_NAME} tabs or windows.`,
           )
           return
         }

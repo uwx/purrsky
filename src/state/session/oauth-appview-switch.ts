@@ -34,6 +34,7 @@ export async function startAppViewSwitch(
   account: string,
   selection: Selection,
   login: (session: OAuthSession) => Promise<void>,
+  signal?: AbortSignal,
 ) {
   const audiences: PendingSwitch['audiences'] = getOAuthAudiences()
   if (selection.did && !isDid(selection.did)) {
@@ -64,6 +65,7 @@ export async function startAppViewSwitch(
       scope: buildOAuthScope(audiences.appview, audiences.chat),
       display,
       ...(display === 'page' ? {state: pending.state} : {}),
+      ...(signal ? {signal} : {}),
     })
     if (session.did !== account) {
       throw new Error('Unexpected OAuth account or AppView switch')
@@ -143,10 +145,14 @@ async function completeCallback(
   }
 }
 
-/** A stalled browser document must not leave the account chooser pending forever. */
+/**
+ * The session lock is still held, usually by this document's own token refresh
+ * (e.g. a startup restore that gave up waiting), less often by a stalled
+ * document elsewhere. Must not leave the account chooser pending forever.
+ */
 export class OAuthSessionBusyError extends Error {
   constructor() {
-    super('Timed out waiting for the OAuth session in another browser document')
+    super('Timed out waiting for the OAuth session lock')
     this.name = 'OAuthSessionBusyError'
   }
 }

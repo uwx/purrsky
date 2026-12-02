@@ -25,6 +25,7 @@ import {Text} from '#/components/Typography'
 import {PackEmbed} from '#/features/bluemoji/packs/PackEmbed'
 import {isEmojiPackEmbed} from '#/features/bluemoji/packs/util'
 import {type Gif} from '#/features/gifPicker/types'
+import {TileEmbed} from '#/features/tiles/components/TileEmbed'
 
 export const ExternalEmbedGif = ({
   onRemove,
@@ -113,6 +114,21 @@ export const ExternalEmbedLink = ({
         }
         if (isEmojiPackEmbed(externalView)) {
           return <PackEmbed view={externalView} />
+        }
+        // EUROSKY: a pasted tile previews as the card the post will carry.
+        if (data.tile) {
+          return (
+            <TileEmbed
+              preview
+              tile={data.tile}
+              link={{
+                title: data.title || uri,
+                uri,
+                description: data.description,
+                thumb: data.thumb?.source.path as UriString | undefined,
+              }}
+            />
+          )
         }
         const atProvider = getAtCardProvider(uri)
         if (

@@ -206,6 +206,11 @@ import {useAvatarDecoration, useAvatarShape} from '#/features/avatarDecorations'
 import {BluemojiPickerButton} from '#/features/bluemoji/Picker'
 import {getBluemojiInsertionName} from '#/features/bluemoji/util'
 import {type Gif} from '#/features/gifPicker/types'
+import {useAttachTile} from '#/features/tiles/attach'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {AddTileButton} from '#/features/tiles/components/AddTileButton'
+import {isTileUri} from '#/features/tiles/detect'
+import {TilesPausedError} from '#/features/tiles/policy'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -331,6 +336,7 @@ export const ComposePost = ({
   quote: initQuote,
   mention: initMention,
   text: initText,
+  externalUri: initExternalUri,
   tags: initTags,
   imageUris: initImageUris,
   videoUri: initVideoUri,
@@ -502,6 +508,7 @@ export const ComposePost = ({
         initImageUris,
         initQuoteUri: initQuote?.uri,
         initText,
+        initExternalUri,
         initMention,
         initInteractionSettings: preferences?.postInteractionSettings,
         initVideoUri,
@@ -1507,6 +1514,7 @@ export const ComposePost = ({
         pdsClient: postingPdsClient,
         omitViaField,
         tidSuffix,
+        handle: currentAccount!.handle,
       })
       postUri = result.uris[0]
       if (result.poll) {
@@ -1598,6 +1606,8 @@ export const ComposePost = ({
         err = l`We're sorry! The post you are replying to has been deleted.`
       } else if (e instanceof EmbeddingDisabledError) {
         err = l`This post's author has disabled quote posts.`
+      } else if (e instanceof TilesPausedError) {
+        err = l`Tiles are paused right now, so this one can't be posted.`
       }
       setError(err)
       setIsPublishing(false)
@@ -1757,6 +1767,7 @@ export const ComposePost = ({
     currentAccount?.did,
     sessionApi,
     showEphemeralError,
+    currentAccount,
   ])
 
   const handleConfirmSkipEmpty = () => {
@@ -2141,11 +2152,17 @@ let ComposerPost = memo(function ComposerPost({
       : 0
   const onImageAdd = useAddImagesWithCap(postImagesCount, dispatchPost)
 
+  // EUROSKY: a tile at-URI in the text goes through the author check.
+  const attachTile = useAttachTile(dispatchPost)
   const onNewLink = useCallback(
     (uri: string) => {
+      if (TILES_AVAILABLE && isTileUri(uri)) {
+        void attachTile(uri)
+        return
+      }
       dispatchPost({type: 'embed_add_uri', uri: uri as UriString})
     },
-    [dispatchPost],
+    [dispatchPost, attachTile],
   )
 
   const hasPoll = !!post.embed.poll
@@ -2988,6 +3005,8 @@ function ComposerFooter({
   }
 
   const onImageAdd = useAddImagesWithCap(images.length, dispatch)
+  // EUROSKY: the tile button attaches to the active post, like the others.
+  const attachTile = useAttachTile(dispatch)
 
   const onSelectGif = useCallback(
     (gif: Gif) => {
@@ -3107,6 +3126,12 @@ function ComposerFooter({
                 onSelectGif={onSelectGif}
                 disabled={!!media || hasPoll || hasEvent}
               />
+              {TILES_AVAILABLE && (
+                <AddTileButton
+                  disabled={!!media || !!post.embed.link}
+                  onAttach={attachTile}
+                />
+              )}
               {IS_WEB && (
                 <SelectGameBtn
                   onSelectGame={onSelectGame}

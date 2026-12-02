@@ -29,6 +29,7 @@ import {
 } from '#/lib/metrics-display'
 import {getTabState, TabState} from '#/lib/routes/helpers'
 import {
+  getCommonNavigationAction,
   getTabNavigationAction,
   getTabResetAction,
 } from '#/lib/routes/navigation'
@@ -57,6 +58,7 @@ import {BetaTag} from '#/components/BetaTag'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {Divider} from '#/components/Divider'
+import {Apps_Stroke2_Corner0_Rounded as AppsIcon} from '#/components/icons/Apps'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRightIcon} from '#/components/icons/Arrow'
 import {
   Bell_Filled_Corner0_Rounded as BellFilledIcon,
@@ -105,6 +107,7 @@ import {InviteFriendsDialog} from '#/features/inviteFriends'
 import {useActorStatus} from '#/features/liveNow'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
 
 const iconWidth = 26
 type SecondarySidebarTab =
@@ -404,6 +407,18 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
     if (IS_WEB) setDrawerOpen(false)
   }, [navigation, navigateToSecondaryTab, setDrawerOpen, ax])
 
+  // EUROSKY: the tiles the account has installed.
+  const onPressApps = useCallback(() => {
+    ax.metric('nav:click', {item: 'apps', surface: 'drawer'})
+    navigation.dispatch(
+      getCommonNavigationAction(
+        {name: 'Apps', params: undefined},
+        navigation.getState(),
+      ),
+    )
+    setDrawerOpen(false)
+  }, [navigation, setDrawerOpen, ax])
+
   const onPressBookmarks = useCallback(() => {
     ax.metric('nav:click', {item: 'saved', surface: 'drawer'})
     if (IS_WEB) navigation.dispatch(getTabNavigationAction('Bookmarks'))
@@ -478,6 +493,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
           <>
             <SearchMenuItem isActive={isAtSearch} onPress={onPressSearch} />
             <HomeMenuItem isActive={isAtHome} onPress={onPressHome} />
+            {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
             <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
             <NotificationsMenuItem
               isActive={isAtNotifications}
@@ -776,6 +792,23 @@ let ListsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
   )
 }
 ListsMenuItem = memo(ListsMenuItem)
+
+let AppsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
+  const {t: l} = useLingui()
+  const t = useTheme()
+
+  return (
+    <MenuItem
+      icon={<AppsIcon style={[t.atoms.text]} width={iconWidth} />}
+      label={l({
+        message: 'Apps',
+        context: 'link to the screen of installed tiles',
+      })}
+      onPress={onPress}
+    />
+  )
+}
+AppsMenuItem = memo(AppsMenuItem)
 
 let BookmarksMenuItem = ({
   isActive,

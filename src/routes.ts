@@ -20,6 +20,7 @@ export const router = new Router<AllNavigatableRoutes>({
   Lists: '/lists',
   Event: '/profile/:name/event/:rkey',
   EmojiPack: '/profile/:name/emoji-pack/:rkey',
+  Apps: '/apps',
   // moderation
   Moderation: '/moderation',
   ModerationInbox: '/moderation/inbox',
@@ -123,4 +124,10 @@ export const router = new Router<AllNavigatableRoutes>({
   TokimekiBookmarkList: '/saved/list/:listId',
   SeenPosts: '/seen',
   FindContactsFlow: '/find-contacts',
+  /*
+   * EUROSKY: a tile running by itself, by its author's handle (or DID) and
+   * its record key. Last, so that no route above, each of which starts with
+   * a word of its own, is ever read as an author.
+   */
+  TileApp: '/:name/app/:rkey',
 })

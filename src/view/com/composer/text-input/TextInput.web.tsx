@@ -37,8 +37,8 @@ import {
   applyFacetSyntax,
   applyMarkdownLinkFacets,
 } from '#/lib/strings/rich-text-manip'
-import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {untrackedText, untrackedUrl} from '#/lib/strings/trackers'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useActorAutocompleteFn} from '#/state/queries/actor-autocomplete'
 import {
   initialLinkUris,
@@ -64,6 +64,7 @@ import {
   getBluemojiModeration,
   isBluemojiRenderable,
 } from '#/features/bluemoji/util'
+import {findTileUris} from '#/features/tiles/detect'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {type TextInputProps} from './TextInput.types'
@@ -313,7 +314,18 @@ export function TextInput({
                 }
               }
             }
-
+            /*
+             * EUROSKY: a pasted tile at-URI attaches the tile as the embed.
+             * Facet detection never sees at-URIs, so this is where it happens.
+             * When the paste is nothing but the URI, it stays out of the text.
+             */
+            const tileUris = findTileUris(clipboardData.getData('text/plain'))
+            if (tileUris.length > 0) {
+              onNewLink?.(tileUris[0])
+              if (clipboardData.getData('text/plain').trim() === tileUris[0]) {
+                return true
+              }
+            }
             if (!hasMedia && clipboardData.types.includes('text/html')) {
               // Rich-text formatting is pasted, try retrieving plain text
               const text = clipboardData.getData('text/plain')

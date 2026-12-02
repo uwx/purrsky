@@ -141,6 +141,9 @@ import {useAnalytics} from '#/analytics'
 import {setNavigationMetadata} from '#/analytics/metadata'
 import {IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
 import {HomeScreen} from '#/features/followingV2/home'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
+import {TileAppScreen} from '#/features/tiles/screens/TileAppScreen'
 import {router} from '#/routes'
 
 function deferredNamedScreen<
@@ -450,6 +453,17 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="Event"
         component={EventScreen}
         options={{title: title(msg`Event`)}}
+      />
+      <Stack.Screen
+        name="Apps"
+        // EUROSKY: no tiles in this build (features/tiles/availability.ts).
+        getComponent={() => (TILES_AVAILABLE ? AppsScreen : NotFoundScreen)}
+        options={{title: title(msg`Apps`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="TileApp"
+        getComponent={() => (TILES_AVAILABLE ? TileAppScreen : NotFoundScreen)}
+        options={{title: title(msg`App`)}}
       />
       <Stack.Screen
         name="EmojiPack"

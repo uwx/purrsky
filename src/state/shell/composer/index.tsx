@@ -79,6 +79,11 @@ export interface ComposerOpts {
   mention?: string // handle of user to mention
   text?: string
   /**
+   * Seeds an external link-card embed without putting the URL in the text
+   * input, so the composer opens to a blank message with just the card.
+   */
+  externalUri?: string
+  /**
    * Outline tags from `app.bsky.feed.post` `tags` (e.g. when redrafting).
    */
   tags?: string[]

@@ -89,7 +89,10 @@ import {type Props as SVGIconProps} from '#/components/icons/common'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
 import {Earth_Stroke2_Corner0_Rounded as EarthIcon} from '#/components/icons/Earth'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
-import {Folder_Stroke2_Corner0_Rounded as DriveIcon} from '#/components/icons/Folder'
+import {
+  Folder_Filled_Corner0_Rounded as DriveFilledIcon,
+  Folder_Stroke2_Corner0_Rounded as DriveIcon,
+} from '#/components/icons/Folder'
 import {
   Hashtag_Filled_Corner0_Rounded as HashtagFilledIcon,
   Hashtag_Stroke2_Corner0_Rounded as HashtagIcon,
@@ -916,7 +919,7 @@ export function DesktopLeftNav({
             minimal={leftNavMinimal}
             icons={{
               inactive: DriveIcon,
-              active: DriveIcon,
+              active: DriveFilledIcon,
             }}
           />
           <NavItem

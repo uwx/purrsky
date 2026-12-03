@@ -2,6 +2,12 @@
 
 import {createSinglePathSVG} from './TEMPLATE'
 
+export const Folder_Filled_Corner0_Rounded = createSinglePathSVG({
+  path: 'M3 4a1 1 0 0 1 1-1h5.586a1 1 0 0 1 .707.293L12 5h8a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4Z',
+  viewBox: '0 0 24 24',
+  glyph: 'Folder_Filled_Corner0_Rounded',
+})
+
 export const Folder_Stroke2_Corner0_Rounded = createSinglePathSVG({
   path: 'M3 4a1 1 0 0 1 1-1h5.586a1 1 0 0 1 .707.293L12 5h8a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4Zm2 1v13h14V7h-7.586L9.707 5.293A1 1 0 0 0 9.414 5H5Z',
   viewBox: '0 0 24 24',

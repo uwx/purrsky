@@ -28,7 +28,10 @@ jest.mock('#/alf', () => ({
     strike_through: {textDecorationLine: 'line-through'},
   },
   useTheme: () => ({
-    atoms: {text_contrast_medium: {color: '#555'}},
+    atoms: {
+      text: {color: '#0a0a0a'},
+      text_contrast_medium: {color: '#555'},
+    },
     palette: {
       contrast_25: '#eee',
       contrast_100: '#ddd',
@@ -759,6 +762,8 @@ it.each([
   expect(StyleSheet.flatten(code.props.style)).toMatchObject({
     fontFamily: 'Courier New',
     backgroundColor: '#eee',
+    // Untokenized text must use the theme foreground, not the platform default.
+    color: '#0a0a0a',
   })
   expect(screen.getByTestId('codeBlock')).toBeTruthy()
   expect(code.props.selectable).toBe(true)

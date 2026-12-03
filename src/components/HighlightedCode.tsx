@@ -22,6 +22,13 @@ export function HighlightedCode({
     <Text
       selectable={selectable}
       style={[
+        /*
+         * Code blocks render inside a plain View rather than nested in a
+         * themed Text, so the platform default (black) would be used for
+         * everything the tokenizer leaves unhighlighted. Set the theme text
+         * color first so a caller-provided color still wins.
+         */
+        {color: t.atoms.text.color},
         style,
         {
           fontFamily: IS_ANDROID ? 'monospace' : 'Courier New',

@@ -6,7 +6,15 @@ import {type PickedFile} from './types'
  * without holding a DOM reference alive.
  */
 export function pickFile(): Promise<PickedFile | undefined> {
-  const {promise, resolve} = Promise.withResolvers<PickedFile | undefined>()
+  /*
+   * `Promise.withResolvers` is not available to this app's browser targets
+   * (Chrome 97, Safari 15.4), so the executor form is used and the resolver is
+   * captured for the event handlers below.
+   */
+  let settle: (value: PickedFile | undefined) => void = () => {}
+  const promise = new Promise<PickedFile | undefined>(resolve => {
+    settle = resolve
+  })
   const input = document.createElement('input')
   input.type = 'file'
   input.style.display = 'none'
@@ -16,12 +24,12 @@ export function pickFile(): Promise<PickedFile | undefined> {
     if (settled) return
     settled = true
     input.remove()
-    resolve(value)
+    settle(value)
   }
   input.addEventListener('change', () => {
     const file = input.files?.[0]
     if (!file) return finish(undefined)
-    finish({
+    settle({
       uri: URL.createObjectURL(file),
       name: file.name,
       mimeType: file.type || 'application/octet-stream',

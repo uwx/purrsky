@@ -2,11 +2,19 @@
 import {SpacePermission} from '@atproto/oauth-scopes'
 import {isValidDid} from '@atproto/syntax'
 
-import {
-  DRIVE_SPACE_COLLECTIONS,
-  DRIVE_SPACE_TYPE,
-  UPLOAD_COLLECTION,
-} from '#/features/drive/constants'
+/*
+ * This module is loaded by plain Node (`scripts/generate-oauth-metadata.js`),
+ * which does not resolve the bundler's `#/` alias, so it imports nothing from
+ * `src/`. The Drive's space type and collections are therefore repeated here,
+ * and `src/features/drive/constants.test.ts` asserts they match the lexicons.
+ */
+const DRIVE_SPACE_TYPE = 'racing.puppykitty.drive' as const
+const DRIVE_COLLECTION_UPLOAD = 'blue.zio.atfile.upload'
+const DRIVE_COLLECTION_LOCK = 'blue.zio.atfile.lock'
+const DRIVE_SPACE_COLLECTIONS = [
+  DRIVE_COLLECTION_UPLOAD,
+  DRIVE_COLLECTION_LOCK,
+] as const
 
 export const DEFAULT_APPVIEW_AUDIENCE = 'did:web:api.bsky.app#bsky_appview'
 export const DEFAULT_CHAT_AUDIENCE = 'did:web:api.bsky.chat#bsky_chat'
@@ -143,14 +151,14 @@ export function hasOAuthSpaceScope(scope: string, did: string): boolean {
         authority,
         skey: 'self',
         action: 'create',
-        collection: UPLOAD_COLLECTION,
+        collection: DRIVE_COLLECTION_UPLOAD,
       }) &&
       granted.matches({
         spaceType: DRIVE_SPACE_TYPE,
         authority,
         skey: 'self',
         action: 'delete',
-        collection: UPLOAD_COLLECTION,
+        collection: DRIVE_COLLECTION_UPLOAD,
       })
     )
   })

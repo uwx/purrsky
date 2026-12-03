@@ -1,4 +1,13 @@
 /** Shared by clients, metadata generation, and the metadata HTTP handlers. */
+import {SpacePermission} from '@atproto/oauth-scopes'
+import {isValidDid} from '@atproto/syntax'
+
+import {
+  DRIVE_SPACE_COLLECTIONS,
+  DRIVE_SPACE_TYPE,
+  UPLOAD_COLLECTION,
+} from '#/features/drive/constants'
+
 export const DEFAULT_APPVIEW_AUDIENCE = 'did:web:api.bsky.app#bsky_appview'
 export const DEFAULT_CHAT_AUDIENCE = 'did:web:api.bsky.chat#bsky_chat'
 
@@ -54,6 +63,22 @@ export const OAUTH_SCOPE =
 export const OPTIONAL_OAUTH_SCOPES = {
   handle: 'identity:handle',
   email: 'account:email?action=manage',
+  /*
+   * The account's own Drive space: read, write, and create the space itself.
+   *
+   *   `authority` defaults to `self` (resolved to the granting user's DID at
+   *   issuance) and `skey` to `*`, so this covers the account's own space only.
+   *   Omitting `action` grants read/create/update/delete; omitting `collection`
+   *   defaults to the space type's declared collections, which
+   *   `racing.puppykitty.drive` lists as `blue.zio.atfile.upload` and `.lock`.
+   *   `manage=create` is required because the space is created on the first
+   *   private upload (`com.atproto.space.createSpace` asserts it).
+   *
+   * Do not narrow to `action=read_self`: that grants no writes at all, so
+   * uploads, pastes and deletes would be rejected, and it does not cover
+   * `getDelegationToken`.
+   */
+  drive: `space:${DRIVE_SPACE_TYPE}?manage=create`,
 } as const
 export type OAuthPermission = keyof typeof OPTIONAL_OAUTH_SCOPES
 
@@ -81,6 +106,52 @@ export function hasOAuthPermission(scope: string, permission: OAuthPermission) {
       resource === 'account' &&
       attr === 'email' &&
       params.get('action') === 'manage'
+    )
+  })
+}
+
+/**
+ * Whether the grant covers what the Drive needs: reading and writing
+ * `blue.zio.atfile.upload` in the account's own `racing.puppykitty.drive`
+ * space.
+ *
+ * Parsed with the protocol's own `SpacePermission`, not a substring check,
+ * because the semantics are not local: a bare scope's collections come from
+ * the space type's declaration, `authority=self` means the granting user's DID,
+ * and `read_self` grants no writes. `self` is matched as `*` here since the
+ * caller only ever asks about the signed-in account's own space.
+ */
+export function hasOAuthSpaceScope(scope: string, did: string): boolean {
+  /*
+   * The account's own space is the one the Drive writes, and the grant names
+   * it by `self`, which only the token issuer resolves to a DID. Matching with
+   * a placeholder authority would fail, so the account's DID stands in.
+   */
+  if (!isValidDid(did)) return false
+  const authority = did
+  return scope.split(' ').some(value => {
+    if (!value.startsWith('space:')) return false
+    const parsed = SpacePermission.fromString(value)
+    if (!parsed) return false
+    const granted = parsed
+      .withResolvedAuthority(authority)
+      // The authorization server materializes a bare grant's collections.
+      .withDefaultCollections(DRIVE_SPACE_COLLECTIONS)
+    return (
+      granted.matches({
+        spaceType: DRIVE_SPACE_TYPE,
+        authority,
+        skey: 'self',
+        action: 'create',
+        collection: UPLOAD_COLLECTION,
+      }) &&
+      granted.matches({
+        spaceType: DRIVE_SPACE_TYPE,
+        authority,
+        skey: 'self',
+        action: 'delete',
+        collection: UPLOAD_COLLECTION,
+      })
     )
   })
 }

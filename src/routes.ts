@@ -21,6 +21,14 @@ export const router = new Router<AllNavigatableRoutes>({
   Event: '/profile/:name/event/:rkey',
   EmojiPack: '/profile/:name/emoji-pack/:rkey',
   Apps: '/apps',
+  /*
+   * The Drive: the list, the paste editor, and an item's page. The editor is
+   * registered before the item route so `/drive/new` is not read as a record
+   * key.
+   */
+  Drive: '/drive',
+  DriveEditor: '/drive/new',
+  DriveItem: '/:name/drive/:rkey',
   // moderation
   Moderation: '/moderation',
   ModerationInbox: '/moderation/inbox',

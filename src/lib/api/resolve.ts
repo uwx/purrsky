@@ -31,6 +31,8 @@ import {createComposerImage} from '#/state/gallery'
 import {type ChatInvitePreview} from '#/state/queries/join-links'
 import {fetchPack} from '#/features/bluemoji/packs/queries'
 import {getPackIconUrl, parsePackUrl} from '#/features/bluemoji/packs/util'
+import {parseDriveLink} from '#/features/drive/links'
+import {resolveDriveExternal} from '#/features/drive/resolve'
 import {type Gif} from '#/features/gifPicker/types'
 import {
   getColorSets,
@@ -242,6 +244,14 @@ export async function resolveLink(
       return await resolvePackExternal(appviewClient, resolvedUri, packRoute)
     } catch {
       // Same fallback as themes: the page still has usable Open Graph data.
+    }
+  }
+  const driveRoute = parseDriveLink(resolvedUri)
+  if (driveRoute) {
+    try {
+      return await resolveDriveExternal(appviewClient, resolvedUri, driveRoute)
+    } catch {
+      // Same fallback as themes and packs: the page still has usable metadata.
     }
   }
   return resolveExternal(resolvedUri)

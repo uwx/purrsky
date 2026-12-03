@@ -89,6 +89,7 @@ import {type Props as SVGIconProps} from '#/components/icons/common'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
 import {Earth_Stroke2_Corner0_Rounded as EarthIcon} from '#/components/icons/Earth'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
+import {Folder_Stroke2_Corner0_Rounded as DriveIcon} from '#/components/icons/Folder'
 import {
   Hashtag_Filled_Corner0_Rounded as HashtagFilledIcon,
   Hashtag_Stroke2_Corner0_Rounded as HashtagIcon,
@@ -549,6 +550,8 @@ interface NavItemProps {
 }
 /** The Apps tab and the page a tile opens on from it. */
 const APPS_ROUTES = ['Apps', 'TileApp']
+/** The Drive list, the paste editor and an item's own page. */
+const DRIVE_ROUTES = ['Drive', 'DriveItem', 'DriveEditor']
 
 function NavItem({
   beta,
@@ -902,6 +905,20 @@ export function DesktopLeftNav({
               }}
             />
           )}
+          <NavItem
+            label={l({
+              message: 'Drive',
+              context: 'link to the screen of files and pastes',
+            })}
+            href="/drive"
+            navItem="drive"
+            relatedRoutes={DRIVE_ROUTES}
+            minimal={leftNavMinimal}
+            icons={{
+              inactive: DriveIcon,
+              active: DriveIcon,
+            }}
+          />
           <NavItem
             label={l`Explore`}
             href="/search"

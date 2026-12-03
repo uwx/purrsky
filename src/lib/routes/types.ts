@@ -41,6 +41,12 @@ export type CommonNavigatorParams = {
   Apps: undefined
   /** EUROSKY: a tile running by itself; `name` is its author's handle or DID. */
   TileApp: {name: string; rkey: string}
+  /** The Drive: the account's files and pastes. */
+  Drive: undefined
+  /** The paste editor; `language` preselects the syntax. */
+  DriveEditor: {language?: string} | undefined
+  /** One Drive item; `name` is its author's handle or DID. */
+  DriveItem: {name: string; rkey: string}
   Moderation: undefined
   ModerationInbox: {tab?: ModerationInboxTab}
   ModerationInboxSettings: undefined

@@ -162,6 +162,16 @@ jest.mock('expo-application', () => ({
   nativeBuildVersion: '1',
 }))
 
+/*
+ * The native module is not linked under Jest, so `getRandomValues` is served
+ * from the Node/JS WebCrypto global instead.
+ */
+jest.mock('expo-crypto', () => ({
+  getRandomValues: jest.fn(typedArray =>
+    globalThis.crypto.getRandomValues(typedArray),
+  ),
+}))
+
 jest.mock('expo-modules-core', () => ({
   requireOptionalNativeModule: jest.fn().mockReturnValue(null),
   requireNativeModule: jest.fn().mockImplementation(

@@ -1,4 +1,5 @@
 // Learn more: https://docs.expo.io/guides/customizing-metro
+import fs from 'node:fs'
 import path from 'node:path'
 
 import {withNanoIcons} from 'react-native-nano-icons/metro'
@@ -138,6 +139,19 @@ let config = getSentryExpoConfig(import.meta.dirname, {
           platform,
         )
       }
+      /*
+       * Packages that publish only an `exports` map, with no `main`, cannot be
+       * reached by Metro's hierarchical fallback. Metro consults `exports` only
+       * when the importing package's own name equals the requested one, so an
+       * import of `@atproto/lex-space` from app code, or of
+       * `@atproto/lex-rpc/subscription` from inside `@atproto/lex`, falls
+       * through to a filesystem lookup that finds no `dist/index.js`.
+       * Resolve them straight from the map they publish.
+       */
+      if (moduleName.startsWith('@atproto/')) {
+        const resolved = resolveAtprotoExports(projectRoot, moduleName)
+        if (resolved) return {type: 'sourceFile', filePath: resolved}
+      }
       if (
         process.env.BSKY_PROFILE &&
         moduleName.endsWith('ReactNativeRenderer-prod')
@@ -165,6 +179,42 @@ let config = getSentryExpoConfig(import.meta.dirname, {
     return config as unknown as Record<string, unknown>
   },
 })
+
+
+/**
+ * The file an `@atproto/*` package's `exports` map names for a specifier, or
+ * undefined when the package is absent or has no such entry. These packages
+ * publish no `main`, so this is the only way Metro can find them from an
+ * importer whose package name differs.
+ */
+function resolveAtprotoExports(
+  projectRoot: string,
+  moduleName: string,
+): string | undefined {
+  const [scope, name, ...rest] = moduleName.split('/')
+  const packageDir = path.join(projectRoot, 'node_modules', scope, name)
+  const packageJsonPath = path.join(packageDir, 'package.json')
+  if (!fs.existsSync(packageJsonPath)) return undefined
+  let exportsField: unknown
+  try {
+    exportsField = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')).exports
+  } catch {
+    return undefined
+  }
+  if (!exportsField || typeof exportsField !== 'object') return undefined
+  const subpath = rest.length ? `./${rest.join('/')}` : '.'
+  const entry = (exportsField as Record<string, unknown>)[subpath]
+  const target =
+    typeof entry === 'string'
+      ? entry
+      : entry && typeof entry === 'object'
+        ? ((entry as Record<string, unknown>).default ??
+          (entry as Record<string, unknown>).import)
+        : undefined
+  if (typeof target !== 'string') return undefined
+  const filePath = path.join(packageDir, target)
+  return fs.existsSync(filePath) ? filePath : undefined
+}
 
 config = getBundleModeMetroConfig(config)
 

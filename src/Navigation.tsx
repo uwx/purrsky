@@ -140,6 +140,9 @@ import {EphemeralLoginHost} from '#/components/EphemeralLoginHost'
 import {useAnalytics} from '#/analytics'
 import {setNavigationMetadata} from '#/analytics/metadata'
 import {IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
+import {DriveEditorScreen} from '#/features/drive/screens/DriveEditorScreen'
+import {DriveItemScreen} from '#/features/drive/screens/DriveItemScreen'
+import {DriveScreen} from '#/features/drive/screens/DriveScreen'
 import {HomeScreen} from '#/features/followingV2/home'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
@@ -464,6 +467,21 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="TileApp"
         getComponent={() => (TILES_AVAILABLE ? TileAppScreen : NotFoundScreen)}
         options={{title: title(msg`App`)}}
+      />
+      <Stack.Screen
+        name="Drive"
+        getComponent={() => DriveScreen}
+        options={{title: title(msg`Drive`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="DriveEditor"
+        getComponent={() => DriveEditorScreen}
+        options={{title: title(msg`New paste`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="DriveItem"
+        getComponent={() => DriveItemScreen}
+        options={{title: title(msg`File`)}}
       />
       <Stack.Screen
         name="EmojiPack"

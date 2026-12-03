@@ -15,6 +15,11 @@ trustPolicyIgnoreAfter: 10080 # 7 days, default: undefined
 pmOnFail: download # run the pnpm version pinned in devEngines; package.json keeps onFail: warn because npm/npx read it too
 overrides:
   '@atproto/oauth-client': '0.8.4'
+  # One @atproto/syntax for the whole tree: 0.8.0 widens `AtUriString` to
+  # include the `at:space/...` form, so a nested 0.7.x copy makes its type
+  # nominally different from the top-level one and every cross-package
+  # AtUriString assignment fails to typecheck.
+  '@atproto/syntax': '0.8.0'
   '@react-native/babel-preset': '0.88.1'
   '@react-native/normalize-colors': '0.88.1'
   '@expo/image-utils': '0.12.6'

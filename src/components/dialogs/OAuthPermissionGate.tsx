@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {View} from 'react-native'
+import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {cleanError} from '#/lib/strings/errors'
@@ -7,6 +7,7 @@ import {useSession, useSessionApi} from '#/state/session'
 import {restoreOAuthSession} from '#/state/session/oauth-client-adapter'
 import {
   hasOAuthPermission,
+  hasOAuthSpaceScope,
   type OAuthPermission,
   OPTIONAL_OAUTH_SCOPES,
 } from '#/state/session/oauth-config'
@@ -19,16 +20,41 @@ import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {APP_NAME} from '#/env'
 
-/** Render inside an opened action dialog, never in a background query. */
+/**
+ * Whether a grant covers an optional permission. Space permissions are parsed
+ * on their own: they name a space type in the resource position, not an
+ * `identity:`/`account:` attribute.
+ */
+function isPermissionGranted(
+  scope: string,
+  permission: OAuthPermission,
+  did: string | undefined,
+) {
+  return permission === 'drive'
+    ? !!did && hasOAuthSpaceScope(scope, did)
+    : hasOAuthPermission(scope, permission)
+}
+
+/**
+ * Render inside an opened action dialog, or in page content with `style`.
+ *
+ * The prompt has no padding of its own: a dialog body supplies it
+ * (`Dialog.ScrollableInner`, or this component's own `standalone` surface). A
+ * caller rendering the gate directly in a page passes the page gutter as
+ * `style`.
+ */
 export function OAuthPermissionGate({
   permission,
   children,
   standalone = false,
+  style,
 }: {
   permission: OAuthPermission
   children: React.ReactNode
   /** Own the dialog surface when the authorized child supplies its own inner. */
   standalone?: boolean
+  /** Applied to the inline prompt, for a host that supplies no padding. */
+  style?: StyleProp<ViewStyle>
 }) {
   const {currentAccount} = useSession()
   const {reauthenticateAccount, resumeSession} = useSessionApi()
@@ -61,7 +87,7 @@ export function OAuthPermissionGate({
 
   if (
     !isOauth ||
-    (granted !== undefined && hasOAuthPermission(granted, permission))
+    (granted !== undefined && isPermissionGranted(granted, permission, did))
   ) {
     return children
   }
@@ -77,7 +103,7 @@ export function OAuthPermissionGate({
       ).filter(
         key =>
           key === permission ||
-          (granted !== undefined && hasOAuthPermission(granted, key)),
+          (granted !== undefined && isPermissionGranted(granted, key, did)),
       )
       const scope = getOAuthScope(permissions)
       const account = await reauthenticateAccount(currentAccount, {
@@ -90,7 +116,7 @@ export function OAuthPermissionGate({
       }
       const session = await restoreOAuthSession(account.did)
       const info = await session.getTokenInfo(false)
-      if (!hasOAuthPermission(info.scope, permission)) {
+      if (!isPermissionGranted(info.scope, permission, did)) {
         throw new Error(l`The requested permission was not granted.`)
       }
       await resumeSession(account)
@@ -103,14 +129,16 @@ export function OAuthPermissionGate({
   }
 
   const prompt = (
-    <View style={[a.gap_md]}>
+    <View style={[a.gap_md, style]}>
       <Text style={[a.text_xl, a.font_semi_bold]}>
         <Trans>Additional permission required</Trans>
       </Text>
       <Text>
         {permission === 'handle'
           ? l`Allow ${APP_NAME} to change your handle to continue.`
-          : l`Allow ${APP_NAME} to view and verify your email address to continue.`}
+          : permission === 'drive'
+            ? l`Allow ${APP_NAME} to store private files in your private Drive space.`
+            : l`Allow ${APP_NAME} to view and verify your email address to continue.`}
       </Text>
       {error ? <Admonition type="error">{error}</Admonition> : null}
       {!granted && !error ? (

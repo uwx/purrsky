@@ -1,0 +1,12 @@
+{
+  "lexicon": 1,
+  "id": "racing.puppykitty.drive",
+  "defs": {
+    "main": {
+      "type": "space",
+      "key": "literal:self",
+      "title": "Drive",
+      "collections": ["blue.zio.atfile.upload", "blue.zio.atfile.lock"]
+    }
+  }
+}

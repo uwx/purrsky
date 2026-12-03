@@ -117,3 +117,9 @@ export const ArrowTriangleBottom_Stroke2_Corner1_Rounded = createSinglePathSVG({
   viewBox: '0 0 24 24',
   glyph: 'ArrowTriangleBottom_Stroke2_Corner1_Rounded',
 })
+
+export const ArrowUpFromLine_Stroke2_Corner0_Rounded = createSinglePathSVG({
+  path: 'M12 2a1 1 0 0 1 .707.293l4 4a1 1 0 0 1-1.414 1.414L13 5.414V16a1 1 0 1 1-2 0V5.414L8.707 7.707a1 1 0 0 1-1.414-1.414l4-4A1 1 0 0 1 12 2ZM4 20a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Z',
+  viewBox: '0 0 24 24',
+  glyph: 'ArrowUpFromLine_Stroke2_Corner0_Rounded',
+})

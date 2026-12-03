@@ -70,6 +70,7 @@ import {
 } from '#/components/icons/Bookmark'
 import {BulletList_Stroke2_Corner0_Rounded as ListIcon} from '#/components/icons/BulletList'
 import {Earth_Stroke2_Corner0_Rounded as EarthIcon} from '#/components/icons/Earth'
+import {Folder_Stroke2_Corner0_Rounded as DriveIcon} from '#/components/icons/Folder'
 import {
   Hashtag_Filled_Corner0_Rounded as HashtagFilledIcon,
   Hashtag_Stroke2_Corner0_Rounded as HashtagIcon,
@@ -419,6 +420,17 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
     setDrawerOpen(false)
   }, [navigation, setDrawerOpen, ax])
 
+  const onPressDrive = useCallback(() => {
+    ax.metric('nav:click', {item: 'drive', surface: 'drawer'})
+    navigation.dispatch(
+      getCommonNavigationAction(
+        {name: 'Drive', params: undefined},
+        navigation.getState(),
+      ),
+    )
+    setDrawerOpen(false)
+  }, [navigation, setDrawerOpen, ax])
+
   const onPressBookmarks = useCallback(() => {
     ax.metric('nav:click', {item: 'saved', surface: 'drawer'})
     if (IS_WEB) navigation.dispatch(getTabNavigationAction('Bookmarks'))
@@ -494,6 +506,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
             <SearchMenuItem isActive={isAtSearch} onPress={onPressSearch} />
             <HomeMenuItem isActive={isAtHome} onPress={onPressHome} />
             {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
+            <DriveMenuItem onPress={onPressDrive} />
             <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
             <NotificationsMenuItem
               isActive={isAtNotifications}
@@ -809,6 +822,23 @@ let AppsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
   )
 }
 AppsMenuItem = memo(AppsMenuItem)
+
+let DriveMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
+  const {t: l} = useLingui()
+  const t = useTheme()
+
+  return (
+    <MenuItem
+      icon={<DriveIcon style={[t.atoms.text]} width={iconWidth} />}
+      label={l({
+        message: 'Drive',
+        context: 'link to the screen of files and pastes',
+      })}
+      onPress={onPress}
+    />
+  )
+}
+DriveMenuItem = memo(DriveMenuItem)
 
 let BookmarksMenuItem = ({
   isActive,

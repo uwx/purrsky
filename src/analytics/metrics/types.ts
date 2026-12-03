@@ -203,6 +203,7 @@ export type Events = {
       | 'feeds'
       | 'lists'
       | 'apps'
+      | 'drive'
       | 'saved'
       | 'settings'
       | 'menu'

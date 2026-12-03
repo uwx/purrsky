@@ -3,9 +3,11 @@ import {Pressable, View} from 'react-native'
 import {Image} from 'expo-image'
 import {type AtUriString, type DidString} from '@atproto/syntax'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {useNavigation} from '@react-navigation/native'
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query'
 import chunk from 'lodash.chunk'
 
+import {type NavigationProp} from '#/lib/routes/types'
 import {POST_TOMBSTONE, usePostShadow} from '#/state/cache/post-shadow'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
@@ -16,10 +18,19 @@ import {atoms as a, useTheme, web} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
-import {PlusSmall_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
+import {
+  PlusLarge_Stroke2_Corner0_Rounded as PlusLarge,
+  PlusSmall_Stroke2_Corner0_Rounded as Plus,
+} from '#/components/icons/Plus'
 import {Loader} from '#/components/Loader'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {Text} from '#/components/Typography'
+import {SUPPLEMENTS_ENABLED} from '#/features/supplements/config'
+import {
+  listSupplements,
+  type StoredSupplement,
+} from '#/features/supplements/records'
+import {useReadClient} from '#/features/supplements/state'
 import {app} from '#/lexicons'
 import {articleLinkKey} from './articleLinks'
 import {type EditorialArticle} from './articles'
@@ -30,15 +41,17 @@ import {
   isResourceItem,
   pickerArticles,
   starterPackItem,
+  supplementItem,
 } from './items'
 import {articleModeration} from './moderation'
 import {resourceModeration} from './ResourceSlot'
 
-type Kind = 'posts' | 'feeds' | 'starterPacks'
+type Kind = 'posts' | 'feeds' | 'starterPacks' | 'supplements'
 type Page = {
   posts?: app.bsky.feed.defs.FeedViewPost[]
   feeds?: app.bsky.feed.defs.GeneratorView[]
   starterPacks?: app.bsky.graph.defs.StarterPackViewBasic[]
+  supplements?: StoredSupplement[]
   cursor?: string
 }
 
@@ -71,7 +84,11 @@ export function InsertSlotButton({
       }>
       <Button
         testID="insertFrontpageSlot"
-        label={l`Add existing post, feed or starter pack here`}
+        label={
+          SUPPLEMENTS_ENABLED
+            ? l`Add a post, feed, starter pack or supplement here`
+            : l`Add existing post, feed or starter pack here`
+        }
         color="secondary"
         size="small"
         shape="round"
@@ -92,12 +109,22 @@ export function InsertSlotButton({
 export function SlotPicker({
   control,
   did,
-  selected,
+  pinned,
+  automatic,
+  postsOnly = false,
+  onSplit,
   onSelect,
 }: {
   control: Dialog.DialogControlProps
   did: DidString
-  selected: EditorialItem[]
+  /** Pinned on the page already, so not offered again. */
+  pinned: EditorialItem[]
+  /** On the page automatically; picking one pins it at the chosen place. */
+  automatic: string[]
+  /** For a carousel, which holds posts only. */
+  postsOnly?: boolean
+  /** Offered between two stories of a section: ends it there, the stories below moving into a new one. */
+  onSplit?: () => void
   onSelect: (item: EditorialItem) => void
 }) {
   return (
@@ -106,7 +133,10 @@ export function SlotPicker({
       <SlotPickerInner
         control={control}
         did={did}
-        selected={selected}
+        pinned={pinned}
+        automatic={automatic}
+        postsOnly={postsOnly}
+        onSplit={onSplit}
         onSelect={onSelect}
       />
     </Dialog.Outer>
@@ -116,7 +146,10 @@ export function SlotPicker({
 function SlotPickerInner({
   control,
   did,
-  selected,
+  pinned: pinnedSlots,
+  automatic,
+  postsOnly = false,
+  onSplit,
   onSelect,
 }: Parameters<typeof SlotPicker>[0]) {
   const t = useTheme()
@@ -125,6 +158,8 @@ function SlotPickerInner({
   const [filter, setFilter] = useState('')
   const opts = useModerationOpts()
   const client = useAppviewClient()
+  const readClient = useReadClient()
+  const navigation = useNavigation<NavigationProp>()
   const {currentAccount} = useSession()
   const preferences = usePreferencesQuery()
   const pinnedUris = (preferences.data?.savedFeeds ?? [])
@@ -173,6 +208,9 @@ function SlotPickerInner({
         })
         return {posts: result.feed, cursor: result.cursor}
       }
+      /* An account has few supplements, all listed at once. */
+      if (kind === 'supplements')
+        return {supplements: await listSupplements(await readClient(did), did)}
       if (kind === 'feeds') {
         const result = await client.call(app.bsky.feed.getActorFeeds, {
           actor: did,
@@ -204,6 +242,7 @@ function SlotPickerInner({
               const value = starterPackItem(pack)
               return value ? [value] : []
             }),
+          ...(page.supplements ?? []).map(supplementItem),
         ]),
       ]
     : []
@@ -223,6 +262,10 @@ function SlotPickerInner({
     posts: l`Posts`,
     feeds: l`Feeds`,
     starterPacks: l`Starter packs`,
+    supplements: l({
+      message: 'Supplements',
+      context: 'Temporary news themes an editor curates',
+    }),
   }
   return (
     <Dialog.ScrollableInner
@@ -232,8 +275,49 @@ function SlotPickerInner({
         <Text style={[a.text_2xl, a.font_bold]}>
           <Trans>Add to front page</Trans>
         </Text>
+        {onSplit && (
+          <View
+            style={[
+              a.flex_row,
+              a.flex_wrap,
+              a.align_center,
+              a.justify_between,
+              a.gap_md,
+              a.p_md,
+              a.rounded_md,
+              t.atoms.bg_contrast_25,
+            ]}>
+            <Text
+              style={[
+                a.flex_1,
+                a.text_sm,
+                t.atoms.text_contrast_medium,
+                {minWidth: 180},
+              ]}>
+              <Trans>
+                Or end the section here: the stories below move into a new
+                section.
+              </Trans>
+            </Text>
+            <Button
+              testID="splitFrontpageSection"
+              label={l`Split into a new section here`}
+              size="small"
+              color="secondary"
+              onPress={() => control.close(onSplit)}>
+              <ButtonText>
+                <Trans>Split into new section</Trans>
+              </ButtonText>
+            </Button>
+          </View>
+        )}
         <View style={[a.flex_row, a.flex_wrap, a.gap_sm]}>
-          {(['posts', 'feeds', 'starterPacks'] as const).map(value => (
+          {(postsOnly
+            ? (['posts'] as const)
+            : SUPPLEMENTS_ENABLED
+              ? (['posts', 'feeds', 'starterPacks', 'supplements'] as const)
+              : (['posts', 'feeds', 'starterPacks'] as const)
+          ).map(value => (
             <Button
               key={value}
               label={labels[value]}
@@ -248,6 +332,22 @@ function SlotPickerInner({
             </Button>
           ))}
         </View>
+        {kind === 'supplements' && currentAccount?.did === did && (
+          <Button
+            testID="supplementNew"
+            label={l`New supplement`}
+            size="small"
+            color="secondary"
+            style={[a.self_start]}
+            onPress={() =>
+              control.close(() => navigation.navigate('SupplementNew'))
+            }>
+            <ButtonIcon icon={PlusLarge} />
+            <ButtonText>
+              <Trans>New supplement</Trans>
+            </ButtonText>
+          </Button>
+        )}
         <TextField.Root>
           <Dialog.Input
             testID="filterFrontpageSlots"
@@ -272,7 +372,8 @@ function SlotPickerInner({
                   item.kind === 'feed' &&
                   pinnedUris.includes(item.item.uri)
                 }
-                included={selected.some(
+                automatic={automatic.includes(item.item.uri)}
+                included={pinnedSlots.some(
                   value =>
                     value.item.uri === item.item.uri ||
                     (!!item.url &&
@@ -337,24 +438,35 @@ function SlotPickerInner({
 function PickerRow({
   item,
   included,
+  automatic,
   pinned,
   onSelect,
 }: {
   item: EditorialItem
   included: boolean
+  automatic: boolean
   pinned: boolean
   onSelect: () => void
 }) {
   const opts = useModerationOpts()
   if (!isResourceItem(item))
-    return <PostPickerRow item={item} included={included} onSelect={onSelect} />
+    return (
+      <PostPickerRow
+        item={item}
+        included={included}
+        automatic={automatic}
+        onSelect={onSelect}
+      />
+    )
   const modui = opts ? resourceModeration(item, opts) : undefined
   if (modui?.filter) return null
   return (
     <ContentHider modui={modui}>
       <PickerRowBody
         title={item.title}
-        image={item.feed?.avatar}
+        image={
+          item.feed?.avatar ?? item.supplement?.supplement.items[0]?.imageUrl
+        }
         pinned={pinned}
         included={included}
         onSelect={onSelect}
@@ -366,10 +478,12 @@ function PickerRow({
 function PostPickerRow({
   item,
   included,
+  automatic,
   onSelect,
 }: {
   item: EditorialArticle
   included: boolean
+  automatic: boolean
   onSelect: () => void
 }) {
   const opts = useModerationOpts()
@@ -382,6 +496,7 @@ function PostPickerRow({
         title={item.title}
         image={item.image}
         included={included}
+        automatic={automatic}
         onSelect={onSelect}
       />
     </ContentHider>
@@ -392,6 +507,7 @@ function PickerRowBody({
   title,
   image,
   included,
+  automatic = false,
   pinned = false,
   onSelect,
 }: {
@@ -399,6 +515,8 @@ function PickerRowBody({
   image?: string
   pinned?: boolean
   included: boolean
+  /** On the page automatically: it can be picked, to pin it here. */
+  automatic?: boolean
   onSelect: () => void
 }) {
   const t = useTheme()
@@ -408,10 +526,18 @@ function PickerRowBody({
       testID="frontpagePickerItem"
       accessibilityRole="button"
       accessibilityLabel={
-        included ? l`${title}, already on the front page` : l`Add ${title}`
+        included
+          ? l`${title}, already pinned on the front page`
+          : automatic
+            ? l`Pin ${title} here`
+            : l`Add ${title}`
       }
       accessibilityHint={
-        included ? undefined : l`Inserts this item at the selected position`
+        included
+          ? undefined
+          : automatic
+            ? l`Pins this automatic story at the selected position`
+            : l`Inserts this item at the selected position`
       }
       disabled={included}
       onPress={onSelect}
@@ -437,9 +563,17 @@ function PickerRowBody({
         <Text emoji style={[a.font_semi_bold]} numberOfLines={2}>
           {title}
         </Text>
-        {(included || pinned) && (
+        {(included || automatic || pinned) && (
           <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
-            {included ? <Trans>On front page</Trans> : <Trans>Pinned</Trans>}
+            {included ? (
+              <Trans>Pinned on the front page</Trans>
+            ) : automatic ? (
+              <Trans>Automatic on the front page – pick to pin it here</Trans>
+            ) : (
+              <Trans comment="A feed the user has pinned in their own feeds">
+                Pinned
+              </Trans>
+            )}
           </Text>
         )}
       </View>

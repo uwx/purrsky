@@ -15,6 +15,7 @@ import {
   isOwnPostUri,
   MAX_CURATED_POSTS,
   reorderPosts,
+  referenceKind,
   restorePost,
   setArticleSize,
   setIncludeLatest,
@@ -278,6 +279,15 @@ describe('manual slot insertion', () => {
       expect(isAllowedSlotUri(invalid, DID)).toBe(false)
       expect(schema.safeParse(record({order: [invalid]})).success).toBe(false)
     }
+  })
+
+  it('accepts only supplements owned by this repository', () => {
+    const own = `at://${DID}/social.mu.supplement/3lsupplement`
+    expect(referenceKind(own)).toBe('supplement')
+    expect(isAllowedSlotUri(own, DID)).toBe(true)
+    expect(
+      isAllowedSlotUri('at://did:plc:other/social.mu.supplement/x', DID),
+    ).toBe(false)
   })
 })
 

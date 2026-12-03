@@ -45,6 +45,7 @@ import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
 import {GameEmbed} from '#/components/Post/Embed/GameEmbed'
 import {getGameEmbedFromRecord} from '#/components/Post/Embed/GameEmbed/utils'
 import {StandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed'
+import {useBridgedHtmlSegments} from '#/components/Post/useBridgedHtmlSegments'
 import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/utils'
 import {ThemeEmbed} from '#/components/Post/Embed/ThemeEmbed'
 import {isThemeEmbed} from '#/components/Post/Embed/ThemeEmbed/utils'
@@ -684,6 +685,7 @@ export function QuoteEmbed({
       ? new RichTextAPI({text: text, facets: facets})
       : undefined
   }, [quote.record])
+  const htmlSegments = useBridgedHtmlSegments(quote.record)
 
   const onBeforePress = useCallback(() => {
     unstableCacheProfileView(queryClient, quote.author)
@@ -722,9 +724,10 @@ export function QuoteEmbed({
           additionalCauses={additionalCauses}
         />
       ) : null}
-      {richText?.text ? (
+      {htmlSegments?.length || richText?.text ? (
         <RichText
-          value={richText}
+          value={richText ?? ''}
+          htmlSegments={htmlSegments}
           style={a.text_md}
           numberOfLines={20}
           disableLinks

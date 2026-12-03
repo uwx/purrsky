@@ -19,6 +19,7 @@ import {
   getBluemojiLottieCid,
   getBluemojiMatches,
   getBluemojiModeration,
+  getBluemojiRefUris,
   getBluemojiRefUri,
   isBluemojiRenderable,
   parseBluemojiItemRecord,
@@ -120,6 +121,27 @@ it('derives Unicode references and rejects non-collection strong references', ()
   expect(
     getBluemojiRefUri({did: 'https://example.com', name: ':cat:'}),
   ).toBeUndefined()
+})
+
+it('offers the case-preserving key for a mixed-case alias', () => {
+  // Wafrn writes this item at the alias as typed; RFC 0005 would key it lower.
+  const name = ':BubaYellow2_by_YellowHearth1:'
+  expect(getBluemojiRefUris({did: item.did, name})).toEqual([
+    `at://${item.did}/blue.moji.collection.item/bubayellow2_by_yellowhearth1`,
+    `at://${item.did}/blue.moji.collection.item/BubaYellow2_by_YellowHearth1`,
+  ])
+  // Already lowercase, so the literal key adds nothing.
+  expect(getBluemojiRefUris({did: item.did, name: ':blobcat:'})).toEqual([
+    `at://${item.did}/blue.moji.collection.item/blobcat`,
+  ])
+  // A pinned strong reference names exactly one record.
+  expect(
+    getBluemojiRefUris({
+      did: item.did,
+      name,
+      record: {uri: `${item.uri}-pinned`, cid: item.cid},
+    }),
+  ).toEqual([`${item.uri}-pinned`])
 })
 
 it('uses source assets, supports v0 blobs, and falls back for unsupported formats', () => {

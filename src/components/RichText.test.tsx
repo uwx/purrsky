@@ -99,12 +99,6 @@ jest.mock('#/components/Typography', () => {
   const {Text} = require('react-native')
   return {Text, default: Text}
 })
-jest.mock('#/features/bluemoji/BridgedBluemoji', () => ({
-  BridgedBluemoji: ({name}: {name: string}) => {
-    const {Text} = require('react-native')
-    return <Text testID="bridgedEmoji">{name}</Text>
-  },
-}))
 jest.mock('#/features/bluemoji/InlineBluemoji', () => ({
   InlineBluemoji: (props: {
     fallbackText: string
@@ -469,7 +463,7 @@ it('composes formatting with mentions, tags and a single split bluemoji', () => 
   ])
 })
 
-it('renders Wafrn emoji facets in formatted HTML and plain text', () => {
+it('renders emoji facets in formatted HTML through the verified claim', () => {
   const name = ':neocat_googly_shocked_256:'
   const text = `Hello ${name}`
   const value = withFacets(text, [{
@@ -483,16 +477,22 @@ it('renders Wafrn emoji facets in formatted HTML and plain text', () => {
     } as unknown as Unknown$TypedObject],
   }])
   const screen = render(
-    <RichText authorHandle="alice.at.app.wafrn.net" value={value} htmlSegments={[
+    <RichText authorHandle="alice.example" value={value} htmlSegments={[
       {text: 'Hello '},
       {text: `${name} ${name}`, bold: true},
       {text: name, code: true},
       {text: name, link: 'https://example.com'},
     ]} />,
   )
-  expect(screen.getAllByTestId('bridgedEmoji')).toHaveLength(2)
-  screen.rerender(<RichText authorHandle="alice.at.app.wafrn.net" value={value} />)
-  expect(screen.getAllByTestId('bridgedEmoji')).toHaveLength(1)
+  // Bold text is formatted, not code or a link, so both aliases render.
+  expect(screen.getAllByTestId('inlineEmoji')).toHaveLength(2)
+  expect(mockEmojiCalls).toEqual([
+    expect.objectContaining({fallbackText: name}),
+    expect.objectContaining({fallbackText: name}),
+  ])
+  mockEmojiCalls = []
+  screen.rerender(<RichText authorHandle="alice.example" value={value} />)
+  expect(screen.getAllByTestId('inlineEmoji')).toHaveLength(1)
 })
 
 it('hides spoiler text from view and accessibility while retaining its layout', () => {
@@ -956,4 +956,17 @@ it('keeps a whole fenced spoiler hidden while highlighting a separate block', ()
     stopPropagation: jest.fn(),
   })
   expect(screen.getByText(hidden)).toBeTruthy()
+})
+
+it('renders bridged HTML when the value is a plain string', () => {
+  // QuoteEmbed passes the record text as a string, not a RichTextAPI.
+  const name = ':wave:'
+  const screen = render(
+    <RichText
+      value={`Hello ${name}`}
+      htmlSegments={[{text: 'Hello '}, {text: name, bold: true}]}
+    />,
+  )
+  expect(screen.getByText('Hello ', {exact: false})).toBeTruthy()
+  expect(screen.queryByText(/undefined/)).toBeNull()
 })

@@ -30,35 +30,15 @@ import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {RichTextTag} from '#/components/RichTextTag'
 import {Text, type TextProps} from '#/components/Typography'
 import {IS_ANDROID, IS_NATIVE} from '#/env'
-import {BridgedBluemoji} from '#/features/bluemoji/BridgedBluemoji'
 import {InlineBluemoji} from '#/features/bluemoji/InlineBluemoji'
 import {isOnlyEmojiRichText} from '#/features/bluemoji/richText'
-import {getBluemojiFacet} from '#/features/bluemoji/util'
+import {type BluemojiRef, getBluemojiFacet} from '#/features/bluemoji/util'
 import {stripPollLines} from '#/features/pollblue/parse'
 import {type PollPostParts} from '#/features/pollblue/types'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
 const WORD_WRAP = {wordWrap: 1}
-
-function bridgedEmojiAsset(
-  emoji: ReturnType<typeof getBluemojiFacet>,
-  authorHandle?: string,
-) {
-  if (
-    !authorHandle?.toLowerCase().endsWith('.at.app.wafrn.net') ||
-    !emoji ||
-    !/^:[a-zA-Z0-9_+-]+:$/.test(emoji.name) ||
-    !/^did:[a-z0-9]+:[a-zA-Z0-9._:%-]+$/.test(emoji.did) ||
-    emoji.adultOnly ||
-    emoji.labels
-  ) return undefined
-  const formats = emoji.formats as Record<string, unknown> | undefined
-  const cid = ['webp_128', 'gif_128', 'apng_128', 'png_128']
-    .map(slot => formats?.[slot])
-    .find(value => typeof value === 'string' && /^[a-zA-Z0-9]+$/.test(value))
-  return typeof cid === 'string' ? {did: emoji.did, cid} : undefined
-}
 
 export type RichTextProps = TextStyleProp &
   Pick<TextProps, 'selectable' | 'onLayout' | 'onTextLayout'> & {
@@ -212,13 +192,14 @@ export function RichText({
   let key = 0
   if (htmlSegments) {
     const mentionDids = new Map<string, string>()
-    const bridgedEmoji = new Map<string, {did: string; cid: string}>()
+    const bridgedEmoji = new Map<string, BluemojiRef>()
     for (const piece of piecesOf(richText.text, facets)) {
       for (const feature of piece.features) {
         const emoji = getBluemojiFacet(feature)
-        const asset = bridgedEmojiAsset(emoji, authorHandle)
-        if (asset && emoji?.name === piece.text) {
-          bridgedEmoji.set(emoji.name, asset)
+        // The facet must cover the alias exactly; formatted HTML can only be
+        // matched back to a claim by the alias text it renders.
+        if (emoji && emoji.name === piece.text) {
+          bridgedEmoji.set(emoji.name, {did: emoji.did, name: emoji.name})
         }
       }
     }
@@ -241,10 +222,11 @@ export function RichText({
           if (!emoji) continue
           children.push(segment.text.slice(offset, match.index))
           children.push(
-            <BridgedBluemoji
+            <InlineBluemoji
               key={match.index}
-              {...emoji}
-              name={match[0]}
+              interactive={!IS_NATIVE || enableEmojiDetails}
+              claim={emoji}
+              fallbackText={match[0]}
               size={customEmojiSize}
               baselineOffset={
                 IS_NATIVE && nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
@@ -578,38 +560,20 @@ export function RichText({
         while (pieces[i + 1]?.features.includes(bluemojiFeature)) {
           fallbackText += pieces[++i].text
         }
-        const bridgedAsset =
-          fallbackText === bluemoji.name
-            ? bridgedEmojiAsset(bluemoji, authorHandle)
-            : undefined
         els.push(
-          bridgedAsset ? (
-            <BridgedBluemoji
-              key={key}
-              {...bridgedAsset}
-              name={fallbackText}
-              size={customEmojiSize}
-              baselineOffset={
-                IS_NATIVE && nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
-                  ? nativeEmojiMeasurement.descender
-                  : undefined
-              }
-            />
-          ) : (
-            <InlineBluemoji
-              key={key}
-              interactive={!IS_NATIVE || enableEmojiDetails}
-              claim={bluemoji}
-              fallbackText={fallbackText}
-              size={customEmojiSize}
-              baselineOffset={
-                IS_NATIVE &&
-                nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
-                  ? nativeEmojiMeasurement.descender
-                  : undefined
-              }
-            />
-          ),
+          <InlineBluemoji
+            key={key}
+            interactive={!IS_NATIVE || enableEmojiDetails}
+            claim={bluemoji}
+            fallbackText={fallbackText}
+            size={customEmojiSize}
+            baselineOffset={
+              IS_NATIVE &&
+              nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
+                ? nativeEmojiMeasurement.descender
+                : undefined
+            }
+          />,
         )
       } else {
         els.push(

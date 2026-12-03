@@ -1,5 +1,5 @@
 import {type $Typed, type Unknown$TypedObject} from '@atproto/lex'
-import {AtUri, type DidString} from '@atproto/syntax'
+import {AtUri, type DidString, isValidRecordKey} from '@atproto/syntax'
 import {DEFAULT_LABEL_SETTINGS, type ModerationOpts} from '@bsky/sdk/moderation'
 import {type RichText} from '@bsky/sdk/richtext'
 
@@ -138,6 +138,18 @@ export function getBluemojiModeration(
   return result
 }
 
+/**
+ * The alias verbatim, as a record key.
+ *
+ * RFC 0005 keys an item by the lowercased alias, which is what we write. Wafrn
+ * uses the alias exactly as typed, so its mixed-case emoji sit at a
+ * case-preserving key that the canonical derivation never reaches.
+ */
+function literalAliasRkey(name: string) {
+  const alias = name.replace(/^:+|:+$/g, '').trim()
+  return isValidRecordKey(alias) ? alias : undefined
+}
+
 export function getBluemojiRefUri(ref: BluemojiRef) {
   try {
     if (ref.record) {
@@ -156,6 +168,28 @@ export function getBluemojiRefUri(ref: BluemojiRef) {
   } catch {
     return undefined
   }
+}
+
+/**
+ * Every URI a claim could name, most canonical first.
+ *
+ * A pinned `record` reference has exactly one home. Otherwise the canonical key
+ * is tried, then the case-preserving one. Each candidate is still read back
+ * from the owner's PDS and validated there, so an extra candidate can only
+ * reach another record that same owner wrote.
+ */
+export function getBluemojiRefUris(ref: BluemojiRef): string[] {
+  const canonical = getBluemojiRefUri(ref)
+  if (ref.record || !canonical) return canonical ? [canonical] : []
+  const uris = [canonical]
+  try {
+    const rkey = literalAliasRkey(ref.name)
+    if (rkey) {
+      const literal = `at://${ref.did}/blue.moji.collection.item/${rkey}`
+      if (!uris.includes(literal)) uris.push(literal)
+    }
+  } catch {}
+  return uris
 }
 
 export function getBluemojiFacet(value: unknown) {

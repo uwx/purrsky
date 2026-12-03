@@ -24,7 +24,7 @@ import {
   type BluemojiRef,
   getBluemojiBlobUrl,
   getBluemojiLottieCid,
-  getBluemojiRefUri,
+  getBluemojiRefUris,
   parseBluemojiItemRecord,
 } from '#/features/bluemoji/util'
 import {blue, com} from '#/lexicons'
@@ -33,7 +33,22 @@ const bluemojiItemQueryKey = (uri: string, cid?: string) =>
   createQueryKey('useBluemojiItemQuery', {uri, cid})
 
 /** Read through the owning PDS so formats and labels come from the source. */
-export async function fetchBluemojiItem(
+export function fetchBluemojiItem(
+  uri: string,
+  cid?: string,
+): Promise<BluemojiItem | null> {
+  return fetchBluemojiItemAt(uri, cid).catch(error => {
+    if (
+      error instanceof Error &&
+      'error' in error &&
+      error.error === 'RecordNotFound'
+    )
+      return null
+    throw error
+  })
+}
+
+async function fetchBluemojiItemAt(
   uri: string,
   cid?: string,
 ): Promise<BluemojiItem | null> {
@@ -46,40 +61,36 @@ export async function fetchBluemojiItem(
   const pds = await resolvePdsServiceUrl(atUri.host as DidString)
   if (!pds || !pds.startsWith('https://')) return null
   const client = new Client(pds)
-  try {
-    const result = await client.call(com.atproto.repo.getRecord, {
-      repo: atUri.host,
-      collection: atUri.collection,
-      rkey: atUri.rkey,
-      cid,
-    })
-    const record = parseBluemojiItemRecord(result.value)
-    if (
-      !record ||
-      result.uri !== uri ||
-      (cid && result.cid !== cid) ||
-      !result.cid
-    )
-      return null
-    return {uri, cid: result.cid, did: atUri.host as DidString, record}
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      'error' in error &&
-      error.error === 'RecordNotFound'
-    )
-      return null
-    throw error
-  }
+  const result = await client.call(com.atproto.repo.getRecord, {
+    repo: atUri.host,
+    collection: atUri.collection,
+    rkey: atUri.rkey,
+    cid,
+  })
+  const record = parseBluemojiItemRecord(result.value)
+  if (
+    !record ||
+    result.uri !== uri ||
+    (cid && result.cid !== cid) ||
+    !result.cid
+  )
+    return null
+  return {uri, cid: result.cid, did: atUri.host as DidString, record}
 }
 
 export function bluemojiItemQueryOptions(ref: BluemojiRef) {
-  const uri = getBluemojiRefUri(ref)
+  const uris = getBluemojiRefUris(ref)
+  const uri = uris[0]
   return {
     queryKey: bluemojiItemQueryKey(uri ?? '', ref.record?.cid),
     staleTime: STALE.MINUTES.FIVE,
-    queryFn: () =>
-      uri ? fetchBluemojiItem(uri, ref.record?.cid) : Promise.resolve(null),
+    async queryFn() {
+      for (const candidate of uris) {
+        const item = await fetchBluemojiItem(candidate, ref.record?.cid)
+        if (item) return item
+      }
+      return null
+    },
     enabled: Boolean(uri),
     retry: false,
   } as const
@@ -93,8 +104,7 @@ export function fetchBluemojiItemQuery(
 }
 
 export function useBluemojiItemQuery(ref: BluemojiRef) {
-  const uri = getBluemojiRefUri(ref)
-  const enabled = useDeferredEnable(Boolean(uri))
+  const enabled = useDeferredEnable(getBluemojiRefUris(ref).length > 0)
   return useQuery({
     ...bluemojiItemQueryOptions(ref),
     enabled,

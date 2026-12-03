@@ -124,3 +124,33 @@ it('verifies autocomplete results and skips a stale or forged source reference',
   expect(call).toHaveBeenCalledTimes(3)
   cache.clear()
 })
+
+it('falls back to the case-preserving key for a mixed-case alias', async () => {
+  const cache = new QueryClient({defaultOptions: {queries: {retry: false}}})
+  const name = ':BubaYellow2_by_YellowHearth1:'
+  const literalUri = `at://${item.did}/blue.moji.collection.item/BubaYellow2_by_YellowHearth1`
+  call.mockRejectedValueOnce(
+    Object.assign(new Error('Missing'), {error: 'RecordNotFound'}),
+  )
+  call.mockResolvedValueOnce({
+    uri: literalUri,
+    cid: item.cid,
+    value: {...item.record, name},
+  })
+  const found = await fetchBluemojiItemQuery(cache, {did: item.did, name})
+  expect(found).toMatchObject({uri: literalUri, did: item.did})
+  expect(found?.record.name).toBe(name)
+  expect(call).toHaveBeenCalledTimes(2)
+  cache.clear()
+})
+
+it('does not pay a second lookup when the canonical key resolves', async () => {
+  const cache = new QueryClient({defaultOptions: {queries: {retry: false}}})
+  const found = await fetchBluemojiItemQuery(cache, {
+    did: item.did,
+    name: item.record.name,
+  })
+  expect(found).toEqual(item)
+  expect(call).toHaveBeenCalledTimes(1)
+  cache.clear()
+})

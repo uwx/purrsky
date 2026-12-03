@@ -23,6 +23,7 @@ import {
 } from '#/state/cache/profile-shadow'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useShowBlockedMessages} from '#/state/preferences/show-blocked-messages'
 import {
   precacheConvoQuery,
   useMarkAsReadMutation,
@@ -293,6 +294,7 @@ function BaseChatItem({
 
   const haptics = useHaptics()
   const queryClient = useQueryClient()
+  const showBlockedMessages = useShowBlockedMessages()
   const hasUnread =
     !selected &&
     !isDeletedAccount &&
@@ -347,9 +349,11 @@ function BaseChatItem({
         i18n,
       })
       if (info) {
-        lastMessage = info.isBlockedMessage
-          ? l`This message is hidden`
-          : (info.message ?? lastMessage)
+        lastMessage =
+          info.isBlockedMessage &&
+          !(convo.kind === 'group' && showBlockedMessages)
+            ? l`This message is hidden`
+            : (info.message ?? lastMessage)
         lastMessageSentAt = info.sentAt
       }
     }
@@ -408,7 +412,15 @@ function BaseChatItem({
       LastMessageIcon,
       lastMessageSentAt,
     }
-  }, [l, convo, currentAccount?.did, isDeletedAccount, primaryProfile, i18n])
+  }, [
+    l,
+    convo,
+    currentAccount?.did,
+    isDeletedAccount,
+    primaryProfile,
+    i18n,
+    showBlockedMessages,
+  ])
 
   const [showActions, setShowActions] = useState(false)
 

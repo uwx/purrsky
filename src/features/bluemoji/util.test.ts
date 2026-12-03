@@ -17,6 +17,7 @@ import {
   getBluemojiImage,
   getBluemojiInsertionName,
   getBluemojiLottieCid,
+  getBluemojiMatches,
   getBluemojiModeration,
   getBluemojiRefUri,
   isBluemojiRenderable,
@@ -311,5 +312,38 @@ it('reads an item whose original slot is the animated document itself', () => {
   /* A record the lexicon accepts is returned untouched, `original` included. */
   expect(parseBluemojiItemRecord(animatedItem.record)).toEqual(
     blue.moji.collection.item.$ifMatches(animatedItem.record),
+  )
+})
+
+it('moves a resolved mask facet onto the emoji and drops the wrapper', async () => {
+  const rt = new RichText({text: 'hi [Šleso](:blobcat:)blox'})
+  const lookup = jest.fn(() => Promise.resolve(item))
+  await detectBluemojiFacets(rt, lookup)
+
+  expect(lookup).toHaveBeenCalledWith(':blobcat:')
+  /* The label is the published text; the emoji draws over only that. */
+  expect(rt.text).toBe('hi Šlesoblox')
+  expect(
+    rt.facets?.map(f => rt.unicodeText.slice(f.index.byteStart, f.index.byteEnd)),
+  ).toEqual(['Šleso'])
+})
+
+it('leaves an unresolved mask alone so the typed syntax survives', async () => {
+  const rt = new RichText({text: '[Šleso](:missing:)blox'})
+  const lookup = jest.fn(() => Promise.resolve(null))
+  await detectBluemojiFacets(rt, lookup)
+
+  expect(rt.text).toBe('[Šleso](:missing:)blox')
+  expect(rt.facets ?? []).toEqual([])
+})
+
+it('reports masked emoji at the alias inside the wrapper for editors', () => {
+  const rt = new RichText({text: 'yay [Šleso](:blobcat:)!'})
+  const [match] = getBluemojiMatches(rt, {preserveMaskSyntax: true})
+
+  expect(match.name).toBe(':blobcat:')
+  expect(match[0]).toBe(':blobcat:')
+  expect(rt.text.slice(match.index, match.index + match[0].length)).toBe(
+    ':blobcat:',
   )
 })

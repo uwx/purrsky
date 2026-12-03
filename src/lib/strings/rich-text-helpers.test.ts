@@ -1,6 +1,9 @@
 import {type Unknown$TypedObject} from '@atproto/lex'
 import {RichText} from '@bsky/sdk/richtext'
 
+jest.unmock('multiformats/cid')
+
+import {type BluemojiRef, createBluemojiFacet} from '#/features/bluemoji/util'
 import {featureOf, kindOf, piecesOf, shift} from './formatting'
 import {richTextToRedraftString} from './rich-text-helpers'
 import {
@@ -404,4 +407,84 @@ it('splits a foreign link around nested formatting instead of hiding markers ins
   expect(richTextToRedraftString(original)).toBe(
     '[one ](https://example.com)**[two](https://example.com)**[ three](https://example.com)',
   )
+})
+
+describe('custom emoji redrafts', () => {
+  const {item} = require('#/features/bluemoji/__tests__/fixtures')
+  const did: string = item.did
+  const uri: string = item.uri
+  const cid: string = item.cid
+  const facet = {
+    ...createBluemojiFacet(item),
+    record: {uri, cid},
+  }
+
+  it('restores mask syntax and the source when an emoji masks other text', () => {
+    const text = 'Šlesoblox'
+    const original = new RichText({
+      text,
+      facets: [
+        {
+          // Š is two bytes, so the label covers six.
+          index: {byteStart: 0, byteEnd: 6},
+          features: [facet as unknown as Unknown$TypedObject],
+        },
+      ],
+    })
+    const refs: Record<string, BluemojiRef> = {}
+
+    expect(richTextToRedraftString(original, refs)).toBe(
+      '[Šleso](:blobcat:)blox',
+    )
+    expect(refs[':blobcat:']).toEqual({
+      did,
+      name: ':blobcat:',
+      record: {uri, cid},
+    })
+  })
+
+  it('keeps a plain alias as an alias', () => {
+    const original = new RichText({
+      text: ':blobcat:',
+      facets: [
+        {
+          index: {byteStart: 0, byteEnd: 9},
+          features: [facet as unknown as Unknown$TypedObject],
+        },
+      ],
+    })
+    expect(richTextToRedraftString(original)).toBe(':blobcat:')
+  })
+
+  it('escapes a bare alias so it stays plain text', () => {
+    expect(richTextToRedraftString(new RichText({text: ':blobcat:'}))).toBe(
+      '\\:blobcat:',
+    )
+  })
+
+  it('turns a masked mention into a mention facet at publish time', () => {
+    const parsed = parseMarkdownLinks('[the person](@person.test)')
+    expect(parsed.text).toBe('the person')
+    expect(parsed.facets).toEqual([
+      {
+        index: {byteStart: 0, byteEnd: 10},
+        features: [
+          {$type: 'app.bsky.richtext.facet#mention', did: 'person.test'},
+        ],
+      },
+    ])
+  })
+
+  it('turns a masked DID into a mention facet', () => {
+    const parsed = parseMarkdownLinks('[anon](did:plc:person)')
+    expect(parsed.facets?.[0].features).toEqual([
+      {$type: 'app.bsky.richtext.facet#mention', did: 'did:plc:person'},
+    ])
+  })
+
+  it('leaves a masked emoji destination out of the published facets', () => {
+    const parsed = parseMarkdownLinks('[Šleso](:blobcat:)blox')
+    expect(parsed.text).toBe('[Šleso](:blobcat:)blox')
+    expect(parsed.facets).toEqual([])
+  })
 })

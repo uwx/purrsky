@@ -37,6 +37,7 @@ import {type Shadow} from '#/state/cache/types'
 import {type ConvoItem} from '#/state/messages/convo/types'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useShowBlockedMessages} from '#/state/preferences/show-blocked-messages'
 import {useProfileBlockMutationQueue} from '#/state/queries/profile'
 import {useUnavailableProfileLabel} from '#/state/queries/unavailable-content'
 import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
@@ -141,6 +142,7 @@ let MessageItem = ({
   nextMessage: MessageItemNeighbor
   relatedProfiles: Map<string, chat.bsky.actor.defs.ProfileViewBasic>
 }): React.ReactNode => {
+  const showBlockedMessages = useShowBlockedMessages()
   const enableSquareButtons = useEnableSquareButtons()
   const t = useTheme()
   const {currentAccount} = useSession()
@@ -545,7 +547,10 @@ let MessageItem = ({
                 {displayName}
               </Text>
             ) : null}
-            {profile && isBlockedOrBlocking(profile) && isGroupChat ? (
+            {profile &&
+            isBlockedOrBlocking(profile) &&
+            isGroupChat &&
+            !showBlockedMessages ? (
               <BlockedPlaceholder profile={profile} style={borderRadiusStyle} />
             ) : (
               <View style={[a.relative]}>
@@ -608,6 +613,7 @@ let MessageItem = ({
                       {replyTo && !isEmojiOnly ? (
                         <ReplyQuote
                           replyTo={replyTo}
+                          isGroupChat={isGroupChat}
                           isFromSelf={isFromSelf}
                           relatedProfiles={relatedProfiles}
                           onPress={onPressReplyTo}
@@ -912,10 +918,12 @@ function ReplyCaption({
  */
 function ReplyQuote({
   replyTo,
+  isGroupChat,
   isFromSelf,
   relatedProfiles,
   onPress,
 }: {
+  isGroupChat: boolean
   replyTo:
     | chat.bsky.convo.defs.MessageView
     | chat.bsky.convo.defs.DeletedMessageView
@@ -924,6 +932,7 @@ function ReplyQuote({
   relatedProfiles: Map<string, chat.bsky.actor.defs.ProfileViewBasic>
   onPress?: () => void
 }) {
+  const showBlockedMessages = useShowBlockedMessages()
   const enableSquareButtons = useEnableSquareButtons()
   const t = useTheme()
   const {t: l} = useLingui()
@@ -939,7 +948,10 @@ function ReplyQuote({
   )
   // Hide the quoted content if we block, or are blocked by, the original
   // sender - mirroring how the message bubble itself is hidden.
-  const isBlocked = senderProfile ? isBlockedOrBlocking(senderProfile) : false
+  const isBlocked =
+    !(isGroupChat && showBlockedMessages) &&
+    !!senderProfile &&
+    isBlockedOrBlocking(senderProfile)
   const unavailableLabel = useUnavailableProfileLabel(senderProfile)
   const senderName =
     senderProfile && !isBlocked

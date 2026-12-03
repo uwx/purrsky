@@ -116,6 +116,7 @@ import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {IS_INTERNAL, IS_NATIVE} from '#/env'
+import {type BluemojiRef} from '#/features/bluemoji/util'
 import {
   useFeedFeedbackContext,
   useFeedItemFeedback,
@@ -416,8 +417,11 @@ let PostMenuItems = ({
       }
     }
 
+    const bluemoji: Record<string, BluemojiRef> = {}
+    const text = richTextToRedraftString(richText, bluemoji)
     openComposer({
-      text: richTextToRedraftString(richText),
+      text,
+      bluemoji,
       tags: record.tags,
       imageUris,
       videoUri,

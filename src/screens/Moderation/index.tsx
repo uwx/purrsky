@@ -12,6 +12,18 @@ import {
 } from '#/lib/routes/types'
 import {logger} from '#/logger'
 import {useIsBirthdateUpdateAllowed} from '#/state/birthdate'
+import {
+  useSetShowBlockedMessages,
+  useShowBlockedMessages,
+} from '#/state/preferences/show-blocked-messages'
+import {
+  useSetShowHiddenLists,
+  useShowHiddenLists,
+} from '#/state/preferences/show-hidden-lists'
+import {
+  useSetShowMdniBadge,
+  useShowMdniBadge,
+} from '#/state/preferences/show-mdni-badge'
 import {useRemoveLabelersMutation} from '#/state/queries/labeler'
 import {useModerationInboxUnreadCountQuery} from '#/state/queries/moderation-inbox'
 import {
@@ -212,6 +224,12 @@ export function ModerationScreenInner({
   const aa = useAgeAssurance()
   const isBirthdateUpdateAllowed = useIsBirthdateUpdateAllowed()
   const aaCopy = useAgeAssuranceCopy()
+  const showBlockedMessages = useShowBlockedMessages()
+  const setShowBlockedMessages = useSetShowBlockedMessages()
+  const showHiddenLists = useShowHiddenLists()
+  const setShowHiddenLists = useSetShowHiddenLists()
+  const showMdniBadge = useShowMdniBadge()
+  const setShowMdniBadge = useSetShowMdniBadge()
 
   const subscribedDids = preferences.moderationPrefs.labelers.map(l => l.did)
   const returnedDids = new Set(labelers?.map(l => l.creator.did))
@@ -594,6 +612,62 @@ export function ModerationScreenInner({
           })}
         </View>
       )}
+      <View style={[a.gap_md, a.pt_md]}>
+        <View
+          style={[
+            a.w_full,
+            a.rounded_md,
+            a.overflow_hidden,
+            t.atoms.bg_contrast_25,
+          ]}>
+          <View style={[a.py_lg, a.px_lg, a.flex_row, a.align_center, a.justify_between]}>
+            <Text style={[a.font_semi_bold, t.atoms.text_contrast_high]}>
+              <Trans>Show blocked messages</Trans>
+            </Text>
+            <Toggle.Item
+              label={l`Show group chat messages from accounts blocking you`}
+              name="showBlockedMessages"
+              value={showBlockedMessages}
+              onChange={setShowBlockedMessages}>
+              <Toggle.Switch />
+            </Toggle.Item>
+          </View>
+          <Divider />
+          <View style={[a.py_lg, a.px_lg, a.flex_row, a.align_center, a.justify_between]}>
+            <Text style={[a.font_semi_bold, t.atoms.text_contrast_high]}>
+              <Trans>Show hidden lists</Trans>
+            </Text>
+            <Toggle.Item
+              label={l`Show lists hidden by Bluesky Moderation or subscribed labelers`}
+              name="showHiddenLists"
+              value={showHiddenLists}
+              onChange={setShowHiddenLists}>
+              <Toggle.Switch />
+            </Toggle.Item>
+          </View>
+          <Divider />
+          <View style={[a.py_lg, a.px_lg, a.flex_row, a.align_center, a.justify_between]}>
+            <Text style={[a.font_semi_bold, t.atoms.text_contrast_high]}>
+              <Trans>Show 🔞 badge on MDNI accounts</Trans>
+            </Text>
+            <Toggle.Item
+              label={l`Badge accounts that ask minors not to interact`}
+              name="showMdniBadge"
+              value={showMdniBadge}
+              onChange={setShowMdniBadge}>
+              <Toggle.Switch />
+            </Toggle.Item>
+          </View>
+        </View>
+        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+          <Trans>
+            The 🔞 badge is a best-effort reading of names and bios asking
+            minors not to interact, so it has false positives and negatives.
+            Fed by a separate profile request per account, so it can make feeds
+            slower.
+          </Trans>
+        </Text>
+      </View>
       <View style={{height: 150}} />
     </View>
   )

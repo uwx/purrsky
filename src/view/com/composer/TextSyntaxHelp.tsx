@@ -11,7 +11,7 @@ export function TextSyntaxHelp() {
   const label = l`Text formatting help`
   const slash = String.fromCharCode(92)
   const help = [
-    l`[label](url) makes a masked link`,
+    l`[label](url) makes a masked link or mention, and [label](:emoji:) masks text with a custom emoji`,
     l`**bold**, *italic* or _italic_, ~~strikethrough~~, and \`code\` format text`,
     l`__underline__ and ==highlight== add blog.pckt formatting`,
     l`Use a line of three backticks with a language (like \`\`\`ts), then code, then three backticks on their own line for highlighted code`,

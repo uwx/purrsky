@@ -5,6 +5,7 @@ import {
   type ModerationCauseDescription,
   useModerationCauseDescription,
 } from '#/lib/moderation/useModerationCauseDescription'
+import {useShowHiddenLists} from '#/state/preferences/show-hidden-lists'
 import {
   ModerationDetailsDialog,
   useModerationDetailsDialogControl,
@@ -30,13 +31,17 @@ export function Outer({
   modui,
   isContentVisibleInitialState,
   allowOverride,
+  isList = false,
   children,
 }: React.PropsWithChildren<{
   isContentVisibleInitialState?: boolean
   allowOverride?: boolean
+  /** Lists hidden by a labeler are revealable when the user opts in. */
+  isList?: boolean
   modui: ModerationUI | undefined
 }>) {
   const control = useModerationDetailsDialogControl()
+  const showHiddenLists = useShowHiddenLists()
   const blur = modui?.blurs[0]
   const [isContentVisible, setIsContentVisible] = useState(
     isContentVisibleInitialState || !blur,
@@ -51,7 +56,8 @@ export function Outer({
           cause.labelDef.identifier === '!no-unauthenticated',
       ),
     ),
-    allowOverride: allowOverride ?? !modui?.noOverride,
+    allowOverride:
+      (isList && showHiddenLists) || (allowOverride ?? !modui?.noOverride),
   }
 
   const showInfoDialog = () => {

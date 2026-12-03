@@ -26,6 +26,7 @@ import {type ComposerState} from '#/view/com/composer/state/composer'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {IS_NATIVE} from '#/env'
+import {type BluemojiRef} from '#/features/bluemoji/util'
 import {type app} from '#/lexicons'
 
 /** Native provides idle callbacks; use the next frame on web for browser support. */
@@ -78,6 +79,8 @@ export interface ComposerOpts {
   quote?: app.bsky.feed.defs.PostView
   mention?: string // handle of user to mention
   text?: string
+  /** Preserve the original custom emoji sources when redrafting. */
+  bluemoji?: Record<string, BluemojiRef>
   /**
    * Seeds an external link-card embed without putting the URL in the text
    * input, so the composer opens to a blank message with just the card.

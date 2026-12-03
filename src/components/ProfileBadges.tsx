@@ -37,6 +37,7 @@ import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import {VerificationCheckButton} from '#/components/verification/VerificationCheckButton'
 import {verifierColor} from '#/components/verification/verifier-color'
 import {IS_WEB} from '#/env'
+import {MdniBadge, useHasMdniBadge} from '#/features/mdni/Badge'
 import type * as bsky from '#/types/bsky'
 import {BetaBadge, BetaBadgeButton, useIsBetaBadgeVisible} from './BetaBadge'
 
@@ -95,6 +96,11 @@ type ProfileBadgesProps = ViewStyleProp & {
    */
   inline?: boolean
   size: Size
+  /**
+   * Font size for the MDNI badge, so it matches the name it follows in the
+   * profile header instead of the icon-sized default.
+   */
+  mdniFontSize?: number
   allowFontScaling?: boolean
 }
 
@@ -114,6 +120,7 @@ export function ProfileBadgesFromProfileShadow({
   showBetaBadge = false,
   inline = false,
   size,
+  mdniFontSize,
   style,
   allowFontScaling = true,
 }: Omit<ProfileBadgesProps, 'profile'> & {
@@ -160,6 +167,7 @@ export function ProfileBadgesFromProfileShadow({
   const showFictionkinBadge =
     isFictionkinAccount(shadowed) &&
     !(hideOwnFictionkinBadge && currentAccount?.did === shadowed.did)
+  const showMdniBadge = useHasMdniBadge(shadowed)
   const badgeVisibility = [
     verification.showBadge,
     isBetaBadgeVisible,
@@ -172,7 +180,7 @@ export function ProfileBadgesFromProfileShadow({
   const badgeCount = badgeVisibility.filter(Boolean).length
 
   // if nothing to show, don't render the container at all
-  if (!showPdsBadge && badgeCount < 1) return null
+  if (!showMdniBadge && !showPdsBadge && badgeCount < 1) return null
 
   const isOnTheSmallSide = size === 'xs' || size === 'sm'
 
@@ -214,6 +222,13 @@ export function ProfileBadgesFromProfileShadow({
         ],
         style,
       ]}>
+      {showMdniBadge && (
+        <MdniBadge
+          fontSize={
+            mdniFontSize ? mdniFontSize * scaleMultiplier : botIconWidth
+          }
+        />
+      )}
       {showPdsBadge && (
         <PdsInlineIcon
           size={size}

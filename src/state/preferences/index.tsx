@@ -69,11 +69,14 @@ import {Provider as SeenPostsProvider} from './seen-posts'
 import {Provider as SettingsSyncProvider} from './settings-sync'
 import {Provider as ShowAvatarFollowButtonProvider} from './show-avatar-follow-button'
 import {Provider as ShowBiteButtonProvider} from './show-bite-button'
+import {Provider as ShowBlockedMessagesProvider} from './show-blocked-messages'
 import {Provider as ShowFollowedByOnOwnProfileProvider} from './show-followed-by-on-own-profile'
 import {Provider as ShowFollowsYouBadgeProvider} from './show-follows-you-badge'
 import {Provider as ShowGermDmButtonProvider} from './show-germ-dm-button'
+import {Provider as ShowHiddenListsProvider} from './show-hidden-lists'
 import {Provider as ShowLinkInHandleProvider} from './show-link-in-handle'
 import {Provider as ShowLinkInHandleOnlyOnWorkingLinksProvider} from './show-link-in-handle-only-on-working-links'
+import {Provider as ShowMdniBadgeProvider} from './show-mdni-badge'
 import {Provider as ShowPostTagsProvider} from './show-post-tags'
 import {Provider as ShowStandardLabelerProfileProvider} from './show-standard-labeler-profile'
 import {Provider as ShowThreadPostNumbersProvider} from './show-thread-post-numbers'
@@ -189,6 +192,15 @@ export {
   useShowAvatarFollowButton,
 } from './show-avatar-follow-button'
 export {
+  useSetShowBlockedMessages,
+  useShowBlockedMessages,
+} from './show-blocked-messages'
+export {
+  useSetShowHiddenLists,
+  useShowHiddenLists,
+} from './show-hidden-lists'
+export {useSetShowMdniBadge, useShowMdniBadge} from './show-mdni-badge'
+export {
   useSetShowGermDmButton,
   useShowGermDmButton,
 } from './show-germ-dm-button'
@@ -303,7 +315,13 @@ export function Provider({children}: PropsWithChildren<{}>) {
                                                                                                                                                                                 <ProfileThemesProvider>
                                                                                                                                                                                   <LocalAltTextProvider>
                                                                                                                                                                                     <BlurHiddenAttachmentsProvider>
-                                                                                                                                                                                      {children}
+                                                                                                                                                                                      <ShowBlockedMessagesProvider>
+                                                                                                                                                                                        <ShowHiddenListsProvider>
+                                                                                                                                                                                          <ShowMdniBadgeProvider>
+                                                                                                                                                                                            {children}
+                                                                                                                                                                                          </ShowMdniBadgeProvider>
+                                                                                                                                                                                        </ShowHiddenListsProvider>
+                                                                                                                                                                                      </ShowBlockedMessagesProvider>
                                                                                                                                                                                     </BlurHiddenAttachmentsProvider>
                                                                                                                                                                                   </LocalAltTextProvider>
                                                                                                                                                                                 </ProfileThemesProvider>

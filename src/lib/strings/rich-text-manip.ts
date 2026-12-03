@@ -9,6 +9,8 @@ import {applyFormattingFacets, formattingIn, kindOf} from './formatting'
 import {
   ESCAPED_MARKDOWN_LINK_PATTERN,
   getMarkdownLinkHighlightRanges,
+  getMarkdownMentionDestination,
+  isEmojiDestination,
   MARKDOWN_ESCAPE_PATTERN,
   MARKDOWN_LINK_PATTERN,
   normalizeMarkdownLinkDestination,
@@ -231,15 +233,19 @@ export function applyMarkdownLinkFacets(rt: RichText): RichText {
   ]
   for (const match of rt.text.matchAll(MARKDOWN_LINK_PATTERN)) {
     if (literal.some(span => match.index < span.end && match.index + match[0].length > span.start)) continue
-    if (isEscapedFacetSyntax(rt.text, match.index)) continue
+    if (
+      isEscapedFacetSyntax(rt.text, match.index) ||
+      isEmojiDestination(match[1])
+    )
+      continue
     const toByte = (offset: number) =>
       rt.unicodeText.utf16IndexToUtf8Index(match.index + offset)
     ranges.push({start: toByte(0), end: toByte(match[0].length)})
-    const uri = normalizeMarkdownLinkDestination(match[1])
+    const feature = getMarkdownDestinationFeature(match[1])
     for (const range of getMarkdownLinkHighlightRanges(match[0], match[1])) {
       markdownFacets.push({
         index: {byteStart: toByte(range.start), byteEnd: toByte(range.end)},
-        features: [{$type: 'app.bsky.richtext.facet#link', uri}],
+        features: [feature],
       })
     }
   }
@@ -515,7 +521,21 @@ function collectFacetSyntax(rt: RichText): number[] {
   return deletionPoints
 }
 
-/** Resolve handles added by angle link syntax after automatic facet detection. */
+/**
+ * Use a mention facet for identity destinations and a link facet otherwise.
+ * Emoji destinations never reach this: they are masked emoji, not facets.
+ */
+function getMarkdownDestinationFeature(destination: string) {
+  const did = getMarkdownMentionDestination(destination)
+  return did
+    ? {$type: 'app.bsky.richtext.facet#mention' as const, did}
+    : {
+        $type: 'app.bsky.richtext.facet#link' as const,
+        uri: normalizeMarkdownLinkDestination(destination),
+      }
+}
+
+/** Resolve handles added by explicit facet syntax after automatic facet detection. */
 export async function resolveSyntaxMentions(rt: RichText, client: Client) {
   const failed = new Set<NonNullable<typeof rt.facets>[number]>()
   await Promise.all(
@@ -565,25 +585,20 @@ export function parseMarkdownLinks(text: string): {
     if (isEscapedFacetSyntax(text, match.index)) continue
     if (literal.some(span => match.index < span.end && match.index + match[0].length > span.start)) continue
     const [fullMatch, linkUrl] = match
+    if (isEmojiDestination(linkUrl)) continue
     const linkText = fullMatch.slice(1, fullMatch.indexOf(']'))
     const matchStart = match.index
     newText += text.slice(lastIndex, matchStart)
     const startByte = new UnicodeString(newText).length
     newText += linkText
     const endByte = new UnicodeString(newText).length
-    const validUrl = normalizeMarkdownLinkDestination(linkUrl)
 
     facets.push({
       index: {
         byteStart: startByte,
         byteEnd: endByte,
       },
-      features: [
-        {
-          $type: 'app.bsky.richtext.facet#link',
-          uri: validUrl,
-        },
-      ],
+      features: [getMarkdownDestinationFeature(linkUrl)],
     })
 
     lastIndex = matchStart + fullMatch.length

@@ -1074,6 +1074,7 @@ export function createComposerState({
   initInteractionSettings,
   initVideoUri,
   initTags,
+  initBluemoji,
 }: {
   initText: string | undefined
   initExternalUri?: string
@@ -1084,6 +1085,7 @@ export function createComposerState({
     app.bsky.actor.defs.PostInteractionSettingsPref | undefined
   initVideoUri?: ComposerOpts['videoUri']
   initTags?: ComposerOpts['tags']
+  initBluemoji?: ComposerOpts['bluemoji']
 }): ComposerState {
   let media: ImagesMedia | GalleryMedia | VideoMedia | undefined
   if (initImageUris?.length) {
@@ -1216,6 +1218,7 @@ export function createComposerState({
       posts: [
         {
           id: nanoid(),
+          bluemoji: initBluemoji,
           richtext: initRichText,
           shortenedGraphemeLength: getShortenedLength(initRichText),
           labels: [],

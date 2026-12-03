@@ -329,6 +329,12 @@ const schema = z.object({
   compactPosts: z.boolean().optional(),
   mediaGridView: z.boolean().optional(),
   blurHiddenAttachments: z.boolean().optional(),
+  /** Render group chat messages from accounts that block the viewer. */
+  showBlockedMessages: z.boolean().optional(),
+  /** Show lists hidden by Bluesky Moderation or a subscribed labeler. */
+  showHiddenLists: z.boolean().optional(),
+  /** Badge accounts that ask minors not to interact. */
+  showMdniBadge: z.boolean().optional(),
   enableSquareAvatars: z.union([z.boolean(), z.literal('sharp')]).optional(),
   enableSquareButtons: z.union([z.boolean(), z.literal('sharp')]).optional(),
   emojiFont: z.enum(['system', 'noto', 'twemoji']).optional(),
@@ -557,6 +563,9 @@ export const defaults: Schema = {
   compactPosts: false,
   mediaGridView: false,
   blurHiddenAttachments: false,
+  showBlockedMessages: true,
+  showHiddenLists: true,
+  showMdniBadge: false,
   enableSquareAvatars: true,
   enableSquareButtons: true,
   emojiFont: 'system',

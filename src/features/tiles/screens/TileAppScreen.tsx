@@ -9,7 +9,19 @@ import {
 } from '#/lib/routes/types'
 import {logger} from '#/logger'
 import {atoms as a, useTheme} from '#/alf'
+<<<<<<< HEAD
 import {Button, ButtonText} from '#/components/Button'
+||||||| parent of 2b90bc3445 (deploy (#366))
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {Download_Stroke2_Corner0_Rounded as InstallIcon} from '#/components/icons/Download'
+import {PaperPlane_Stroke2_Corner0_Rounded as PostIcon} from '#/components/icons/PaperPlane'
+import {Trash_Stroke2_Corner0_Rounded as UninstallIcon} from '#/components/icons/Trash'
+=======
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {AppsPlus_Stroke2_Corner0_Rounded as InstallIcon} from '#/components/icons/Apps'
+import {PaperPlane_Stroke2_Corner0_Rounded as PostIcon} from '#/components/icons/PaperPlane'
+import {Trash_Stroke2_Corner0_Rounded as UninstallIcon} from '#/components/icons/Trash'
+>>>>>>> 2b90bc3445 (deploy (#366))
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
@@ -94,6 +106,7 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
   // Bumped by "Try again", so the runner mounts afresh.
   const [attempt, setAttempt] = useState(0)
 
+<<<<<<< HEAD
   const copy = useTileWarningCopy()
   const [acknowledged, setAcknowledged] = useTileWarningAcknowledged()
 
@@ -102,6 +115,32 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
   useEffect(() => {
     if (running) noteTileOpened(uri)
   }, [running, uri])
+||||||| parent of 2b90bc3445 (deploy (#366))
+  /*
+   * Whether the author is verified is asked every time the page is opened,
+   * like the click on a tile post's card does, before anything of the tile
+   * is loaded. A cached verdict from an earlier visit lets nothing run.
+   */
+  const trust = useQuery({
+    queryKey: createQueryKey('tile-may-run', {uri}),
+    queryFn: () => fetchIsTrustedTile(queryClient, appviewClient, uri),
+    staleTime: 0,
+  })
+  const trusted = trust.isFetchedAfterMount ? trust.data : undefined
+=======
+  /*
+   * Whether the author is verified is asked every time the page is opened,
+   * like the click on a tile post's card does, before anything of the tile
+   * is loaded. A cached verdict from an earlier visit lets nothing run.
+   */
+  const trust = useQuery({
+    queryKey: createQueryKey('tile-may-run', {uri}),
+    queryFn: () =>
+      fetchIsTrustedTile(queryClient, appviewClient, uri, {fresh: true}),
+    staleTime: 0,
+  })
+  const trusted = trust.isFetchedAfterMount ? trust.data : undefined
+>>>>>>> 2b90bc3445 (deploy (#366))
 
   const onError = (message: string) => {
     logger.warn('tiles: could not load tile', {safeMessage: message, uri})

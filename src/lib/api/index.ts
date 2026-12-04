@@ -144,8 +144,29 @@ interface PostOpts {
    * PDS, never the appview.
    */
   pdsClient: Client
+<<<<<<< HEAD
   omitViaField?: boolean
   tidSuffix?: string
+||||||| parent of 2b90bc3445 (deploy (#366))
+  /*
+   * EUROSKY: the posting account's handle, for the link a tile card carries
+   * to the post itself. Falls back to the DID.
+   */
+  handle?: string
+  /**
+   * Eurosky: links the first post (a reply to a video post) to a second of
+   * that video. Adds the `network.eurosky.mediaTime` field and a short time
+   * link at the end of the text, so other apps show the moment too.
+   */
+  mediaTime?: {videoPostUri: string; seconds: number}
+=======
+  /**
+   * Eurosky: links the first post (a reply to a video post) to a second of
+   * that video. Adds the `network.eurosky.mediaTime` field and a short time
+   * link at the end of the text, so other apps show the moment too.
+   */
+  mediaTime?: {videoPostUri: string; seconds: number}
+>>>>>>> 2b90bc3445 (deploy (#366))
 }
 
 export type PostResult = {

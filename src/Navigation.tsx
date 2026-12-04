@@ -170,6 +170,7 @@ import {
   SupplementScreen,
 } from '#/features/supplements/SupplementScreen'
 import {SupplementsScreen} from '#/features/supplements/SupplementsScreen'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {router} from '#/routes'
 
 function deferredNamedScreen<
@@ -553,6 +554,27 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
           NEWS_V2_ENABLED ? NewsOutletsScreen : NotFoundScreen
         }
         options={{title: title(msg`Outlets`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="Supplements"
+        getComponent={() =>
+          SUPPLEMENTS_ENABLED ? SupplementsScreen : NotFoundScreen
+        }
+        options={{title: title(msg`Your supplements`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="SupplementNew"
+        getComponent={() =>
+          SUPPLEMENTS_ENABLED ? NewsSupplementNewScreen : NotFoundScreen
+        }
+        options={{title: title(msg`New supplement`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="Supplement"
+        getComponent={() =>
+          SUPPLEMENTS_ENABLED ? SupplementScreen : NotFoundScreen
+        }
+        options={{title: title(msg`Supplement`), requireAuth: true}}
       />
       <Stack.Screen
         name="Supplements"

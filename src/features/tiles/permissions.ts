@@ -63,10 +63,22 @@ export async function fetchTileAuthorVerdict(
   return isVerifiedTileAuthor(verification)
 }
 
+<<<<<<< HEAD
 /**
  * Whether the author of a tile is verified (`fetchTileAuthorVerdict`), for
  * the lists: an author whose verification cannot be read is not.
  */
+||||||| parent of 2b90bc3445 (deploy (#366))
+/** Resolves the author's verification (cached) and answers `isTrustedTileAuthor`. */
+=======
+/**
+ * Resolves the author's verification and answers `isTrustedTileAuthor`. The
+ * answer may be the cached one, up to five minutes old, unless `fresh`, which
+ * asks again whatever is cached. Either way the list of who may verify is the
+ * app's shared one, which is reread once an hour. An author whose
+ * verification cannot be read is not trusted.
+ */
+>>>>>>> 2b90bc3445 (deploy (#366))
 export async function fetchIsTrustedTileAuthor(
   queryClient: QueryClient,
   appviewClient: Client,
@@ -74,9 +86,22 @@ export async function fetchIsTrustedTileAuthor(
   {fresh = false}: {fresh?: boolean} = {},
 ): Promise<boolean> {
   try {
+<<<<<<< HEAD
     return await fetchTileAuthorVerdict(queryClient, appviewClient, did, {
       fresh,
     })
+||||||| parent of 2b90bc3445 (deploy (#366))
+    const verification = await queryClient.fetchQuery(
+      muVerificationQueryOptions(queryClient, appviewClient, did),
+    )
+    return isTrustedTileAuthor(did, verification)
+=======
+    const options = muVerificationQueryOptions(queryClient, appviewClient, did)
+    const verification = await queryClient.fetchQuery(
+      fresh ? {...options, staleTime: 0} : options,
+    )
+    return isTrustedTileAuthor(did, verification)
+>>>>>>> 2b90bc3445 (deploy (#366))
   } catch {
     return false
   }

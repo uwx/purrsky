@@ -41,6 +41,15 @@ import {TilePlayer} from '../TilePlayer'
  * While a tile runs, the card is no longer a way into the post: touches on
  * it stay in it.
  *
+ * A running tile spreads to the edges of its post (`fullWidth`), as on the
+ * web: where the card sits inside the post is measured when the tile starts
+ * (`../../inset.ts`) and cancelled out, so the tile runs flush from edge to
+ * edge and its height follows the manifest's sizing at that width. Where the
+ * author's avatar is beside the card, the tile first moves down to clear it.
+ *
+ * While a tile runs, the card is no longer a way into the post: touches on
+ * it stay in it.
+ *
  * As it runs, a tile can ask for another height over the size protocol
  * (https://dasl.ing/tp-size.html), which the hosted page passes up; it gets
  * what it asks for within mu's limits, as on the web: the width is the
@@ -70,11 +79,20 @@ export function TileEmbed({
   const {t: l} = useLingui()
   const {linkWarningDialogControl} = useGlobalDialogsControlContext()
   const author = useTileAuthor(tile)
+<<<<<<< HEAD
   const {acknowledged, confirm, prompt} = useTileWarning()
+||||||| parent of 2b90bc3445 (deploy (#366))
+  const policy = useTilesPolicy()
+  const [checking, setChecking] = useState(autoplay && !preview)
+  const [active, setActive] = useState(false)
+  const busyRef = useRef(false)
+=======
+>>>>>>> 2b90bc3445 (deploy (#366))
   const [width, setWidth] = useState(0)
   const [sizing, setSizing] = useState<TileSizing | undefined>()
   // The height the running tile last asked for, over the size protocol.
   const [asked, setAsked] = useState<number | undefined>()
+<<<<<<< HEAD
   const [inset, setInset] = useState<TileInset | undefined>()
   const rootRef = useRef<React.ComponentRef<typeof View>>(null)
   /*
@@ -102,6 +120,35 @@ export function TileEmbed({
   })
   const active = status === 'active'
   const title = link.title || l`Mini`
+||||||| parent of 2b90bc3445 (deploy (#366))
+  const title = link.title || l`Tile`
+=======
+  const [inset, setInset] = useState<TileInset | undefined>()
+  const rootRef = useRef<React.ComponentRef<typeof View>>(null)
+  /*
+   * The checks, the card and the tile's coming and going are `useTilePlay`'s.
+   * There is nothing to load here: mounting the player is what loads the
+   * tile, and it reports its own failures (`fail`).
+   */
+  const {status, paused, activate, stop, fail} = useTilePlay<true>({
+    tile,
+    preview,
+    autoplay,
+    onOpen,
+    load: () => Promise.resolve(true as const),
+    // Measured while the card is still where it was laid out.
+    onStart: () => {
+      setInset(fullWidth ? measureTileInset(rootRef.current) : undefined)
+    },
+    onStop: () => {
+      setSizing(undefined)
+      setAsked(undefined)
+      setInset(undefined)
+    },
+  })
+  const active = status === 'active'
+  const title = link.title || l`Tile`
+>>>>>>> 2b90bc3445 (deploy (#366))
   const {height: windowHeight} = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const limits = tileLimits(width, windowHeight - insets.top - insets.bottom)
@@ -162,11 +209,25 @@ export function TileEmbed({
           }
           action={
             <Button
+<<<<<<< HEAD
               label={l`Close this mini`}
+||||||| parent of 2b90bc3445 (deploy (#366))
+              label={l`Stop this tile`}
+=======
+              label={l`Close this app`}
+>>>>>>> 2b90bc3445 (deploy (#366))
               size="tiny"
               color="secondary"
+<<<<<<< HEAD
               onPress={stop}>
               <ButtonText>{l`Close mini`}</ButtonText>
+||||||| parent of 2b90bc3445 (deploy (#366))
+              onPress={deactivate}>
+              <ButtonText>{l`Stop`}</ButtonText>
+=======
+              onPress={stop}>
+              <ButtonText>{l`Close App`}</ButtonText>
+>>>>>>> 2b90bc3445 (deploy (#366))
             </Button>
           }
         />

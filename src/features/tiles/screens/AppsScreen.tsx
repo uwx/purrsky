@@ -1,7 +1,6 @@
 import {useState} from 'react'
 import {ScrollView, View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
-
 import {useDebouncedValue} from '#/lib/hooks/useDebouncedValue'
 import {
   type CommonNavigatorParams,
@@ -32,6 +31,8 @@ import {
   TrendingTiles,
   useTileColumns,
 } from '../components/TileCatalogue'
+import {MIN_SEARCH_LENGTH, TILE_POSTS_DOMAIN} from '../catalogue'
+import {TileSearchResults, TrendingTiles} from '../components/TileCatalogue'
 import {TileIcon} from '../components/TileIcon'
 import {TileInfoDialog} from '../components/TileInfoDialog'
 import {type TileCategory, useTilesCuration} from '../curation'
@@ -53,6 +54,7 @@ const CATEGORY_ROWS = 2
 const CHIPS_HEIGHT = 33 + a.pt_md.paddingTop
 
 /**
+<<<<<<< HEAD
  * The Minis tab.
  *
  * At the top a search field, whose results take the place of everything
@@ -71,10 +73,32 @@ const CHIPS_HEIGHT = 33 + a.pt_md.paddingTop
  * Only what goes by the curation waits for it: the installed tiles and a
  * search are shown without it, and the tile posts Trending is worked out
  * from are asked for as the tab opens (`useCataloguePostsQuery`).
+||||||| parent of 2b90bc3445 (deploy (#366))
+ * The Apps tab: the tiles the account has installed, laid out like the apps
+ * on a phone: a grid of icons, each with its name under it (the manifest's
+ * `short_name` when it has one), the latest installed first. An icon opens
+ * the tile on a page of its own (`TileAppScreen`); the little info button on
+ * its top right corner opens the sheet with the rest of what there is to
+ * know, and the buttons to uninstall the tile or to post it.
+=======
+ * The Apps tab. First the tiles the account has installed, laid out like the
+ * apps on a phone: a grid of icons, each with its name under it (the
+ * manifest's `short_name` when it has one), the latest installed first. An
+ * icon opens the tile on a page of its own (`TileAppScreen`); the little info
+ * button on its top right corner opens the sheet with the rest of what there
+ * is to know, and the buttons to uninstall the tile or to post it.
+ *
+ * Then what there is to find: a search field, whose results take the place
+ * of everything else while there is something typed, and under the installed
+ * tiles the ones that are trending. Both are worked out from the posts that
+ * carry tiles (`../catalogue.ts`), and left out where there is no tiles host
+ * to find those posts by.
+>>>>>>> 2b90bc3445 (deploy (#366))
  */
 export function AppsScreen(
   _props: NativeStackScreenProps<CommonNavigatorParams, 'Apps'>,
 ) {
+<<<<<<< HEAD
   const {t: l} = useLingui()
   const {hasSession} = useSession()
   const curation = useTilesCuration()
@@ -98,6 +122,18 @@ export function AppsScreen(
     preview.open()
   }
 
+||||||| parent of 2b90bc3445 (deploy (#366))
+=======
+  const {t: l} = useLingui()
+  const {hasSession} = useSession()
+  const [query, setQuery] = useState('')
+  // What is searched for trails what is typed, so not every key is a request.
+  const settled = useDebouncedValue(query, 300)
+  const searching =
+    !!TILE_POSTS_DOMAIN &&
+    query.trim().length >= MIN_SEARCH_LENGTH &&
+    settled.trim().length >= MIN_SEARCH_LENGTH
+>>>>>>> 2b90bc3445 (deploy (#366))
   return (
     <Layout.Screen testID="appsScreen">
       <Layout.Header.Outer>
@@ -111,6 +147,7 @@ export function AppsScreen(
         </Layout.Header.Content>
         <Layout.Header.Slot />
       </Layout.Header.Outer>
+<<<<<<< HEAD
       <Layout.Content keyboardShouldPersistTaps="handled">
         {TILE_POSTS_DOMAIN ? (
           <View style={[a.px_lg, a.pt_lg]}>
@@ -196,9 +233,57 @@ export function AppsScreen(
           </>
         )}
         <View style={[a.pb_2xl]} />
+||||||| parent of 2b90bc3445 (deploy (#366))
+      <Layout.Content>
+        <InstalledTiles />
+=======
+      <Layout.Content keyboardShouldPersistTaps="handled">
+        {TILE_POSTS_DOMAIN ? (
+          <View style={[a.px_lg, a.pt_lg]}>
+            <SearchInput
+              testID="tileSearchInput"
+              value={query}
+              onChangeText={setQuery}
+              onClearText={() => setQuery('')}
+              label={l`Search for apps`}
+              placeholder={l`Search for apps`}
+            />
+          </View>
+        ) : null}
+        {searching ? (
+          <TileSearchResults query={settled} />
+        ) : (
+          <>
+            {hasSession ? (
+              <>
+                <SectionTitleText>
+                  <Trans>Your apps</Trans>
+                </SectionTitleText>
+                <InstalledTiles />
+              </>
+            ) : null}
+            {TILE_POSTS_DOMAIN ? (
+              <>
+                <SectionTitleText>
+                  <Trans context="heading: tiles that are popular right now">
+                    Trending
+                  </Trans>
+                </SectionTitleText>
+                <TrendingTiles />
+              </>
+            ) : null}
+          </>
+        )}
+>>>>>>> 2b90bc3445 (deploy (#366))
       </Layout.Content>
       <TileInfoDialog control={preview} uri={previewed} />
     </Layout.Screen>
+  )
+}
+
+function SectionTitleText({children}: {children: React.ReactNode}) {
+  return (
+    <Text style={[a.px_lg, a.pt_xl, a.text_lg, a.font_bold]}>{children}</Text>
   )
 }
 
@@ -336,7 +421,13 @@ function InstalledTiles({onPreview}: {onPreview: (uri: string) => void}) {
 
   if (installs.length === 0) {
     return (
+<<<<<<< HEAD
       <View style={[a.px_lg, a.py_md, a.flex_row, a.align_center, a.gap_md]}>
+||||||| parent of 2b90bc3445 (deploy (#366))
+      <View style={[a.px_lg, a.py_5xl, a.flex_row, a.align_center, a.gap_md]}>
+=======
+      <View style={[a.px_lg, a.py_2xl, a.flex_row, a.align_center, a.gap_md]}>
+>>>>>>> 2b90bc3445 (deploy (#366))
         <AppsIcon size="xl" style={t.atoms.text_contrast_low} />
         <Text
           style={[
@@ -351,11 +442,13 @@ function InstalledTiles({onPreview}: {onPreview: (uri: string) => void}) {
             you will find it here.
           </Trans>
         </Text>
+        <PublicNote />
       </View>
     )
   }
 
   return (
+<<<<<<< HEAD
     <View>
       <View style={[a.flex_row, a.flex_wrap, a.px_sm]}>
         {installs.map(install => (
@@ -381,6 +474,55 @@ function InstalledTiles({onPreview}: {onPreview: (uri: string) => void}) {
         </Trans>
       </Text>
     </View>
+||||||| parent of 2b90bc3445 (deploy (#366))
+    <View style={[a.flex_row, a.flex_wrap, a.px_sm, a.py_xl]}>
+      {installs.map(install => (
+        <InstalledTile
+          key={install.tile.uri}
+          install={install}
+          width={`${100 / columns}%`}
+        />
+      ))}
+    </View>
+=======
+    <View>
+      <View style={[a.flex_row, a.flex_wrap, a.px_sm, a.py_md]}>
+        {installs.map(install => (
+          <InstalledTile
+            key={install.tile.uri}
+            install={install}
+            width={`${100 / columns}%`}
+          />
+        ))}
+      </View>
+      <View style={[a.px_2xl, a.pb_md, a.align_center]}>
+        <PublicNote />
+      </View>
+    </View>
+>>>>>>> 2b90bc3445 (deploy (#366))
+  )
+}
+
+/**
+ * An install is a record in the account's own repo (`installs.ts`), which
+ * anyone can read: said here, where the list is, and when one is made.
+ */
+function PublicNote() {
+  const t = useTheme()
+  return (
+    <Text
+      style={[
+        a.text_sm,
+        a.leading_snug,
+        a.text_center,
+        t.atoms.text_contrast_medium,
+        {maxWidth: 360},
+      ]}>
+      <Trans>
+        The apps you install are public: like your follows, they are part of
+        your account's data, which anyone can read.
+      </Trans>
+    </Text>
   )
 }
 

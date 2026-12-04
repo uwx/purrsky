@@ -82,6 +82,19 @@ export function supplementItem(stored: StoredSupplement): ResourceItem {
   }
 }
 
+export function supplementUri({did, rkey}: StoredSupplement) {
+  return `at://${did}/${SUPPLEMENT_COLLECTION}/${rkey}` as AtUriString
+}
+
+export function supplementItem(stored: StoredSupplement): ResourceItem {
+  return {
+    kind: 'supplement',
+    item: {uri: supplementUri(stored)},
+    title: stored.supplement.title,
+    supplement: stored,
+  }
+}
+
 /** The picker has a separate feed cache so browsing older posts never adds them to the preview. */
 export function pickerArticles(
   feed: app.bsky.feed.defs.FeedViewPost[],

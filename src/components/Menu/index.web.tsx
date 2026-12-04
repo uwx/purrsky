@@ -460,7 +460,7 @@ export function Submenu({children, label, trigger, style}: SubmenuProps) {
   )
 }
 
-export function ItemText({children, style, numberOfLines, numberOfLines}: ItemTextProps) {
+export function ItemText({children, style, numberOfLines, numberOfLines, numberOfLines}: ItemTextProps) {
   const t = useTheme()
   const {disabled, destructive} = useMenuItemContext()
   return (

@@ -39,11 +39,40 @@ export const router = new Router<AllNavigatableRoutes>({
   NewsExplore: ['/news/explore', '/newsroom/explore'],
   NewsArticle: ['/news/article', '/newsroom/article'],
   NewsOutlets: '/news/outlets',
+<<<<<<< HEAD
   Supplements: '/news/supplements',
   SupplementNew: '/news/supplements/new',
   Supplement: '/news/supplements/:name/:rkey',
   OutletDirectory: ['/outlets', '/newsrooms'],
   Frontpage: ['/frontpage/:name', '/frontpage', '/newsroom/:name', '/newsroom'],
+||||||| parent of 2b90bc3445 (deploy (#366))
+  /*
+   * On news v2 a frontpage needs a name, so the bare paths open the directory.
+   * Matching them to `Frontpage` would rewrite the URL to the literal
+   * `/frontpage/undefined`. The legacy screen picks a default publisher instead.
+   */
+  OutletDirectory: NEWS_V2_ENABLED
+    ? ['/outlets', '/newsrooms', '/frontpage', '/newsroom']
+    : ['/outlets', '/newsrooms'],
+  Frontpage: NEWS_V2_ENABLED
+    ? ['/frontpage/:name', '/newsroom/:name']
+    : ['/frontpage/:name', '/frontpage', '/newsroom/:name', '/newsroom'],
+=======
+  Supplements: '/news/supplements',
+  SupplementNew: '/news/supplements/new',
+  Supplement: '/news/supplements/:name/:rkey',
+  /*
+   * On news v2 a frontpage needs a name, so the bare paths open the directory.
+   * Matching them to `Frontpage` would rewrite the URL to the literal
+   * `/frontpage/undefined`. The legacy screen picks a default publisher instead.
+   */
+  OutletDirectory: NEWS_V2_ENABLED
+    ? ['/outlets', '/newsrooms', '/frontpage', '/newsroom']
+    : ['/outlets', '/newsrooms'],
+  Frontpage: NEWS_V2_ENABLED
+    ? ['/frontpage/:name', '/newsroom/:name']
+    : ['/frontpage/:name', '/frontpage', '/newsroom/:name', '/newsroom'],
+>>>>>>> 2b90bc3445 (deploy (#366))
   // moderation
   Moderation: '/moderation',
   ModerationInbox: '/moderation/inbox',

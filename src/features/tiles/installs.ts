@@ -13,8 +13,8 @@ import {createQueryKey} from '#/state/queries/util'
 import {usePdsClient, useSession} from '#/state/session'
 import {com} from '#/lexicons'
 import {TILES_AVAILABLE} from './availability'
-import {TILE_COLLECTION} from './constants'
-import {parseTileUri} from './detect'
+import {TILES_AVAILABLE} from './availability'
+import {canonicalTileUri, parseTileUri} from './detect'
 import {type TileRef} from './record'
 import {fetchTileRecord, type TileRecord} from './resolve'
 
@@ -38,10 +38,7 @@ export type TileInstall = {
   createdAt: string
 }
 
-/** A tile's at-URI with its repo as a DID, the form installs are kept by. */
-export function canonicalTileUri(did: string, rkey: string): AtUriString {
-  return `at://${did}/${TILE_COLLECTION}/${rkey}`
-}
+export {canonicalTileUri}
 
 /**
  * The install a record holds. Undefined for anything that does not point at

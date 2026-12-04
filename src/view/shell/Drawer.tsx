@@ -111,6 +111,7 @@ import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
 
 const iconWidth = 26
 type SecondarySidebarTab =
@@ -516,6 +517,12 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
             {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
             <DriveMenuItem onPress={onPressDrive} />
             <NewsMenuItem onPress={onPressNews} />
+<<<<<<< HEAD
+||||||| parent of 2b90bc3445 (deploy (#366))
+            <AppsMenuItem onPress={onPressApps} />
+=======
+            {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
+>>>>>>> 2b90bc3445 (deploy (#366))
             <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
             <NotificationsMenuItem
               isActive={isAtNotifications}

@@ -12,6 +12,7 @@ import {resolveDidAndPds} from './identity'
 
 /**
  * The switch that pauses every tile at once: a `social.mu.tiles.policy`
+<<<<<<< HEAD
  * record (lexicons/social/mu/tiles/policy.json) under rkey `self` in the
  * repo named by `EXPO_PUBLIC_TILES_POLICY_REPO`, so whoever runs a build can
  * stop tiles without a release. Every client reads it when a tile is about
@@ -25,6 +26,29 @@ import {resolveDidAndPds} from './identity'
  * the switch can stop tiles and an outage cannot, but an outage does not undo
  * the switch either. A device that has never read the policy has nothing to
  * go by, and plays.
+||||||| parent of 2b90bc3445 (deploy (#366))
+ * record (lexicons/social/mu/tiles/policy.json) in the brand's admin repo,
+ * the account that owns its trusted-verifier list, so the people who decide
+ * whose tiles run also decide whether any do. Every client reads it when a
+ * tile is about to play and keeps rereading it while one runs, so flipping
+ * it (services/tiles/policy.mjs) reaches open apps within a minute, with no
+ * release. No record, or one that cannot be read, means tiles play: the
+ * switch can stop tiles, the admin PDS being down cannot.
+=======
+ * record (lexicons/social/mu/tiles/policy.json) in the brand's admin repo,
+ * the account that owns its trusted-verifier list, so the people who decide
+ * whose tiles run also decide whether any do. Every client reads it when a
+ * tile is about to play and keeps rereading it while one runs, so flipping
+ * it (services/tiles/policy.mjs) reaches open apps within a minute, with no
+ * release.
+ *
+ * No record means tiles play. A record that cannot be read (the admin PDS is
+ * down, or the device is offline) leaves things as this device last knew
+ * them: tiles it knew to be paused stay paused, across restarts too, until
+ * the policy can be read again; otherwise tiles play. So the switch can stop
+ * tiles and an outage cannot, but an outage does not undo the switch either.
+ * A device that has never read the policy has nothing to go by, and plays.
+>>>>>>> 2b90bc3445 (deploy (#366))
  */
 export const TILES_POLICY_COLLECTION = 'social.mu.tiles.policy'
 
@@ -39,6 +63,9 @@ export type TilesPolicy = {
 }
 
 export const TILES_ON: TilesPolicy = {enabled: true}
+
+/** The policy of a build without tiles (`availability.ts`): never read. */
+const TILES_UNAVAILABLE: TilesPolicy = {enabled: false}
 
 /** The policy of a build without tiles (`availability.ts`): never read. */
 const TILES_UNAVAILABLE: TilesPolicy = {enabled: false}

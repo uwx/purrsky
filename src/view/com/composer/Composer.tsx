@@ -1544,6 +1544,7 @@ export const ComposePost = ({
         ),
       }
       logger.info(`composer: posting...`)
+<<<<<<< HEAD
       const result = await apilib.post(queryClient, {
         thread: postingThread,
         replyTo: replyTo?.uri,
@@ -1573,6 +1574,36 @@ export const ComposePost = ({
       if (result.poll) {
         ax.metric('composer:poll:publish', {
           optionCount: result.poll.optionCount,
+||||||| parent of 2b90bc3445 (deploy (#366))
+      postUri = (
+        await apilib.post(queryClient, {
+          thread: filteredThread,
+          replyTo: replyTo?.uri,
+          onStateChange: setPublishingStage,
+          langs: currentLanguages,
+          appviewClient: client,
+          chatClient,
+          pdsClient,
+          handle: currentAccount!.handle,
+          mediaTime:
+            replyTo && mediaTime.value !== undefined
+              ? {videoPostUri: replyTo.uri, seconds: mediaTime.value}
+              : undefined,
+=======
+      postUri = (
+        await apilib.post(queryClient, {
+          thread: filteredThread,
+          replyTo: replyTo?.uri,
+          onStateChange: setPublishingStage,
+          langs: currentLanguages,
+          appviewClient: client,
+          chatClient,
+          pdsClient,
+          mediaTime:
+            replyTo && mediaTime.value !== undefined
+              ? {videoPostUri: replyTo.uri, seconds: mediaTime.value}
+              : undefined,
+>>>>>>> 2b90bc3445 (deploy (#366))
         })
       }
 
@@ -3160,6 +3191,7 @@ function ComposerFooter({
             <VideoUploadToolbar state={video} />
           ) : (
             <ToolbarWrapper style={[a.flex_row, a.align_center, a.gap_xs]}>
+<<<<<<< HEAD
               <SelectMediaButton
                 disabled={isMediaSelectionDisabled}
                 allowedAssetTypes={selectedAssetsType}
@@ -3186,6 +3218,57 @@ function ComposerFooter({
                   disabled={!!media || !!post.embed.link}
                   onAttach={attachTile}
                 />
+||||||| parent of 2b90bc3445 (deploy (#366))
+              {!isEditMode && (
+                <>
+                  <SelectMediaButton
+                    disabled={isMediaSelectionDisabled}
+                    allowedAssetTypes={selectedAssetsType}
+                    selectedAssetsCount={selectedAssetsCount}
+                    onSelectAssets={onSelectAssets}
+                    autoOpen={openGallery}
+                  />
+                  <OpenCameraBtn
+                    disabled={
+                      media?.type === 'images' || media?.type === 'gallery'
+                        ? isMaxImages
+                        : !!media
+                    }
+                    onAdd={onImageAdd}
+                  />
+                  <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
+                  <AddTileButton
+                    disabled={!!media || !!post.embed.link}
+                    onAttach={attachTile}
+                  />
+                </>
+=======
+              {!isEditMode && (
+                <>
+                  <SelectMediaButton
+                    disabled={isMediaSelectionDisabled}
+                    allowedAssetTypes={selectedAssetsType}
+                    selectedAssetsCount={selectedAssetsCount}
+                    onSelectAssets={onSelectAssets}
+                    autoOpen={openGallery}
+                  />
+                  <OpenCameraBtn
+                    disabled={
+                      media?.type === 'images' || media?.type === 'gallery'
+                        ? isMaxImages
+                        : !!media
+                    }
+                    onAdd={onImageAdd}
+                  />
+                  <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
+                  {TILES_AVAILABLE && (
+                    <AddTileButton
+                      disabled={!!media || !!post.embed.link}
+                      onAttach={attachTile}
+                    />
+                  )}
+                </>
+>>>>>>> 2b90bc3445 (deploy (#366))
               )}
               {IS_WEB && (
                 <SelectGameBtn

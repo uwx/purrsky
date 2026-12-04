@@ -7,8 +7,10 @@ import {
 
 import {com} from '#/lexicons'
 import {AGE_MIME_TYPE, UPLOAD_COLLECTION, ZLIB_MIME_TYPE} from './constants'
+import {formatBytes} from './format'
 import {type DriveLink} from './links'
 import {decodePaste} from './paste'
+import {blobCid} from './records'
 
 type DriveCard = {
   type: 'external'
@@ -55,11 +57,11 @@ export async function resolveDriveExternal(
   if (isPaste && !encrypted) {
     description = await describePublicPaste(did, value.blob, mimeType)
   } else if (encrypted) {
-    description = `Encrypted paste · ${formatSize(size)}`
+    description = `Encrypted paste · ${formatBytes(size)}`
   } else if (isPaste) {
-    description = `Paste · ${formatSize(size)}`
+    description = `Paste · ${formatBytes(size)}`
   } else {
-    description = `${mimeType} · ${formatSize(size)}`
+    description = `${mimeType} · ${formatBytes(size)}`
   }
 
   return {
@@ -112,19 +114,6 @@ async function describePublicPaste(
     : line.slice(0, 140)
 }
 
-function blobCid(blob: unknown): string | undefined {
-  if (!blob || typeof blob !== 'object') return undefined
-  if ('ref' in blob) {
-    const ref = blob.ref
-    if (typeof ref === 'string') return ref
-    if (ref && typeof ref === 'object' && '$link' in ref) {
-      return String(ref.$link)
-    }
-  }
-  if ('cid' in blob && typeof blob.cid === 'string') return blob.cid
-  return undefined
-}
-
 async function resolvePds(did: string): Promise<string> {
   const plc = `https://plc.directory/${encodeURIComponent(did)}`
   const response = await fetch(plc)
@@ -139,8 +128,3 @@ async function resolvePds(did: string): Promise<string> {
   return pds
 }
 
-function formatSize(size: number): string {
-  if (size < 1024) return `${size} B`
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`
-}

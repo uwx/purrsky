@@ -1,9 +1,12 @@
 import {useState} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {useNavigation} from '@react-navigation/native'
 
 import {useHaptics} from '#/lib/haptics'
+import {type NavigationProp} from '#/lib/routes/types'
 import {type CommonNavigatorParams, type NativeStackScreenProps} from '#/lib/routes/types'
+import {useSession} from '#/state/session'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -14,11 +17,14 @@ import {ArrowUpFromLine_Stroke2_Corner0_Rounded as UploadIcon} from '#/component
 import {Lock_Stroke2_Corner0_Rounded as LockIcon} from '#/components/icons/Lock'
 import {PageText_Stroke2_Corner0_Rounded as PageIcon} from '#/components/icons/Page'
 import * as Layout from '#/components/Layout'
+import {Link} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {useDriveAvailability} from '../availability'
 import {AGE_MIME_TYPE, ZLIB_MIME_TYPE} from '../constants'
+import {formatBytes, formatDriveDate} from '../format'
+import {makeDriveLink} from '../links'
 import {
   type DriveKind,
   useDeleteDriveItemMutation,
@@ -214,9 +220,18 @@ function DriveList({kind}: {kind: DriveKind}) {
 }
 
 function DriveRow({item}: {item: DriveItem}) {
-  const {t: l} = useLingui()
+  const {t: l, i18n} = useLingui()
   const t = useTheme()
+  const navigation = useNavigation<NavigationProp>()
+  const {currentAccount} = useSession()
   const ax = useDriveActions(item.private ? 'private' : 'public')
+  const open = () => {
+    navigation.push('DriveItem', {
+      name: currentAccount?.did ?? '',
+      rkey: item.rkey,
+      private: item.private,
+    })
+  }
   const deleteMutation = useDeleteDriveItemMutation()
   const deleteControl = Dialog.useDialogControl()
   const isPaste = item.mimeType === ZLIB_MIME_TYPE || item.mimeType === AGE_MIME_TYPE
@@ -224,23 +239,43 @@ function DriveRow({item}: {item: DriveItem}) {
   return (
     <View>
       <View style={[a.flex_row, a.align_center, a.gap_md, a.px_lg, a.py_sm]}>
-        <PageIcon size="md" style={t.atoms.text_contrast_medium} />
-        <View style={[a.flex_1, a.gap_2xs]}>
-          <Text style={[a.text_md, a.font_medium]} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-            {item.encrypted ? (
-              <LockIcon size="xs" style={t.atoms.text_contrast_low} />
-            ) : null}
-            <Text
-              style={[a.text_xs, t.atoms.text_contrast_medium]}
-              numberOfLines={1}>
-              {isPaste ? l`Paste` : formatBytes(item.size)} ·{' '}
-              {item.createdAt.slice(0, 10)}
+        {/*
+          * The name and details are the press target: a row that only shares
+          * and deletes gives no way to read a paste or download a file.
+        */}
+        <Link
+          label={l`Open ${item.name}`}
+          /*
+           * A path, not a screen, so the web gets a real href and native
+           * deep-links the same route. `private` rides in the query because it
+           * tells the viewer which of the author's repos to read, and the route
+           * path alone cannot say that.
+           */
+          to={`${makeDriveLink(
+            {did: currentAccount?.did ?? '', handle: currentAccount?.handle},
+            item.rkey,
+          )}${item.private ? '?private=1' : ''}`}
+          style={[a.flex_row, a.align_center, a.gap_md, a.flex_1]}>
+          <PageIcon size="md" style={t.atoms.text_contrast_medium} />
+          <View style={[a.flex_1, a.gap_2xs]}>
+            <Text style={[a.text_md, a.font_medium]} numberOfLines={1}>
+              {item.name}
             </Text>
+            <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+              {item.encrypted ? (
+                <LockIcon size="xs" style={t.atoms.text_contrast_low} />
+              ) : null}
+              <Text
+                style={[a.text_xs, t.atoms.text_contrast_medium]}
+                numberOfLines={1}>
+                {isPaste ? l`Paste` : formatBytes(item.size)}
+                {formatDriveDate(i18n, item.createdAt)
+                  ? ` · ${formatDriveDate(i18n, item.createdAt)}`
+                  : ''}
+              </Text>
+            </View>
           </View>
-        </View>
+        </Link>
         <Menu.Root>
           <Menu.Trigger label={l`More actions for ${item.name}`}>
             {({props}) => (
@@ -255,6 +290,11 @@ function DriveRow({item}: {item: DriveItem}) {
             )}
           </Menu.Trigger>
           <Menu.Outer>
+            <Menu.Item label={l`Open`} onPress={open}>
+              <Menu.ItemText>
+                <Trans>Open</Trans>
+              </Menu.ItemText>
+            </Menu.Item>
             <Menu.Item
               label={l`Share`}
               onPress={() => void ax.shareItem(item)}>
@@ -306,10 +346,4 @@ function DriveRow({item}: {item: DriveItem}) {
       </Dialog.Outer>
     </View>
   )
-}
-
-function formatBytes(size: number): string {
-  if (size < 1024) return `${size} B`
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`
 }

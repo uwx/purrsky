@@ -42,8 +42,10 @@ export function useDriveActions(kind: DriveKind) {
   )
 
   const newPasteAction = useCallback(() => {
-    navigation.push('DriveEditor', {})
-  }, [navigation])
+    // The tab decides where the paste is stored, so it is carried into the
+    // editor rather than asked for again there.
+    navigation.push('DriveEditor', {private: kind === 'private'})
+  }, [kind, navigation])
 
   const uploadFileAction = useCallback(async () => {
     if (!currentAccount) return

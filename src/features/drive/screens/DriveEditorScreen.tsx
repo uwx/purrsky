@@ -8,13 +8,14 @@ import {
   type NativeStackScreenProps,
   type NavigationProp,
 } from '#/lib/routes/types'
-import {atoms as a} from '#/alf'
+import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonText} from '#/components/Button'
 import * as TextField from '#/components/forms/TextField'
 import {HighlightedCode} from '#/components/HighlightedCode'
 import * as Layout from '#/components/Layout'
 import * as Menu from '#/components/Menu'
+import {Text} from '#/components/Typography'
 import {IS_ANDROID} from '#/env'
 import {useDriveAvailability} from '../availability'
 import {PASTE_LANGUAGES, type PasteLanguage} from '../constants'
@@ -34,38 +35,48 @@ export function DriveEditorScreen({
   route,
 }: NativeStackScreenProps<CommonNavigatorParams, 'DriveEditor'>) {
   const {t: l} = useLingui()
+  const t = useTheme()
   const navigation = useNavigation<NavigationProp>()
   const availability = useDriveAvailability()
   const [text, setText] = useState('')
   const [language, setLanguage] = useState<PasteLanguage>(
     route.params?.language === 'markdown' ? 'markdown' : 'text',
   )
+  /*
+   * The tab the editor was opened from decides where the paste is stored.
+   * Encryption is a separate choice: a private paste need not be encrypted,
+   * and an encrypted one is not thereby private.
+   */
+  const isPrivate =
+    route.params?.private === true || route.params?.private === '1'
   const [encrypted, setEncrypted] = useState(false)
   const [name, setName] = useState(DEFAULT_PASTE_NAME)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
-  const actions = useDriveActions('public')
-  const privateActions = useDriveActions('private')
-  const privateDisabled = availability.state !== 'spaces'
+  const actions = useDriveActions(isPrivate ? 'private' : 'public')
+  const privateDisabled = isPrivate && availability.state === 'no-spaces'
 
   const save = async () => {
     if (!text.trim() || pending) return
     setPending(true)
     setError('')
     try {
-      const target = encrypted ? privateActions : actions
-      const result = await target.createPasteAction({
+      const result = await actions.createPasteAction({
         text,
         name,
         encrypted,
       })
       if (!result) throw new Error(l`Not signed in`)
       const [repo] = result.item.uri.slice('at://'.length).split('/')
-      navigation.replace('DriveItem', {name: repo, rkey: result.item.rkey})
+      navigation.replace('DriveItem', {
+        name: repo,
+        rkey: result.item.rkey,
+        private: result.item.private,
+      })
       if (result.passphrase) {
         // The passphrase is in the link that is copied next.
         clearPassphraseFromHash()
-        await target.shareItem(result.item, result.passphrase)
+        await actions.shareItem(result.item, result.passphrase)
       }
     } catch (err) {
       setError(
@@ -84,26 +95,41 @@ export function DriveEditorScreen({
     <Layout.Screen testID="driveEditorScreen">
       <Layout.Header.Outer>
         <Layout.Header.BackButton />
-        <Layout.Header.Content>
+        {/*
+          * `align="left"` and no `Slot`: the slot is a fixed 34px box sized for
+          * one round icon button, so a text button there overflows the center
+          * column. This is the SavedFeeds pattern for a wider header action.
+        */}
+        <Layout.Header.Content align="left">
           <Layout.Header.TitleText>
             <Trans context="screen title: writing a new paste">New paste</Trans>
           </Layout.Header.TitleText>
         </Layout.Header.Content>
-        <Layout.Header.Slot>
-          <Button
-            label={l`Save`}
-            size="small"
-            color="primary"
-            disabled={pending || !text.trim()}
-            onPress={() => void save()}>
-            <ButtonText>
-              <Trans>Save</Trans>
-            </ButtonText>
-          </Button>
-        </Layout.Header.Slot>
+        <Button
+          label={l`Save`}
+          size="small"
+          color="primary"
+          /*
+           * A private paste cannot be saved on a PDS without Spaces, and it
+           * must not silently fall back to a public one: the tab said private.
+           */
+          disabled={pending || !text.trim() || privateDisabled}
+          onPress={() => void save()}>
+          <ButtonText>
+            <Trans>Save</Trans>
+          </ButtonText>
+        </Button>
       </Layout.Header.Outer>
       <Layout.Content>
         <View style={[a.p_lg, a.gap_md]}>
+          <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
+            {isPrivate
+              ? l`Saved to your private Drive space. Only you can open it.`
+              : encrypted
+                ? l`Saved publicly, encrypted with a passphrase.`
+                : l`Saved publicly. Anyone with the link can open it.`}
+          </Text>
+
           <TextField.Root>
             <TextField.Input
               label={l`Name`}
@@ -149,7 +175,6 @@ export function DriveEditorScreen({
               label={l`Encrypt this paste`}
               size="small"
               color={encrypted ? 'primary' : 'secondary'}
-              disabled={privateDisabled}
               onPress={() => setEncrypted(value => !value)}>
               <ButtonText>
                 {encrypted ? l`Encrypted` : l`Encrypt`}
@@ -160,9 +185,9 @@ export function DriveEditorScreen({
           {privateDisabled ? (
             <Admonition type="info">
               <Trans>
-                Encrypted pastes need a PDS that supports atproto Spaces, so
-                they are off for this account. You can still save a public
-                paste.
+                Private storage needs a PDS that supports atproto Spaces, which
+                this account's server does not. Open New paste from the Public
+                tab to save one.
               </Trans>
             </Admonition>
           ) : null}

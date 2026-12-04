@@ -43,10 +43,18 @@ export type CommonNavigatorParams = {
   TileApp: {name: string; rkey: string}
   /** The Drive: the account's files and pastes. */
   Drive: undefined
-  /** The paste editor; `language` preselects the syntax. */
-  DriveEditor: {language?: string} | undefined
-  /** One Drive item; `name` is its author's handle or DID. */
-  DriveItem: {name: string; rkey: string}
+  /**
+   * The paste editor. `language` preselects the syntax; `private` says which
+   * tab it was opened from, which decides where the paste is stored.
+   */
+  DriveEditor:
+    | {language?: string; private?: boolean | '1'}
+    | undefined
+  /**
+   * One Drive item; `name` is its author's handle or DID. `private` says which
+   * of the author's repos holds it: the space's, or the public one.
+   */
+  DriveItem: {name: string; rkey: string; private?: boolean | '1'}
   Moderation: undefined
   ModerationInbox: {tab?: ModerationInboxTab}
   ModerationInboxSettings: undefined

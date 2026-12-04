@@ -91,6 +91,84 @@ describe('parseUploadRecord', () => {
   })
 })
 
+describe('blob CIDs', () => {
+  /*
+   * A record read back from a PDS arrives as JSON, where `ref` is a plain
+   * `{$link}` object. `getBlobCidString` calls `ref.toString()` and returns
+   * "[object Object]" for it, which reached `getBlob` as the CID.
+   */
+  it('reads the CID from a record that round-tripped through JSON', () => {
+    const jsonRecord = JSON.parse(
+      JSON.stringify({
+        $type: 'blue.zio.atfile.upload',
+        blob: {
+          $type: 'blob',
+          ref: {$link: 'bafyreigh2akiscaildcjqxzblah'},
+          mimeType: 'application/zlib',
+          size: 10,
+        },
+        file: {name: 'paste.md', mimeType: 'application/zlib', size: 10},
+        finger: {$type: 'blue.zio.atfile.finger#browser', id: DRIVE_FINGER_ID},
+      }),
+    )
+    expect(
+      parseUploadRecord(URI, jsonRecord, {private: false})?.cid,
+    ).toBe('bafyreigh2akiscaildcjqxzblah')
+  })
+
+  it('never yields the stringified object that broke getBlob', () => {
+    const jsonRecord = JSON.parse(
+      JSON.stringify({
+        $type: 'blue.zio.atfile.upload',
+        blob: {$type: 'blob', ref: {$link: 'bafyreigh2akiscaildcjqxzblah'}},
+        finger: {$type: 'blue.zio.atfile.finger#browser', id: DRIVE_FINGER_ID},
+      }),
+    )
+    const item = parseUploadRecord(URI, jsonRecord, {private: false})
+    expect(item?.cid).not.toBe('[object Object]')
+  })
+
+  it('reads the CID lex already parsed, from a fresh upload', () => {
+    const item = parseUploadRecord(
+      URI,
+      {
+        $type: 'blue.zio.atfile.upload',
+        blob: {$type: 'blob', ref: {toString: () => 'bafyreifresh'}},
+        finger: {$type: 'blue.zio.atfile.finger#browser', id: DRIVE_FINGER_ID},
+      },
+      {private: false},
+    )
+    expect(item?.cid).toBe('bafyreifresh')
+  })
+
+  it('reads a legacy blob ref', () => {
+    const item = parseUploadRecord(
+      URI,
+      {
+        $type: 'blue.zio.atfile.upload',
+        blob: {cid: 'bafyreilegacy', mimeType: 'text/plain'},
+        finger: {$type: 'blue.zio.atfile.finger#browser', id: DRIVE_FINGER_ID},
+      },
+      {private: false},
+    )
+    expect(item?.cid).toBe('bafyreilegacy')
+  })
+
+  it('skips a blob whose ref cannot be read', () => {
+    expect(
+      parseUploadRecord(
+        URI,
+        {
+          $type: 'blue.zio.atfile.upload',
+          blob: {$type: 'blob', ref: {}},
+          finger: {$type: 'blue.zio.atfile.finger#browser', id: DRIVE_FINGER_ID},
+        },
+        {private: false},
+      ),
+    ).toBeUndefined()
+  })
+})
+
 describe('buildUploadRecord', () => {
   it('carries the finger this app filters on', () => {
     const built = buildUploadRecord({

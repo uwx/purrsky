@@ -1,4 +1,4 @@
-import {type BlobRef, getBlobCidString} from '@atproto/lex'
+import {type BlobRef, type Cid} from '@atproto/lex'
 import {
   AtUri,
   type DatetimeString,
@@ -70,6 +70,40 @@ export function buildUploadRecord({
   }
 }
 
+/**
+ * The CID string of a blob reference, in either form it arrives in.
+ *
+ * A record read back as JSON carries `ref` as `{$link: '...'}`;
+ * `getBlobCidString` calls `ref.toString()` and yields `[object Object]` for
+ * that, so the link object is read directly. A blob lex has already parsed (a
+ * fresh upload response) carries a real `Cid`, or a legacy `cid` string.
+ */
+export function blobCid(blob: unknown): string | undefined {
+  if (!blob || typeof blob !== 'object') return undefined
+  if ('$type' in blob) {
+    const ref: unknown = 'ref' in blob ? blob.ref : undefined
+    if (typeof ref === 'string') return ref
+    if (ref && typeof ref === 'object') {
+      if ('$link' in ref) {
+        const link = ref.$link
+        return typeof link === 'string' ? link : undefined
+      }
+      /*
+       * A blob lex has parsed carries a `Cid`, whose declared `toString()`
+       * gives the CID string. Any other object is a shape this code does not
+       * know; stringifying it would yield "[object Object]" rather than a CID,
+       * so it is rejected instead.
+       */
+      const cid = ref as Partial<Cid>
+      if (typeof cid.toString !== 'function') return undefined
+      const text = cid.toString()
+      return text === '[object Object]' ? undefined : text
+    }
+    return undefined
+  }
+  return 'cid' in blob && typeof blob.cid === 'string' ? blob.cid : undefined
+}
+
 function recordFingerId(value: UploadRecord): string | undefined {
   const finger = value.finger
   if (!finger || typeof finger !== 'object') return undefined
@@ -104,11 +138,13 @@ export function parseUploadRecord(
     return undefined
   }
   if (!rkey) return undefined
+  const cid = blobCid(record.blob)
+  if (!cid) return undefined
   const mimeType = record.file?.mimeType ?? 'application/octet-stream'
   return {
     rkey,
     uri,
-    cid: getBlobCidString(record.blob),
+    cid,
     name: record.file?.name ?? rkey,
     mimeType,
     size: record.file?.size ?? 0,

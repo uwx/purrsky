@@ -9,8 +9,9 @@ import {
   type NativeStackScreenProps,
 } from '#/lib/routes/types'
 import {htmlToSegments, segmentsToText} from '#/lib/strings/bridged-html'
-import {resolvePdsServiceUrl} from '#/state/queries/resolve-identity'
+import {useProfileQuery} from '#/state/queries/profile'
 import {useResolveDidQuery} from '#/state/queries/resolve-uri'
+import {usePdsClient} from '#/state/session'
 import {atoms as a} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonText} from '#/components/Button'
@@ -20,11 +21,11 @@ import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
-import {UPLOAD_COLLECTION} from '../constants'
+import {DriveItemMeta} from '../components/DriveItemMeta'
 import {INCORRECT_PASSPHRASE} from '../crypto/age'
 import {clearPassphraseFromHash, readPassphraseFromHash} from '../fragment'
+import {loadDriveItem} from '../load'
 import {decodePaste, languageForName} from '../paste'
-import {parseUploadRecord} from '../records'
 import {downloadBytes} from '../transfer'
 import {type DriveItem, isPasteMimeType} from '../types'
 
@@ -45,8 +46,16 @@ export function DriveItemScreen({
   route,
 }: NativeStackScreenProps<CommonNavigatorParams, 'DriveItem'>) {
   const {t: l} = useLingui()
-  const {name, rkey} = route.params
+  const {name, rkey, private: privateParam} = route.params
+  /*
+   * `private` arrives as a real boolean from an in-app push, but as the string
+   * "1" from a URL, since the route parser reads the query string.
+   */
+  const isPrivate = privateParam === true || privateParam === '1'
+  const pdsClient = usePdsClient()
   const {data: did} = useResolveDidQuery(name)
+  const {data: authorProfile} = useProfileQuery({did})
+  const authorName = authorProfile?.handle ?? undefined
   const [passphrase, setPassphrase] = useState<string>()
   const [passphraseInput, setPassphraseInput] = useState('')
   const [state, setState] = useState<Loaded>({state: 'loading'})
@@ -64,33 +73,17 @@ export function DriveItemScreen({
     void (async () => {
       try {
         if (!isDid(did)) throw new Error(l`This link names no account.`)
-        const pdsUrl = await resolvePdsServiceUrl(did)
-        if (!pdsUrl) throw new Error(l`The author's server could not be found.`)
-        const recordUrl = new URL('/xrpc/com.atproto.repo.getRecord', pdsUrl)
-        recordUrl.searchParams.set('repo', did)
-        recordUrl.searchParams.set('collection', UPLOAD_COLLECTION)
-        recordUrl.searchParams.set('rkey', rkey)
-        const recordResponse = await fetch(recordUrl.toString())
-        if (!recordResponse.ok) {
-          throw new Error(l`This file could not be found.`)
-        }
-        const record = (await recordResponse.json()) as {
-          uri: string
-          value: unknown
-        }
-        const item = parseUploadRecord(record.uri, record.value, {
-          private: false,
+        /*
+         * `private` comes from the route: a link to a private item is the
+         * author's own, and its record lives in their space repo, not their
+         * public one.
+         */
+        const {item, bytes} = await loadDriveItem({
+          client: pdsClient,
+          did,
+          rkey,
+          private: isPrivate,
         })
-        if (!item) throw new Error(l`This link is not a Drive file.`)
-
-        const blobUrl = new URL('/xrpc/com.atproto.sync.getBlob', pdsUrl)
-        blobUrl.searchParams.set('did', did)
-        blobUrl.searchParams.set('cid', item.cid)
-        const blobResponse = await fetch(blobUrl.toString())
-        if (!blobResponse.ok) {
-          throw new Error(l`The file could not be downloaded.`)
-        }
-        const bytes = new Uint8Array(await blobResponse.arrayBuffer())
         if (!active) return
 
         if (!isPasteMimeType(item.mimeType)) {
@@ -124,7 +117,7 @@ export function DriveItemScreen({
     return () => {
       active = false
     }
-  }, [did, l, passphrase, rkey])
+  }, [did, isPrivate, l, passphrase, pdsClient, rkey])
 
   return (
     <Layout.Screen testID="driveItemScreen">
@@ -174,11 +167,18 @@ export function DriveItemScreen({
             </Button>
           </View>
         ) : (
-          <DriveContent
-            item={state.item}
-            text={state.text}
-            bytes={state.bytes}
-          />
+          <>
+            <DriveItemMeta
+              item={state.item}
+              authorDid={did}
+              authorName={authorName}
+            />
+            <DriveContent
+              item={state.item}
+              text={state.text}
+              bytes={state.bytes}
+            />
+          </>
         )}
       </Layout.Content>
     </Layout.Screen>

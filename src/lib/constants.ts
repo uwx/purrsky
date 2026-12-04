@@ -23,10 +23,50 @@ export const BRAND_CANVAS_DARK = '#1d1b16'
 export const LOCAL_DEV_SERVICE =
   Platform.OS === 'android' ? 'http://10.0.2.2:2583' : 'http://localhost:2583'
 export const STAGING_SERVICE = 'https://staging.bsky.dev'
+<<<<<<< HEAD
 export const BSKY_SERVICE = 'https://bsky.social'
 export const BSKY_SERVICE_DID = 'did:web:bsky.social'
 export const PUBLIC_BSKY_SERVICE =
   ENV_PUBLIC_BSKY_SERVICE || 'https://public.api.bsky.app'
+/** ozone.eurosky.social; its DID document resolves the labeler service endpoint. */
+export const EUROSKY_LABELER_DID = 'did:plc:h5cmg4t64mj4pxmqaiaoam7c'
+/**
+ * newslabeler.eurosky.social, which tags posts with IPTC media topics
+ * (`government`, `crime`, ...). The news section applies it by default.
+ */
+export const NEWS_LABELER_DID = 'did:plc:hzjwybpjds675eb5f2pcygwy'
+/** Labelers whose labels are topics rather than warnings; shown as `#topic`. */
+export const TOPIC_LABELER_DIDS: readonly string[] = [NEWS_LABELER_DID]
+||||||| parent of 15d3682f30 (Show the news labeler's topics in the news section)
+export const BSKY_SERVICE = BRAND.services.pds
+export const BSKY_SERVICE_DID = BRAND.services.pdsDid
+export const PUBLIC_BSKY_SERVICE = BRAND.services.publicApi
+/** Bluesky's canonical AppView, independent of the configured primary AppView. */
+export const BLUESKY_APPVIEW_DID = api.app.did
+export const BLUESKY_APPVIEW_SERVICE: Service = api.app.service
+export const BLUESKY_APPVIEW = api.app.url
+export const BLUESKY_PUBLIC_APPVIEW = api.app.urlPublic
+/** ozone.eurosky.social; its DID document resolves the labeler service endpoint. */
+export const EUROSKY_LABELER_DID = 'did:plc:h5cmg4t64mj4pxmqaiaoam7c'
+=======
+export const BSKY_SERVICE = BRAND.services.pds
+export const BSKY_SERVICE_DID = BRAND.services.pdsDid
+export const PUBLIC_BSKY_SERVICE = BRAND.services.publicApi
+/** Bluesky's canonical AppView, independent of the configured primary AppView. */
+export const BLUESKY_APPVIEW_DID = api.app.did
+export const BLUESKY_APPVIEW_SERVICE: Service = api.app.service
+export const BLUESKY_APPVIEW = api.app.url
+export const BLUESKY_PUBLIC_APPVIEW = api.app.urlPublic
+/** ozone.eurosky.social; its DID document resolves the labeler service endpoint. */
+export const EUROSKY_LABELER_DID = 'did:plc:h5cmg4t64mj4pxmqaiaoam7c'
+/**
+ * newslabeler.eurosky.social, which tags posts with IPTC media topics
+ * (`government`, `crime`, ...). The news section applies it by default.
+ */
+export const NEWS_LABELER_DID = 'did:plc:hzjwybpjds675eb5f2pcygwy'
+/** Labelers whose labels are topics rather than warnings; shown as `#topic`. */
+export const TOPIC_LABELER_DIDS: readonly string[] = [NEWS_LABELER_DID]
+>>>>>>> 15d3682f30 (Show the news labeler's topics in the news section)
 export const DEFAULT_SERVICE = BSKY_SERVICE
 export const HELP_DESK_URL = `https://github.com/uwx/purrsky`
 export const CHAT_SERVICE = 'https://api.bsky.chat'

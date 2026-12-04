@@ -3,6 +3,7 @@ import {Client} from '@atproto/lex'
 import {interpretLabelValueDefinitions} from '@bsky/sdk/moderation'
 
 import {useIgnoredAppLabelers} from '#/state/preferences/ignored-app-labelers'
+import {TOPIC_LABELER_DIDS} from '#/lib/constants'
 import {isNonConfigurableModerationAuthority} from '#/state/session/additional-moderation-authorities'
 import {useLabelersDetailedInfoQuery} from '../labeler'
 import {usePreferencesQuery} from './index'
@@ -39,15 +40,30 @@ export function useMyLabelersQuery({
 
 export function useLabelDefinitionsQuery() {
   const labelers = useMyLabelersQuery()
+  /*
+   * Topic labelers are described even when the viewer does not subscribe to
+   * them, since some surfaces (the news section) apply them by default. Their
+   * definitions only name and describe labels; whether one applies is still
+   * up to the moderation settings.
+   */
+  const topicLabelers = useLabelersDetailedInfoQuery({
+    dids: [...TOPIC_LABELER_DIDS],
+  })
   return useMemo(() => {
+    const all = [...(labelers.data || [])]
+    for (const labeler of topicLabelers.data || []) {
+      if (!all.some(l => l.creator.did === labeler.creator.did)) {
+        all.push(labeler)
+      }
+    }
     return {
       labelDefs: Object.fromEntries(
-        (labelers.data || []).map(labeler => [
+        all.map(labeler => [
           labeler.creator.did,
           interpretLabelValueDefinitions(labeler),
         ]),
       ),
-      labelers: labelers.data || [],
+      labelers: all,
     }
-  }, [labelers])
+  }, [labelers, topicLabelers.data])
 }

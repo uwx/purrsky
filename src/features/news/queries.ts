@@ -9,9 +9,12 @@ import {useQueries, useQuery} from '@tanstack/react-query'
 
 import {GCTIME, STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
-import {useAgent} from '#/state/session'
+import {useAppviewClient} from '#/state/session'
+import {app} from '#/lexicons'
+import * as bsky from '#/types/bsky'
 import {useFrontpageProfiles} from '#/features/frontpages/frontpages'
 import {type ExploreArticle} from './explore/cluster'
+import {newsLabelerCallOptions} from './labeler'
 import {getPublisherRssUrls, type Publisher} from './publishers'
 import {buildRssFetchUrl} from './rss/config'
 import {extractOgImage, extractSiteIcon, parseRssFeed} from './rss/parse'
@@ -142,24 +145,27 @@ export const createArticleDiscussionQueryKey = (args: {
 function articleDiscussionQueryOptions({
   url,
   publisherDid,
-  agent,
+  client,
 }: {
   url: string
   publisherDid?: string
-  agent: ReturnType<typeof useAgent>
+  client: Client
 }) {
   return {
     queryKey: createArticleDiscussionQueryKey({url, publisherDid}),
     staleTime: STALE.MINUTES.FIVE,
     enabled: !!url,
     queryFn: async () => {
-      const res = await agent.app.bsky.feed.searchPosts({
-        q: url,
-        url,
-        sort: 'top',
-        limit: 25,
-      })
-      const posts = res.data.posts.filter(post => postReferencesUrl(post, url))
+      const res = await client.call(
+        {
+          q: url,
+          url: url as UriString,
+          sort: 'top',
+          limit: 25,
+        },
+        newsLabelerCallOptions(client),
+      )
+      const posts = res.posts.filter(post => postReferencesUrl(post, url))
       let anchor = publisherDid
         ? (posts.find(post => post.author.did === publisherDid) ?? null)
         : null
@@ -171,15 +177,18 @@ function articleDiscussionQueryOptions({
        */
       if (!anchor && publisherDid) {
         try {
-          const publisherRes = await agent.app.bsky.feed.searchPosts({
-            q: url,
-            url,
-            author: publisherDid,
-            sort: 'latest',
-            limit: 100,
-          })
+          const publisherRes = await client.call(
+            {
+              q: url,
+              url: url as UriString,
+              author: publisherDid as DidString,
+              sort: 'latest',
+              limit: 100,
+            },
+            newsLabelerCallOptions(client),
+          )
           anchor =
-            publisherRes.data.posts.find(post =>
+            publisherRes.posts.find(post =>
               postReferencesUrl(post, url),
             ) ?? null
         } catch {
@@ -251,8 +260,8 @@ export function useArticleDiscussionQuery({
   publisherDid?: string
   enabled?: boolean
 }) {
-  const agent = useAgent()
-  const options = articleDiscussionQueryOptions({url, publisherDid, agent})
+  const client = useAppviewClient()
+  const options = articleDiscussionQueryOptions({url, publisherDid, client})
   return useQuery({...options, enabled: enabled && options.enabled})
 }
 
@@ -268,10 +277,10 @@ export function useArticleDiscussionsQuery({
   urls: string[]
   publisherDid?: string
 }) {
-  const agent = useAgent()
+  const client = useAppviewClient()
   return useQueries({
     queries: urls.map(url =>
-      articleDiscussionQueryOptions({url, publisherDid, agent}),
+      articleDiscussionQueryOptions({url, publisherDid, client}),
     ),
   })
 }
@@ -428,11 +437,15 @@ export function useArticleThreadRepliesQueries({uris}: {uris: string[]}) {
       queryKey: createArticleThreadRepliesQueryKey({uri}),
       staleTime: STALE.MINUTES.ONE,
       async queryFn() {
-        const data = await client.call(app.bsky.feed.getPostThread, {
-          uri: uri as AtUriString,
-          depth: 1,
-          parentHeight: 0,
-        })
+        const data = await client.call(
+          app.bsky.feed.getPostThread,
+          {
+            uri: uri as AtUriString,
+            depth: 1,
+            parentHeight: 0,
+          },
+          newsLabelerCallOptions(client),
+        )
         const thread = data.thread
         if (!bsky.isType(app.bsky.feed.defs.threadViewPost, thread)) {
           return [] as app.bsky.feed.defs.PostView[]

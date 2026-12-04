@@ -12,6 +12,7 @@ import {
   type QueryClient,
   type QueryKey,
   useInfiniteQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
 
 import {AuthorFeedAPI} from '#/lib/api/feed/author'
@@ -46,6 +47,7 @@ import {hasBlockCause} from '#/state/queries/see-through-blocks'
 import {useAppviewClient, useSession} from '#/state/session'
 import * as userActionHistory from '#/state/userActionHistory'
 import {KnownError} from '#/view/com/posts/PostFeedErrorMessage'
+import {type NewsLabels, withNewsLabelsInFeed} from '#/features/news/labels'
 import {filterSeenSlices} from '#/components/feeds/postFeedUtils'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -189,6 +191,7 @@ export function usePostFeedQuery(
     followingPinnedIndex === 0 && !noDiscoverFallback
   const {hasSession} = useSession()
   const client = useAppviewClient()
+  const queryClient = useQueryClient()
   const lastRun = useRef<{
     data: InfiniteData<FeedPageUnselected>
     args: typeof selectArgs
@@ -267,6 +270,15 @@ export function usePostFeedQuery(
           userInterests,
           enableFollowingToDiscoverFallback,
           seeThroughBlocksRef,
+          /*
+           * Topics for the news feed arrive after its pages. Merging them
+           * into the cached pages re-runs moderation, which shows them.
+           */
+          onNewsLabels: labels =>
+            queryClient.setQueryData<InfiniteData<FeedPageUnselected>>(
+              RQKEY(feedDesc, params),
+              data => withNewsLabelsInPages(data, labels),
+            ),
         })
       const api =
         pageParam?.api ??
@@ -513,6 +525,26 @@ export async function pollLatest(page: FeedPage | undefined) {
   return false
 }
 
+/**
+ * Cached feed pages with the news labeler's labels merged in. Pages none of
+ * whose posts gained a label are kept as they are, so their selection is
+ * reused.
+ */
+function withNewsLabelsInPages(
+  data: InfiniteData<FeedPageUnselected> | undefined,
+  labels: NewsLabels,
+): InfiniteData<FeedPageUnselected> | undefined {
+  if (!data) return data
+  let changed = false
+  const pages = data.pages.map(page => {
+    const feed = withNewsLabelsInFeed(page.feed, labels)
+    if (feed === page.feed) return page
+    changed = true
+    return {...page, feed}
+  })
+  return changed ? {...data, pages} : data
+}
+
 function createApi({
   feedDesc,
   feedParams,
@@ -521,6 +553,7 @@ function createApi({
   client,
   enableFollowingToDiscoverFallback,
   seeThroughBlocksRef,
+  onNewsLabels,
 }: {
   feedDesc: FeedDescriptor
   feedParams: FeedParams
@@ -528,7 +561,8 @@ function createApi({
   userInterests?: string
   client: Client
   enableFollowingToDiscoverFallback: boolean
-  seeThroughBlocksRef: {current: boolean}
+  seeThroughBlocksRef: {current: boolean};
+  onNewsLabels: (labels: NewsLabels) => void
 }) {
   if (feedDesc === 'following') {
     if (feedParams.mergeFeedEnabled) {
@@ -579,7 +613,10 @@ function createApi({
       feedParams: {uris: uriList.split(',').filter(Boolean) as AtUriString[]},
     })
   } else if (feedDesc === 'seen') {
-    return new SeenPostsFeedAPI({client})
+    return new SeenPostsFeedAPI({
+      client,
+      onNewsLabels,
+    })
   } else if (feedDesc.startsWith('frontpage')) {
     // A frontpage merges its publisher account and reporters the same way
     // the news feed merges its sources: round-robin across author feeds.

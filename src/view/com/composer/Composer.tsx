@@ -1516,7 +1516,6 @@ export const ComposePost = ({
         pdsClient: postingPdsClient,
         omitViaField,
         tidSuffix,
-        handle: currentAccount!.handle,
       })
       postUri = result.uris[0]
       if (result.poll) {
@@ -1609,7 +1608,7 @@ export const ComposePost = ({
       } else if (e instanceof EmbeddingDisabledError) {
         err = l`This post's author has disabled quote posts.`
       } else if (e instanceof TilesPausedError) {
-        err = l`Tiles are paused right now, so this one can't be posted.`
+        err = l`Minis are paused right now, so this one can't be posted.`
       }
       setError(err)
       setIsPublishing(false)
@@ -1769,7 +1768,6 @@ export const ComposePost = ({
     currentAccount?.did,
     sessionApi,
     showEphemeralError,
-    currentAccount,
   ])
 
   const handleConfirmSkipEmpty = () => {

@@ -3,17 +3,19 @@ import {STALE} from '#/state/queries'
 import {useDeerVerificationLookup} from '#/state/queries/deer-verification'
 import {useProfileQuery} from '#/state/queries/profile'
 import {type app} from '#/lexicons'
-import {parseTileUri} from './detect'
+import {tileUriDid} from './detect'
 import {isVerifiedTileAuthor} from './permissions'
 import {type TileRef} from './record'
 
 /**
- * The account a tile belongs to: the repo in its at-URI. A DID when the
- * pointer was written by this app (the record is read back from the author's
- * PDS by DID), but a handle is possible in a post from another client.
+ * The account a tile belongs to: the DID its at-URI names the repo by.
+ * Undefined for a URI that names it by handle: such a tile has no author as
+ * far as the app is concerned (see `tileUriDid`). Every pointer the app acts
+ * on is by DID: the ones in posts (`record.ts`), in install records
+ * (`installs.ts`), and the ones `fetchTileRecord` hands back.
  */
-export function tileAuthorActor(tile: TileRef | string): string | undefined {
-  return parseTileUri(typeof tile === 'string' ? tile : tile.uri)?.repo
+export function tileAuthorDid(tile: TileRef | string): string | undefined {
+  return tileUriDid(typeof tile === 'string' ? tile : tile.uri)
 }
 
 export type TileAuthor = {
@@ -32,9 +34,9 @@ export type TileAuthor = {
  * tile by anyone plays when it is clicked.
  */
 export function useTileAuthor(tile: TileRef | string): TileAuthor | undefined {
-  const actor = tileAuthorActor(tile)
+  const did = tileAuthorDid(tile)
   const {data: profile} = useProfileQuery({
-    did: actor,
+    did,
     staleTime: STALE.MINUTES.FIVE,
   })
   const deerEnabled = useDeerVerificationEnabled()

@@ -53,6 +53,7 @@ import {APP_NAME, IS_IOS, IS_WEB} from '#/env'
 import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
 import {detectBluemojiFacets} from '#/features/bluemoji/util'
 import {makeEventUrl} from '#/features/events/url'
+import {tileCardLink} from '#/features/tiles/links'
 import {fetchTilesPaused, TilesPausedError} from '#/features/tiles/policy'
 import {type TileExternal} from '#/features/tiles/record'
 import {app, chat, com} from '#/lexicons'
@@ -145,11 +146,6 @@ interface PostOpts {
   pdsClient: Client
   omitViaField?: boolean
   tidSuffix?: string
-  /**
-   * The posting account's handle, for the link a tile card carries to the
-   * post itself. Falls back to the DID.
-   */
-  handle?: string
 }
 
 export type PostResult = {
@@ -173,13 +169,12 @@ function nextPostTid(prev: TID | undefined, tidSuffix?: string): TID {
  * EUROSKY: what the embed resolver needs to know about the post being written.
  */
 type PostContext = {
-  /** The post's own web URL, known up front because the rkey is minted here. */
-  postUrl: string
-  /*
-   * EUROSKY: the posting account's handle, for the link a tile card carries
-   * to the post itself. Falls back to the DID.
+  /**
+   * The post's own web URL, known up front because the rkey is minted here.
+   * By DID, not by handle: it is stored in the record for good, and a handle
+   * can change, which would leave the link dead.
    */
-  handle?: string
+  postUrl: string
 }
 
 export async function post(queryClient: QueryClient, opts: PostOpts) {
@@ -291,12 +286,11 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
 
     /*
      * EUROSKY: the rkey is minted before the embed resolves because a tile
-     * card links to the post it sits in.
+     * card links to the post it sits in (by way of the tiles host, see
+     * `tileCardLink`).
      */
     const postContext: PostContext = {
-      postUrl: toShareUrl(
-        makeProfileLink({did, handle: opts.handle ?? ''}, 'post', rkey),
-      ),
+      postUrl: toShareUrl(makeProfileLink({did, handle: ''}, 'post', rkey)),
     }
 
     // Not awaited to avoid waterfalls.
@@ -989,7 +983,7 @@ async function resolveMedia(
           throw new TilesPausedError()
         }
         const external: TileExternal = {
-          uri: postContext.postUrl as UriString,
+          uri: tileCardLink(postContext.postUrl) as UriString,
           title: resolvedLink.title,
           description: resolvedLink.description,
           thumb: blob,

@@ -6,6 +6,7 @@ import {isRecordNotFoundError} from '#/lib/xrpc-error'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {com} from '#/lexicons'
+import {device} from '#/storage'
 import {TILES_AVAILABLE} from './availability'
 import {resolveDidAndPds} from './identity'
 
@@ -15,9 +16,15 @@ import {resolveDidAndPds} from './identity'
  * repo named by `EXPO_PUBLIC_TILES_POLICY_REPO`, so whoever runs a build can
  * stop tiles without a release. Every client reads it when a tile is about
  * to play and keeps rereading it while one runs, so flipping it reaches open
- * apps within a minute. No repo configured, no record, or one that cannot be
- * read, means tiles play: the switch can stop tiles, the admin PDS being
- * down cannot.
+ * apps within a minute.
+ *
+ * No repo configured, or no record, means tiles play. A record that cannot be
+ * read (the admin PDS is down, or the device is offline) leaves things as
+ * this device last knew them: tiles it knew to be paused stay paused, across
+ * restarts too, until the policy can be read again; otherwise tiles play. So
+ * the switch can stop tiles and an outage cannot, but an outage does not undo
+ * the switch either. A device that has never read the policy has nothing to
+ * go by, and plays.
  */
 export const TILES_POLICY_COLLECTION = 'social.mu.tiles.policy'
 
@@ -45,7 +52,8 @@ export function parseTilesPolicy(value: unknown): TilesPolicy {
   return text ? {enabled, message: text} : {enabled}
 }
 
-async function fetchTilesPolicy(): Promise<TilesPolicy> {
+/** The policy as the admin repo has it now. Throws when it cannot be read. */
+async function readTilesPolicy(): Promise<TilesPolicy> {
   if (!TILES_POLICY_REPO) return TILES_ON
   const {did, pds} = await resolveDidAndPds(TILES_POLICY_REPO)
   const client = createServiceClient(pds)
@@ -62,10 +70,58 @@ async function fetchTilesPolicy(): Promise<TilesPolicy> {
   }
 }
 
+/** The pause this device last knew of, if tiles were paused then. */
+export function rememberedTilesPause(): TilesPolicy | undefined {
+  try {
+    const paused = device.get(['tilesPaused'])
+    if (!paused || typeof paused !== 'object') return undefined
+    const message =
+      typeof paused.message === 'string' ? paused.message : undefined
+    return message ? {enabled: false, message} : {enabled: false}
+  } catch {
+    return undefined
+  }
+}
+
+function rememberTilesPolicy(policy: TilesPolicy) {
+  try {
+    if (policy.enabled) {
+      device.remove(['tilesPaused'])
+    } else {
+      device.set(
+        ['tilesPaused'],
+        policy.message ? {message: policy.message} : {},
+      )
+    }
+  } catch {
+    // Storage that cannot be written only costs the memory of the pause.
+  }
+}
+
+/**
+ * The policy to go by: the one just read, which is also noted on the device,
+ * or, when it cannot be read, the pause the device last knew of. With neither
+ * it throws, and the callers below take that as "tiles play".
+ */
+export async function fetchTilesPolicy(
+  read: () => Promise<TilesPolicy> = readTilesPolicy,
+): Promise<TilesPolicy> {
+  let policy: TilesPolicy
+  try {
+    policy = await read()
+  } catch (e) {
+    const paused = rememberedTilesPause()
+    if (paused) return paused
+    throw e
+  }
+  rememberTilesPolicy(policy)
+  return policy
+}
+
 export function tilesPolicyQueryOptions() {
   return queryOptions<TilesPolicy>({
     queryKey: createQueryKey('tiles-policy', {repo: TILES_POLICY_REPO ?? ''}),
-    queryFn: fetchTilesPolicy,
+    queryFn: () => fetchTilesPolicy(),
     staleTime: STALE.SECONDS.THIRTY,
     refetchInterval: STALE.MINUTES.ONE,
     refetchOnWindowFocus: true,
@@ -73,17 +129,21 @@ export function tilesPolicyQueryOptions() {
   })
 }
 
-/** The current policy for a render; "tiles play" until known. */
+/**
+ * The current policy for a render. Until it is known: the pause this device
+ * last knew of, if there was one, and "tiles play" otherwise.
+ */
 export function useTilesPolicy(): TilesPolicy {
   const {data} = useQuery(tilesPolicyQueryOptions())
   if (!TILES_AVAILABLE) return TILES_UNAVAILABLE
-  return data ?? TILES_ON
+  return data ?? rememberedTilesPause() ?? TILES_ON
 }
 
 /**
  * Whether tiles are paused, for code outside a render: the gate the embeds
  * apply before loading anything and the composer before attaching. The
- * policy when paused, false otherwise, including when it cannot be read.
+ * policy when paused, false otherwise, including when it cannot be read and
+ * this device does not remember tiles being paused (`fetchTilesPolicy`).
  * A build without tiles (`availability.ts`) is always paused, and the record
  * is not read.
  */

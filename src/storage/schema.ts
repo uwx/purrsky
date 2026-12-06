@@ -78,6 +78,19 @@ export type Device = {
    */
   tileWarningAcknowledged?: boolean
   /**
+   * EUROSKY: tiles were paused the last time this device read the tiles
+   * policy, with the message that went with it. Kept so that a start with
+   * the policy out of reach stays paused - see `#/features/tiles/policy`.
+   * Absent whenever tiles were last known to play.
+   */
+  tilesPaused?: {message?: string}
+  /**
+   * EUROSKY: when each tile was last opened on this device, in milliseconds,
+   * by the tile's at-URI. What the Minis tab orders the installed ones by -
+   * see `#/features/tiles/recent`.
+   */
+  tilesOpened?: Record<string, number>
+  /**
    * Whether the trending topics widget was installed the last time we checked,
    * so `trendingWidget:installed` and `trendingWidget:uninstalled` are only
    * logged when that changes.

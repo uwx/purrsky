@@ -3,11 +3,15 @@ import {useLingui} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
+import {shareUrl} from '#/lib/sharing'
+import {toShareUrl} from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
 import {useRequireAuth} from '#/state/session'
 import * as Toast from '#/components/Toast'
 import {TILES_AVAILABLE} from './availability'
+import {parseTileUri} from './detect'
 import {useTileInstall} from './installs'
+import {makeTileAppLink} from './links'
 import {fetchTilesPaused} from './policy'
 import {type TileRef} from './record'
 
@@ -15,6 +19,9 @@ import {type TileRef} from './record'
  * Installing and uninstalling a tile from a button: `useTileInstall` with the
  * sign-in prompt and the toasts every such button shares (the one on a tile
  * post, the ones on the Apps screen and on a tile's own page).
+ *
+ * An install is a record in the account's own repo, which anyone can read,
+ * so the toast that confirms one says so; the Apps screen says it too.
  */
 export function useTileInstallToggle(tile: TileRef | string | undefined) {
   const {t: l} = useLingui()
@@ -24,10 +31,13 @@ export function useTileInstallToggle(tile: TileRef | string | undefined) {
   const onInstall = useCallback(async () => {
     try {
       await install()
-      Toast.show(l`Installed. You'll find it under Apps.`, {type: 'success'})
+      Toast.show(
+        l`Installed. You'll find it under Minis. The minis you install are public, like your follows.`,
+        {type: 'success'},
+      )
     } catch (e) {
       logger.warn('tiles: could not install tile', {safeMessage: e, uri})
-      Toast.show(l`Could not install this tile.`, {type: 'error'})
+      Toast.show(l`Could not install this mini.`, {type: 'error'})
     }
   }, [install, l, uri])
 
@@ -37,7 +47,7 @@ export function useTileInstallToggle(tile: TileRef | string | undefined) {
       Toast.show(l`Uninstalled.`)
     } catch (e) {
       logger.warn('tiles: could not uninstall tile', {safeMessage: e, uri})
-      Toast.show(l`Could not uninstall this tile.`, {type: 'error'})
+      Toast.show(l`Could not uninstall this mini.`, {type: 'error'})
     }
   }, [uninstall, l, uri])
 
@@ -73,7 +83,7 @@ export function usePostTile(): (uri: string) => Promise<void> {
     async (uri: string) => {
       if (!TILES_AVAILABLE) return
       if (await fetchTilesPaused(queryClient)) {
-        Toast.show(l`Tiles are paused right now, so one can't be posted.`, {
+        Toast.show(l`Minis are paused right now, so one can't be posted.`, {
           type: 'error',
         })
         return
@@ -82,4 +92,25 @@ export function usePostTile(): (uri: string) => Promise<void> {
     },
     [l, queryClient, requireAuth, openComposer],
   )
+}
+
+/**
+ * The address to hand someone so that they can play a tile: its own page
+ * on the web (`/<author>/app/<rkey>`), which runs it for anyone, signed in
+ * or not. The author is named by handle when one is known, as a link that
+ * reads well, and by DID otherwise. Undefined for what is not a tile.
+ */
+export function tileShareUrl(uri: string, handle?: string): string | undefined {
+  const parsed = parseTileUri(uri)
+  if (!parsed) return undefined
+  return toShareUrl(makeTileAppLink({did: parsed.repo, handle}, parsed.rkey))
+}
+
+/**
+ * Shares the link to a tile's own page: copied to the clipboard on the web,
+ * with a toast to say so, and handed to the share sheet on a phone.
+ */
+export function shareTile(uri: string, handle?: string) {
+  const url = tileShareUrl(uri, handle)
+  if (url) void shareUrl(url)
 }

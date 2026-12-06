@@ -3,9 +3,10 @@ import {
   AppBskyGraphVerification,
   AtUri,
 } from '@atproto/api'
-import {useQuery} from '@tanstack/react-query'
+import {type QueryClient, useQuery} from '@tanstack/react-query'
 
 import {useDeferredEnable} from '#/lib/hooks/useDeferredEnable'
+import * as persisted from '#/state/persisted'
 import {STALE} from '#/state/queries'
 import {type AnyProfileView} from '#/types/bsky/profile'
 import {useConstellationInstance} from '../preferences/constellation-instance'
@@ -229,6 +230,45 @@ export function useDeerVerificationState(args: {
   enabled?: boolean
 }) {
   return useDeerVerificationLookup(args).state
+}
+
+/**
+ * The verification state `profile` would show with the viewer's verification
+ * settings, for code outside a render. Read from the same settings and cache
+ * as `useDeerVerificationLookup`; `viewerDid` is the account to trust as
+ * "self". Without deer verification this is the appview's own state.
+ */
+export async function fetchDeerVerificationState(
+  queryClient: QueryClient,
+  profile: AnyProfileView,
+  viewerDid: string | undefined,
+): Promise<AppBskyActorDefs.VerificationState | undefined> {
+  const settings =
+    persisted.get('deerVerification') ?? persisted.defaults.deerVerification!
+  if (!settings.enabled) return profile.verification
+
+  const instance =
+    persisted.get('constellationInstance') ??
+    persisted.defaults.constellationInstance!
+  const trustAppView = settings.trustAppView ?? true
+  const trusted = new Set(settings.trusted)
+  if ((settings.trustedSelf ?? true) && viewerDid) trusted.add(viewerDid)
+
+  const linkedRecords = await queryClient.fetchQuery<
+    LinkedRecord[] | undefined
+  >({
+    staleTime: STALE.HOURS.ONE,
+    queryKey: RQKEY(profile.did, trusted),
+    queryFn: () =>
+      getDeerVerificationLinkedRecords(instance, profile.did, trusted),
+  })
+  return createVerificationState(
+    trustAppView ? (profile.verification?.verifications ?? []) : [],
+    createVerificationViews(linkedRecords ?? [], profile),
+    profile,
+    trusted,
+    trustAppView,
+  )
 }
 
 export function useDeerVerificationProfileOverlay<V extends AnyProfileView>(

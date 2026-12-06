@@ -1,4 +1,4 @@
-import {useCallback, useMemo} from 'react'
+import {Fragment, useCallback, useMemo} from 'react'
 import {View} from 'react-native'
 import {type $Typed} from '@atproto/lex'
 import {AtUri} from '@atproto/syntax'
@@ -45,10 +45,10 @@ import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
 import {GameEmbed} from '#/components/Post/Embed/GameEmbed'
 import {getGameEmbedFromRecord} from '#/components/Post/Embed/GameEmbed/utils'
 import {StandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed'
-import {useBridgedHtmlSegments} from '#/components/Post/useBridgedHtmlSegments'
 import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/utils'
 import {ThemeEmbed} from '#/components/Post/Embed/ThemeEmbed'
 import {isThemeEmbed} from '#/components/Post/Embed/ThemeEmbed/utils'
+import {useBridgedHtmlSegments} from '#/components/Post/useBridgedHtmlSegments'
 import {PostTags} from '#/components/PostTags'
 import {RichText} from '#/components/RichText'
 import {Embed as StarterPackCard} from '#/components/StarterPack/StarterPackCard'
@@ -211,10 +211,10 @@ function MediaEmbed({
                 !rest.isWithinQuote &&
                 rest.viewContext === PostEmbedViewContext.ThreadHighlighted
               }
-              fullWidth={
-                !rest.isWithinQuote &&
-                rest.viewContext !== PostEmbedViewContext.ChatMessage
-              }
+              // EUROSKY: a running tile takes the width of the post it is
+              // in, the post that quotes it included: it does not stay in
+              // the quote's box.
+              fullWidth={rest.viewContext !== PostEmbedViewContext.ChatMessage}
               style={[a.mt_sm, rest.style]}
             />
           </ContentHider>
@@ -760,8 +760,16 @@ export function QuoteEmbed({
     </ReportDialogMetadataContext.Provider>
   )
 
+  /*
+   * EUROSKY: the gallery bleed clips what is in it, which is what lets a
+   * gallery run to its edges. A quoted post that carries a tile has no
+   * gallery, and its tile, once running, spreads across the post that quotes
+   * it (see `TileEmbed`): it must not be clipped to the quote's box.
+   */
+  const Bleed = getTileRef(quote) ? Fragment : GalleryBleed
+
   return (
-    <GalleryBleed>
+    <Bleed>
       <View
         style={[viewContext !== PostEmbedViewContext.ChatMessage && a.mt_sm]}
         onPointerEnter={linkDisabled ? undefined : onPointerEnter}
@@ -811,6 +819,6 @@ export function QuoteEmbed({
           )}
         </ContentHider>
       </View>
-    </GalleryBleed>
+    </Bleed>
   )
 }

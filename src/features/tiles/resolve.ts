@@ -5,9 +5,9 @@ import {type ComposerImage} from '#/state/gallery'
 import {com} from '#/lexicons'
 import {TILES_AVAILABLE, TilesUnavailableError} from './availability'
 import {TILE_COLLECTION} from './constants'
-import {parseTileUri} from './detect'
-import {resolveDidAndPds} from './identity'
+import {canonicalTileUri, parseTileUri} from './detect'
 import {type TileManifest, tileScreenshotUrl} from './manifest'
+import {resolveTileRepo} from './pds'
 import {type TileRef} from './record'
 import {makeTileThumb} from './thumb'
 
@@ -27,15 +27,21 @@ export class NotATileError extends Error {
 
 /**
  * Reads a tile record from its author's PDS. The repo in the URI may be a
- * handle; a PDS only serves `getRecord` for repos it hosts, so the author's
- * DID and PDS are resolved first and the read goes to an unauthenticated
- * client pointed there.
+ * handle (one typed into the composer, or in the address of a tile's page);
+ * a PDS only serves `getRecord` for repos it hosts, so the author's DID and
+ * PDS are resolved first (`pds.ts`, which remembers a DID's PDS for a while)
+ * and the read goes to an unauthenticated client pointed there.
+ *
+ * The pointer handed back names the repo by the DID that was resolved, the
+ * one resolution there is: everything after this (the check on the author,
+ * the loading of the tile) goes by that DID. It is put together here rather
+ * than taken from the PDS's answer, which is the author's to write.
  */
 export async function fetchTileRecord(uri: string): Promise<TileRecord> {
   if (!TILES_AVAILABLE) throw new TilesUnavailableError()
   const parsed = parseTileUri(uri)
   if (!parsed) throw new NotATileError(uri)
-  const {did, pds} = await resolveDidAndPds(parsed.repo)
+  const {did, pds} = await resolveTileRepo(parsed.repo)
   const client = createServiceClient(pds)
   const record = await client.call(com.atproto.repo.getRecord, {
     repo: did as AtIdentifierString,
@@ -47,7 +53,7 @@ export async function fetchTileRecord(uri: string): Promise<TileRecord> {
     throw new NotATileError(uri)
   }
   return {
-    ref: {uri: record.uri, cid: record.cid},
+    ref: {uri: canonicalTileUri(did, parsed.rkey), cid: record.cid},
     did,
     pds,
     manifest,

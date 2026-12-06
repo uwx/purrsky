@@ -5,6 +5,7 @@ import path from 'node:path'
 import {withNanoIcons} from 'react-native-nano-icons/metro'
 import {getBundleModeMetroConfig} from 'react-native-worklets/bundleMode/index.js'
 import {type CustomResolver} from '@expo/metro/metro-resolver'
+import {resolve as metroResolve} from 'metro-resolver'
 import {getDefaultConfig} from '@expo/metro-config'
 import {getSentryExpoConfig} from '@sentry/react-native/metro.js'
 
@@ -149,8 +150,26 @@ let config = getSentryExpoConfig(import.meta.dirname, {
        * Resolve them straight from the map they publish.
        */
       if (moduleName.startsWith('@atproto/')) {
-        const resolved = resolveAtprotoExports(projectRoot, moduleName)
-        if (resolved) return {type: 'sourceFile', filePath: resolved}
+        /*
+         * Fallback only, never an override. Metro resolves the specifier from
+         * the importing package first, which is what gives a package its own
+         * nested copy (pnpm installs `lex-password-session` its own
+         * `lex-client@0.3.5`, and its code calls that major's API). Resolving
+         * everything from the project root, as an earlier version of this rule
+         * did, silently handed it the hoisted 0.7.2 instead: builds and type
+         * checks passed, and the release failed at runtime.
+         */
+        try {
+          // The default resolver, not `context.resolveRequest`, which is this
+          // very function and would recurse.
+          return metroResolve(context, moduleName, platform)
+        } catch {
+          const resolved = resolveAtprotoExports(projectRoot, moduleName)
+          if (resolved) return {type: 'sourceFile', filePath: resolved}
+          throw new Error(
+            `Cannot resolve ${moduleName} from ${context.originModulePath}`,
+          )
+        }
       }
       if (
         process.env.BSKY_PROFILE &&
@@ -197,7 +216,12 @@ function resolveAtprotoExports(
   if (!fs.existsSync(packageJsonPath)) return undefined
   let exportsField: unknown
   try {
-    exportsField = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')).exports
+    // `JSON.parse` is untyped, so the field is read through a named shape
+    // rather than off an `any`.
+    const manifest: {exports?: unknown} = JSON.parse(
+      fs.readFileSync(packageJsonPath, 'utf8'),
+    )
+    exportsField = manifest.exports
   } catch {
     return undefined
   }

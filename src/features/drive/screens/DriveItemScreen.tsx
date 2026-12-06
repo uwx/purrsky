@@ -2,13 +2,11 @@ import {useEffect, useState} from 'react'
 import {Image, ScrollView, View} from 'react-native'
 import {isDid} from '@atproto/api'
 import {Trans, useLingui} from '@lingui/react/macro'
-import markdownit from 'markdown-it'
 
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
 } from '#/lib/routes/types'
-import {htmlToSegments, segmentsToText} from '#/lib/strings/bridged-html'
 import {useProfileQuery} from '#/state/queries/profile'
 import {useResolveDidQuery} from '#/state/queries/resolve-uri'
 import {usePdsClient} from '#/state/session'
@@ -16,20 +14,18 @@ import {atoms as a} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonText} from '#/components/Button'
 import * as TextField from '#/components/forms/TextField'
-import {HighlightedCode} from '#/components/HighlightedCode'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
-import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
+import {CodeBlock} from '../components/CodeBlock'
 import {DriveItemMeta} from '../components/DriveItemMeta'
+import {MarkdownPaste} from '../components/MarkdownPaste'
 import {INCORRECT_PASSPHRASE} from '../crypto/age'
 import {clearPassphraseFromHash, readPassphraseFromHash} from '../fragment'
 import {loadDriveItem} from '../load'
 import {decodePaste, languageForName} from '../paste'
 import {downloadBytes} from '../transfer'
 import {type DriveItem, isPasteMimeType} from '../types'
-
-const markdown = markdownit({html: false, linkify: true, breaks: true})
 
 type Loaded =
   | {state: 'loading'}
@@ -217,17 +213,16 @@ function DriveContent({
   }
 
   if (language === 'markdown') {
-    const segments = htmlToSegments(markdown.render(text))
     return (
       <ScrollView contentContainerStyle={[a.p_lg]}>
-        <RichText value={segmentsToText(segments)} htmlSegments={segments} />
+        <MarkdownPaste text={text} />
       </ScrollView>
     )
   }
 
   return (
     <ScrollView contentContainerStyle={[a.p_lg]}>
-      <HighlightedCode code={text} language={language} selectable />
+      <CodeBlock code={text} language={language} />
     </ScrollView>
   )
 }

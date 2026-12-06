@@ -51,7 +51,6 @@ export function DriveItemScreen({
   const pdsClient = usePdsClient()
   const {data: did} = useResolveDidQuery(name)
   const {data: authorProfile} = useProfileQuery({did})
-  const authorName = authorProfile?.handle ?? undefined
   const [passphrase, setPassphrase] = useState<string>()
   const [passphraseInput, setPassphraseInput] = useState('')
   const [state, setState] = useState<Loaded>({state: 'loading'})
@@ -164,11 +163,7 @@ export function DriveItemScreen({
           </View>
         ) : (
           <>
-            <DriveItemMeta
-              item={state.item}
-              authorDid={did}
-              authorName={authorName}
-            />
+            <DriveItemMeta item={state.item} author={authorProfile} />
             <DriveContent
               item={state.item}
               text={state.text}

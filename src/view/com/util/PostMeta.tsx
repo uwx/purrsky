@@ -25,12 +25,17 @@ import {Text} from '#/components/Typography'
 import {IS_ANDROID, IS_WEB} from '#/env'
 import {useNameGradient, useNameStyle} from '#/features/avatarDecorations'
 import {useActorStatus} from '#/features/liveNow'
-import {type app} from '#/lexicons'
+import type * as bsky from '#/types/bsky'
 import {TimeElapsed} from './TimeElapsed'
 import {PreviewableUserAvatar} from './UserAvatar'
 
 interface PostMetaOpts {
-  author: app.bsky.actor.defs.ProfileViewBasic
+  /*
+   * Any of the profile views, not only the basic one: the row renders the
+   * fields every view shares (name, handle, avatar, badges), so a detailed or
+   * chat view works here too. `useProfileShadow` is generic over the same union.
+   */
+  author: bsky.profile.AnyProfileView
   moderation: ModerationDecision | undefined
   postHref: string
   timestamp: string

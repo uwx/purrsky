@@ -1,6 +1,7 @@
 import {type I18n} from '@lingui/core'
 
 import {niceDate} from '#/lib/strings/time'
+import {type DriveItem, isPasteMimeType} from './types'
 
 /** A byte count as a compact, human-sized string: `1.2 MB`. */
 export function formatBytes(size: number): string {
@@ -18,4 +19,15 @@ export function formatDriveDate(i18n: I18n, value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   return niceDate(i18n, date, 'medium', 'short')
+}
+
+/** The kind of item, and its size for a file. */
+export function describeItem(
+  item: DriveItem,
+  l: (strings: TemplateStringsArray) => string,
+): string {
+  if (isPasteMimeType(item.mimeType)) {
+    return item.encrypted ? l`Encrypted paste` : l`Paste`
+  }
+  return `${item.mimeType} · ${formatBytes(item.size)}`
 }

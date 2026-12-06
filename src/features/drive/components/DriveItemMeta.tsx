@@ -1,70 +1,71 @@
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {PostMeta} from '#/view/com/util/PostMeta'
 import {atoms as a, useTheme} from '#/alf'
 import {Text} from '#/components/Typography'
-import {formatBytes, formatDriveDate} from '../format'
-import {type DriveItem, isPasteMimeType} from '../types'
+import {type app} from '#/lexicons'
+import {describeItem, formatDriveDate} from '../format'
+import {makeDriveLink} from '../links'
+import {type DriveItem} from '../types'
 
 /**
- * Who wrote the item, when, and what it is. The author's handle is resolved by
- * the caller; the DID stands in until it is known, so a shared link still names
- * its owner.
+ * The item's author and time, in the same control a post uses: display name,
+ * handle and timestamp, with the author linking to their profile and the time
+ * to the item itself. Doing it with `PostMeta` rather than a bespoke row is what
+ * makes it look and behave the same - hover cards, gradient names, and the
+ * relative time all come along.
  *
- * Kept apart from the screen so it can be rendered without the app shell.
+ * The file's own facts (kind, size, privacy) sit on a second line, because a
+ * post has no equivalent for them.
  */
 export function DriveItemMeta({
   item,
-  authorDid,
-  authorName,
+  author,
 }: {
   item: DriveItem
-  authorDid: string | undefined
-  authorName?: string
+  author: app.bsky.actor.defs.ProfileViewDetailed | undefined
 }) {
   const {t: l, i18n} = useLingui()
   const t = useTheme()
-  const author = authorName ? `@${authorName}` : authorDid
-  const written = formatDriveDate(i18n, item.createdAt)
+  const details = describeItem(item, l)
 
   return (
-    <View
-      style={[
-        a.flex_row,
-        a.flex_wrap,
-        a.align_center,
-        a.gap_xs,
-        a.px_lg,
-        a.pt_md,
-      ]}>
+    <View style={[a.px_lg, a.pt_md, a.gap_2xs]}>
       {author ? (
-        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-          {/* The name is a child so translators can place it in the sentence. */}
-          <Trans>by {author}</Trans>
+        /*
+         * A record has no post to link to, so the timestamp points at the item
+         * itself: the same page, which is where a shared link lands.
+         */
+        <PostMeta
+          author={author}
+          moderation={undefined}
+          timestamp={item.createdAt}
+          postHref={makeDriveLink(
+            {did: author.did, handle: author.handle},
+            item.rkey,
+          )}
+        />
+      ) : (
+        // Until the profile resolves there is nothing to link, but the time is
+        // still known and worth showing.
+        <Text style={[a.text_md, t.atoms.text_contrast_medium]}>
+          {formatDriveDate(i18n, item.createdAt)}
         </Text>
-      ) : null}
-      {author && written ? (
-        <Text style={[a.text_sm, t.atoms.text_contrast_low]}>·</Text>
-      ) : null}
-      {written ? (
-        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>{written}</Text>
-      ) : null}
-      <Text style={[a.text_sm, t.atoms.text_contrast_low]}>·</Text>
-      <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-        {isPasteMimeType(item.mimeType)
-          ? item.encrypted
-            ? l`Encrypted paste`
-            : l`Paste`
-          : `${item.mimeType} · ${formatBytes(item.size)}`}
-      </Text>
-      {item.private ? (
-        <>
-          <Text style={[a.text_sm, t.atoms.text_contrast_low]}>·</Text>
-          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-            <Trans>Private</Trans>
-          </Text>
-        </>
-      ) : null}
+      )}
+      <View style={[a.flex_row, a.flex_wrap, a.align_center, a.gap_xs]}>
+        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+          {details}
+        </Text>
+        {item.private ? (
+          <>
+            <Text style={[a.text_sm, t.atoms.text_contrast_low]}>·</Text>
+            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+              <Trans>Private</Trans>
+            </Text>
+          </>
+        ) : null}
+      </View>
     </View>
   )
 }

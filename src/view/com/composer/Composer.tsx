@@ -207,10 +207,11 @@ import {useAvatarDecoration, useAvatarShape} from '#/features/avatarDecorations'
 import {BluemojiPickerButton} from '#/features/bluemoji/Picker'
 import {getBluemojiInsertionName} from '#/features/bluemoji/util'
 import {type Gif} from '#/features/gifPicker/types'
-import {useAttachTile} from '#/features/tiles/attach'
+import {useAttachInitialTile, useAttachTile} from '#/features/tiles/attach'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {AddTileButton} from '#/features/tiles/components/AddTileButton'
-import {isTileUri} from '#/features/tiles/detect'
+import {isTileUri, takeTileUri} from '#/features/tiles/detect'
+import {UntrustedTileAuthorError} from '#/features/tiles/permissions'
 import {TilesPausedError} from '#/features/tiles/policy'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -341,6 +342,7 @@ export const ComposePost = ({
   bluemoji: initBluemoji,
   externalUri: initExternalUri,
   tags: initTags,
+  tileUri: initTileUri,
   imageUris: initImageUris,
   videoUri: initVideoUri,
   openGallery,
@@ -504,13 +506,29 @@ export const ComposePost = ({
     setLanguageNudgeAt(prev => (now - prev > 10_000 ? now : prev))
   }
 
+  /*
+   * EUROSKY: a tile the composer opens with becomes the post's tile. It is
+   * named by a compose intent, either on its own (`at-uri`) or as an at-URI
+   * in the text, which is how a tile's own share button names the tile; an
+   * address in the text comes out of it, as a pasted one does. The tile is
+   * attached below, once the state exists, through the same checks as a
+   * pasted one.
+   */
+  const [initTile] = useState(() => {
+    if (!TILES_AVAILABLE) return undefined
+    const inText = initText ? takeTileUri(initText) : undefined
+    const uri = initTileUri ?? inText?.uri
+    if (!uri) return undefined
+    return {uri, text: inText ? inText.text.trim() : initText}
+  })
+
   const [composerState, composerDispatch] = useReducer(
     composerReducer,
     recoveredState ??
       createComposerState({
         initImageUris,
         initQuoteUri: initQuote?.uri ?? initQuoteUri,
-        initText,
+        initText: initTile ? initTile.text : initText,
         initBluemoji,
         initExternalUri,
         initMention,
@@ -546,6 +564,27 @@ export const ComposePost = ({
     setReplyToLanguages(target.replyTo?.langs ?? [])
     composerDispatch({type: 'retarget', quoteUri: target.quote?.uri})
   }, [target, composerDispatch])
+  /*
+   * EUROSKY: the tile the composer opened with goes on the first post, in
+   * place of a link card the opening text suggested: a post has one card,
+   * and whoever named a tile meant the tile.
+   */
+  const [initPostId] = useState(() => thread.posts[0].id)
+  const dispatchInitPost = useCallback(
+    (postAction: PostAction) => {
+      if (postAction.type === 'embed_add_uri') {
+        composerDispatch({
+          type: 'update_post',
+          postId: initPostId,
+          postAction: {type: 'embed_remove_link'},
+        })
+      }
+      composerDispatch({type: 'update_post', postId: initPostId, postAction})
+    },
+    [initPostId],
+  )
+  useAttachInitialTile(initTile?.uri, dispatchInitPost)
+
   /*
    * A quote opened by URI (from a deep link) skips the quote button's checks,
    * so run them once the post resolves. When it can't be quoted, drop the
@@ -1544,7 +1583,6 @@ export const ComposePost = ({
         ),
       }
       logger.info(`composer: posting...`)
-<<<<<<< HEAD
       const result = await apilib.post(queryClient, {
         thread: postingThread,
         replyTo: replyTo?.uri,
@@ -1574,36 +1612,6 @@ export const ComposePost = ({
       if (result.poll) {
         ax.metric('composer:poll:publish', {
           optionCount: result.poll.optionCount,
-||||||| parent of 2b90bc3445 (deploy (#366))
-      postUri = (
-        await apilib.post(queryClient, {
-          thread: filteredThread,
-          replyTo: replyTo?.uri,
-          onStateChange: setPublishingStage,
-          langs: currentLanguages,
-          appviewClient: client,
-          chatClient,
-          pdsClient,
-          handle: currentAccount!.handle,
-          mediaTime:
-            replyTo && mediaTime.value !== undefined
-              ? {videoPostUri: replyTo.uri, seconds: mediaTime.value}
-              : undefined,
-=======
-      postUri = (
-        await apilib.post(queryClient, {
-          thread: filteredThread,
-          replyTo: replyTo?.uri,
-          onStateChange: setPublishingStage,
-          langs: currentLanguages,
-          appviewClient: client,
-          chatClient,
-          pdsClient,
-          mediaTime:
-            replyTo && mediaTime.value !== undefined
-              ? {videoPostUri: replyTo.uri, seconds: mediaTime.value}
-              : undefined,
->>>>>>> 2b90bc3445 (deploy (#366))
         })
       }
 
@@ -3191,7 +3199,6 @@ function ComposerFooter({
             <VideoUploadToolbar state={video} />
           ) : (
             <ToolbarWrapper style={[a.flex_row, a.align_center, a.gap_xs]}>
-<<<<<<< HEAD
               <SelectMediaButton
                 disabled={isMediaSelectionDisabled}
                 allowedAssetTypes={selectedAssetsType}
@@ -3218,57 +3225,6 @@ function ComposerFooter({
                   disabled={!!media || !!post.embed.link}
                   onAttach={attachTile}
                 />
-||||||| parent of 2b90bc3445 (deploy (#366))
-              {!isEditMode && (
-                <>
-                  <SelectMediaButton
-                    disabled={isMediaSelectionDisabled}
-                    allowedAssetTypes={selectedAssetsType}
-                    selectedAssetsCount={selectedAssetsCount}
-                    onSelectAssets={onSelectAssets}
-                    autoOpen={openGallery}
-                  />
-                  <OpenCameraBtn
-                    disabled={
-                      media?.type === 'images' || media?.type === 'gallery'
-                        ? isMaxImages
-                        : !!media
-                    }
-                    onAdd={onImageAdd}
-                  />
-                  <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
-                  <AddTileButton
-                    disabled={!!media || !!post.embed.link}
-                    onAttach={attachTile}
-                  />
-                </>
-=======
-              {!isEditMode && (
-                <>
-                  <SelectMediaButton
-                    disabled={isMediaSelectionDisabled}
-                    allowedAssetTypes={selectedAssetsType}
-                    selectedAssetsCount={selectedAssetsCount}
-                    onSelectAssets={onSelectAssets}
-                    autoOpen={openGallery}
-                  />
-                  <OpenCameraBtn
-                    disabled={
-                      media?.type === 'images' || media?.type === 'gallery'
-                        ? isMaxImages
-                        : !!media
-                    }
-                    onAdd={onImageAdd}
-                  />
-                  <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
-                  {TILES_AVAILABLE && (
-                    <AddTileButton
-                      disabled={!!media || !!post.embed.link}
-                      onAttach={attachTile}
-                    />
-                  )}
-                </>
->>>>>>> 2b90bc3445 (deploy (#366))
               )}
               {IS_WEB && (
                 <SelectGameBtn

@@ -50,7 +50,7 @@ import {
   isBluemojiRenderable,
 } from '#/features/bluemoji/util'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
-import {findTileUris} from '#/features/tiles/detect'
+import {findTileUris, withoutTileUri} from '#/features/tiles/detect'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {FormattingPreview} from './FormattingPreview'
@@ -201,8 +201,8 @@ export function TextInput({
       /*
        * EUROSKY: a tile at-URI in the text (pasted, in all likelihood)
        * attaches the tile as the embed; facet detection never sees at-URIs.
-       * A paste that is nothing but the URI stays out of the text, as on web.
-       * A URI that leaves the text may be attached again later.
+       * A pasted URI stays out of the text, as on web: the card says what
+       * it would. A URI that leaves the text may be attached again later.
        */
       for (const seen of seenTileUris.current) {
         if (!newText.includes(seen)) seenTileUris.current.delete(seen)
@@ -214,6 +214,11 @@ export function TextInput({
         if (newText.trim() === tileUri) {
           setRichText(new RichText({text: ''}))
           prevLength.current = 0
+          return
+        }
+        if (mayBePaste) {
+          // Start over with the text as it is without the address.
+          void onChangeTextRef.current(withoutTileUri(newText, tileUri))
           return
         }
       }

@@ -99,6 +99,12 @@ export interface ComposerOpts {
    */
   externalUri?: string
   /**
+   * EUROSKY: the at-URI of a tile to open with, from a compose intent's
+   * `at-uri`. Unlike `externalUri` it has passed no check: the composer
+   * attaches it through the same ones as a pasted tile.
+   */
+  tileUri?: string
+  /**
    * Outline tags from `app.bsky.feed.post` `tags` (e.g. when redrafting).
    */
   tags?: string[]

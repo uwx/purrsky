@@ -43,6 +43,37 @@ function withDeviceSessionHeaders(agentOptions: Agent | AgentOptions): Agent {
 }
 
 /**
+ * React Native's `URLSearchParams` polyfill has no `size`.
+ *
+ * `@atproto/lex-rpc` builds an XRPC query string and then decides whether to
+ * append it with `if (!queryString.size) return path`. Without `size` that is
+ * `!undefined`, i.e. true, so the query string is dropped and every
+ * parameterized request reaches the server bare, which answers
+ * `Missing required key "..."`. Web and Node implement `size`, so only native
+ * builds were affected.
+ *
+ * Expo installs its `URLSearchParams` lazily, replacing whatever was there, so
+ * patching at import time lands on a class that is then discarded. Clients are
+ * built after session setup, which is late enough for the live class, and the
+ * guard keeps this to one patch per prototype.
+ */
+function ensureURLSearchParamsSize() {
+  const proto: object | undefined = globalThis.URLSearchParams?.prototype
+  if (!proto || 'size' in proto) return
+  Object.defineProperty(proto, 'size', {
+    configurable: true,
+    enumerable: false,
+    get(this: URLSearchParams): number {
+      let count = 0
+      this.forEach(() => {
+        count++
+      })
+      return count
+    },
+  })
+}
+
+/**
  * App-standard factory for lex {@link Client}s. Use this instead of `new
  * Client(...)` so every client shares the same lenient response processing.
  *
@@ -59,6 +90,7 @@ export function createLexClient(
   agent: Agent | AgentOptions,
   options: CreateLexClientOptions = {},
 ): Client {
+  ensureURLSearchParamsSize()
   const {includeDeviceSessionHeaders, ...clientOptions} = options
   return new Client(
     includeDeviceSessionHeaders ? withDeviceSessionHeaders(agent) : agent,

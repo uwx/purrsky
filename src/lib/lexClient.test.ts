@@ -23,6 +23,49 @@ function requestHeaders(call: number): Headers {
   return new Headers(fetchHandler.mock.calls[call][1].headers)
 }
 
+describe('createLexClient URLSearchParams size', () => {
+  /*
+   * React Native's URLSearchParams has no `size`, and lex-rpc silently drops
+   * the query string when it is missing (`if (!queryString.size) return path`).
+   * Without the patch every parameterized XRPC call went out bare and the
+   * server answered `Missing required key`.
+   */
+  it('gives a URLSearchParams without size an entry count', () => {
+    const Original = globalThis.URLSearchParams
+    class NoSize {
+      private entries: [string, string][] = []
+      append(k: string, v: string) {
+        this.entries.push([k, v])
+      }
+      forEach(cb: (v: string, k: string) => void) {
+        for (const [k, v] of this.entries) cb(v, k)
+      }
+      toString() {
+        return this.entries.map(([k, v]) => `${k}=${v}`).join('&')
+      }
+    }
+    try {
+      // @ts-expect-error deliberately installing a polyfill without `size`
+      globalThis.URLSearchParams = NoSize
+      // Precondition: the class in play really lacks `size`, which is what
+      // made lex drop the query string.
+      expect('size' in NoSize.prototype).toBe(false)
+
+      createLexClient({} as never)
+
+      const params = new NoSize() as unknown as {
+        append: (k: string, v: string) => void
+        size: number
+      }
+      params.append('list', 'at://x')
+      params.append('limit', '1')
+      expect(params.size).toBe(2)
+    } finally {
+      globalThis.URLSearchParams = Original
+    }
+  })
+})
+
 describe('createLexClient', () => {
   beforeEach(() => {
     fetchHandler.mockClear()

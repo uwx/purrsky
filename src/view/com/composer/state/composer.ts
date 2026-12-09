@@ -51,6 +51,13 @@ import {
   getBluemojiInsertionName,
 } from '#/features/bluemoji/util'
 import {type Gif} from '#/features/gifPicker/types'
+import {
+  chosenTopic,
+  followFirstHashtag,
+  NEW_TOPIC_DRAFT,
+  type TopicDraft,
+  withKnownSpelling,
+} from '#/features/topics/draft'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {moveItem} from './post-order'
@@ -233,6 +240,11 @@ export type ComposerState = {
   loadedMediaMap?: Map<string, string>
   /** Set of original localRef paths from the draft being edited. Used to identify orphaned media on save. */
   originalLocalRefs?: Set<string>
+  /**
+   * EUROSKY: the topic the thread chooses, written on its first post. None
+   * while editing: an edit saves only the text.
+   */
+  topic?: TopicDraft
 }
 
 export type ComposerAction =
@@ -285,6 +297,10 @@ export type ComposerAction =
       type: 'mark_saved'
       draftId: string
     }
+  /** EUROSKY: the writer typed, picked or cleared the thread's topic. */
+  | {type: 'set_topic'; value: string}
+  /** EUROSKY: the topics service knows the hashtag's topic by this name. */
+  | {type: 'apply_known_topic'; displayName: string}
 
 export function threadHasPoll(thread: ThreadDraft): boolean {
   return thread.posts.some(post => post.embed.poll)
@@ -408,6 +424,7 @@ export function composerReducer(
       return {
         ...state,
         isDirty: true,
+        topic: followFirstPost(state.topic, nextPosts),
         thread: {
           ...state.thread,
           posts: nextPosts,
@@ -462,6 +479,7 @@ export function composerReducer(
         isDirty: true,
         activePostIndex: nextActivePostIndex,
         mutableNeedsFocusActive: true,
+        topic: followFirstPost(state.topic, nextPosts),
         thread: {
           ...state.thread,
           posts: nextPosts,
@@ -524,6 +542,11 @@ export function composerReducer(
         isDirty: false,
         loadedMediaMap: loadedMedia,
         originalLocalRefs,
+        /*
+         * Drafts have no place for a topic, so a restored thread takes it
+         * from its first hashtag again; a typed topic is not kept.
+         */
+        topic: followFirstPost(NEW_TOPIC_DRAFT, posts),
         thread: {
           posts: keepFirstEvent(keepFirstPoll(posts)),
           postgate: createPostgateRecord({
@@ -557,7 +580,32 @@ export function composerReducer(
         draftId: action.draftId,
       }
     }
+    case 'set_topic': {
+      if (!state.topic) return state
+      return {
+        ...state,
+        isDirty: true,
+        topic: chosenTopic(action.value),
+      }
+    }
+    case 'apply_known_topic': {
+      if (!state.topic) return state
+      const topic = withKnownSpelling(state.topic, action.displayName)
+      return topic === state.topic ? state : {...state, topic}
+    }
   }
+}
+
+/**
+ * EUROSKY: the thread's topic once its posts changed: a topic that follows the
+ * first hashtag follows the first post's.
+ */
+function followFirstPost(
+  topic: TopicDraft | undefined,
+  posts: PostDraft[],
+): TopicDraft | undefined {
+  if (!topic || !posts[0]) return topic
+  return followFirstHashtag(topic, posts[0].richtext)
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0')
@@ -1214,6 +1262,9 @@ export function createComposerState({
     activePostIndex: 0,
     mutableNeedsFocusActive: false,
     isDirty: false,
+    topic: initEditPost
+      ? undefined
+      : followFirstHashtag(NEW_TOPIC_DRAFT, initRichText),
     thread: {
       posts: [
         {

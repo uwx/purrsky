@@ -80,8 +80,10 @@ import {mimeToExt} from '#/lib/media/video/util'
 import {useCallOnce} from '#/lib/once'
 import {type NavigationProp} from '#/lib/routes/types'
 import {getShapeStyle} from '#/lib/shapes'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {cleanError} from '#/lib/strings/errors'
 import {isInvalidHandle} from '#/lib/strings/handles'
+import {sanitizeHandle} from '#/lib/strings/handles'
 import {colors} from '#/lib/styles'
 import {userStyle} from '#/lib/userstyles'
 import {matchXrpcError} from '#/lib/xrpc-error'
@@ -213,6 +215,9 @@ import {AddTileButton} from '#/features/tiles/components/AddTileButton'
 import {isTileUri, takeTileUri} from '#/features/tiles/detect'
 import {UntrustedTileAuthorError} from '#/features/tiles/permissions'
 import {TilesPausedError} from '#/features/tiles/policy'
+import {ComposerTopic} from '#/features/topics/components/ComposerTopic'
+import {TOPICS_ENABLED} from '#/features/topics/config'
+import {type TopicDraft} from '#/features/topics/draft'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -1607,6 +1612,8 @@ export const ComposePost = ({
         pdsClient: postingPdsClient,
         omitViaField,
         tidSuffix,
+        topic:
+          TOPICS_ENABLED && !replyTo ? composerState.topic?.value : undefined,
       })
       postUri = result.uris[0]
       if (result.poll) {
@@ -1862,6 +1869,7 @@ export const ComposePost = ({
     currentAccount?.did,
     sessionApi,
     showEphemeralError,
+    composerState.topic,
   ])
 
   const handleConfirmSkipEmpty = () => {
@@ -2167,6 +2175,7 @@ let ComposerPost = memo(function ComposerPost({
   isFirstPost,
   isLastPost,
   isPartOfThread,
+  topic,
   canRemovePost,
   onCloseEmpty,
   canMovePostUp,
@@ -2190,6 +2199,11 @@ let ComposerPost = memo(function ComposerPost({
   isFirstPost: boolean
   isLastPost: boolean
   isPartOfThread: boolean
+  /**
+   * EUROSKY: the thread's topic, given to the first post of a new thread (not
+   * a reply, not an edit), which shows it above its text.
+   */
+  topic?: TopicDraft
   canRemovePost: boolean
   onCloseEmpty?: () => void
   canMovePostUp: boolean
@@ -2208,6 +2222,11 @@ let ComposerPost = memo(function ComposerPost({
   setActiveAccountDid: (did: string) => void
 }) {
   const {t: l} = useLingui()
+  const {data: currentProfile} = useProfileQuery({did: currentDid})
+  const authorName = sanitizeDisplayName(
+    currentProfile?.displayName ||
+      sanitizeHandle(currentProfile?.handle ?? currentAccount!.handle),
+  )
   const richtext = post.richtext
   const isTextOnly = !postHasAttachment(post)
   const forceMinHeight = IS_WEB && isTextOnly && isActive
@@ -2301,6 +2320,71 @@ let ComposerPost = memo(function ComposerPost({
 
   useHideKeyboardOnBackground()
 
+  const textInput = (
+    <TextInput
+      ref={textInputRef}
+      // EUROSKY: the topic row above takes the top padding.
+      style={[topic ? a.pt_0 : a.pt_xs]}
+      richtext={richtext}
+      bluemoji={post.bluemoji}
+      bluemojiRepo={activeAccountDid}
+      onSelectBluemoji={item => {
+        const name = getBluemojiInsertionName(item, post.bluemoji)
+        dispatchPost({type: 'register_bluemoji', item})
+        return name
+      }}
+      placeholder={selectTextInputPlaceholder}
+      autoFocus={isActive}
+      webForceMinHeight={forceMinHeight}
+      // To avoid overlap with the close button:
+      hasRightPadding={isPartOfThread}
+      isActive={isActive}
+      setRichText={rt => {
+        dispatchPost({type: 'update_richtext', richtext: rt})
+      }}
+      onFocus={() => {
+        dispatch({
+          type: 'focus_post',
+          postId: post.id,
+        })
+      }}
+      onPhotoPasted={isEditMode ? undefined : uri => void onPhotoPasted(uri)}
+      onNewLink={isEditMode ? undefined : onNewLink}
+      onError={onError}
+      onPressPublish={onPublish}
+      canAddPost={canAddPost}
+      canMovePostUp={canMovePostUp}
+      canMovePostDown={canMovePostDown}
+      onBackspaceEmpty={() => {
+        const action = getEmptyPostBackspaceAction({
+          hasContent: postHasContent(post),
+          isFirstPost,
+          canRemovePost,
+          canCloseComposer: !!onCloseEmpty && !IS_WEB_TOUCH_DEVICE,
+        })
+        if (action === 'close-composer') {
+          onCloseEmpty?.()
+        } else if (action === 'remove-post') {
+          dispatch({type: 'remove_post', postId: post.id})
+        }
+        return !!action
+      }}
+      onAddPost={onAddPost}
+      onMovePost={onMovePost}
+      onFocusPost={direction =>
+        dispatch({type: 'focus_adjacent_post', direction})
+      }
+      accessible={true}
+      accessibilityLabel={l`Write post`}
+      accessibilityHint={l`Compose posts up to ${plural(
+        MAX_GRAPHEME_LENGTH || 0,
+        {
+          other: '# characters',
+        },
+      )} in length`}
+    />
+  )
+
   return (
     <View
       // Keep focused inputs attached while active-state opacity changes.
@@ -2335,72 +2419,23 @@ let ComposerPost = memo(function ComposerPost({
             </Button>
           )}
         />
-        <TextInput
-          ref={textInputRef}
-          style={[a.pt_xs]}
-          richtext={richtext}
-          bluemoji={post.bluemoji}
-          bluemojiRepo={activeAccountDid}
-          onSelectBluemoji={item => {
-            const name = getBluemojiInsertionName(item, post.bluemoji)
-            dispatchPost({type: 'register_bluemoji', item})
-            return name
-          }}
-          placeholder={selectTextInputPlaceholder}
-          autoFocus={isActive}
-          webForceMinHeight={forceMinHeight}
-          // To avoid overlap with the close button:
-          hasRightPadding={isPartOfThread}
-          isActive={isActive}
-          setRichText={rt => {
-            dispatchPost({type: 'update_richtext', richtext: rt})
-          }}
-          onFocus={() => {
-            dispatch({
-              type: 'focus_post',
-              postId: post.id,
-            })
-          }}
-          onPhotoPasted={uri => void onPhotoPasted(uri)}
-          onNewLink={onNewLink}
-          onError={onError}
-          onPressPublish={onPublish}
-          canAddPost={canAddPost}
-          canMovePostUp={canMovePostUp}
-          canMovePostDown={canMovePostDown}
-          onBackspaceEmpty={() => {
-            const action = getEmptyPostBackspaceAction({
-              hasContent: postHasContent(post),
-              isFirstPost,
-              canRemovePost,
-              /*
-               * On touch devices (native and mobile web) an extra backspace
-               * on the on-screen keyboard is too easy to hit, so it never
-               * closes the composer there.
-               */
-              canCloseComposer: !!onCloseEmpty && !IS_WEB_TOUCH_DEVICE,
-            })
-            if (action === 'close-composer') {
-              onCloseEmpty?.()
-            } else if (action === 'remove-post') {
-              dispatch({type: 'remove_post', postId: post.id})
-            }
-            return !!action
-          }}
-          onAddPost={onAddPost}
-          onMovePost={onMovePost}
-          onFocusPost={direction =>
-            dispatch({type: 'focus_adjacent_post', direction})
-          }
-          accessible={true}
-          accessibilityLabel={l`Write post`}
-          accessibilityHint={l`Compose posts up to ${plural(
-            MAX_GRAPHEME_LENGTH || 0,
-            {
-              other: '# characters',
-            },
-          )} in length`}
-        />
+        {topic ? (
+          // EUROSKY: "Name › topic" above the text, as on Threads.
+          <View style={[a.flex_1]}>
+            <ComposerTopic
+              authorName={authorName}
+              topic={topic}
+              onChange={value => dispatch({type: 'set_topic', value})}
+              onKnownSpelling={displayName =>
+                dispatch({type: 'apply_known_topic', displayName})
+              }
+              onDone={() => textInputRef?.current?.focus()}
+            />
+            <View style={[a.flex_row, a.flex_1]}>{textInput}</View>
+          </View>
+        ) : (
+          textInput
+        )}
       </View>
 
       {canRemovePost && isActive && (

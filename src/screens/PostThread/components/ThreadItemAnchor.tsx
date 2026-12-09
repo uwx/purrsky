@@ -94,6 +94,7 @@ import {PostPoll} from '#/features/pollblue/components/PostPoll'
 import {pollPostParts} from '#/features/pollblue/parse'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
+import {PostTopic} from '#/features/topics/components/PostTopic'
 
 export type ThreadItemAnchorReaderSeam = ReaderSeamData & {
   onToggle: () => void
@@ -434,80 +435,84 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 onBeforePress={onOpenAuthor}
               />
             </View>
-            <Link
-              to={authorHref}
-              style={[
-                a.flex_1,
-                isCompactPosts &&
-                  !hideDisplayNames && {
-                    marginTop: isAllLowercaseDisplayName ? -4 : -3,
-                  },
-              ]}
-              label={displayName}
-              onPress={onOpenAuthor}>
-              <View
+            <View style={[a.flex_1]}>
+              <Link
+                to={authorHref}
                 style={[
                   a.flex_1,
-                  a.align_start,
-                  hideDisplayNames && a.justify_center,
-                ]}>
-                <ProfileHoverCard
-                  did={post.author.did}
-                  align="start"
-                  style={[a.w_full]}>
-                  <View
-                    style={[
-                      a.flex_row,
-                      a.flex_wrap,
-                      a.align_center,
-                      a.overflow_hidden,
-                      {maxHeight: nameRowHeight},
-                    ]}>
-                    <Text
-                      onLayout={event => {
-                        const {height} = event.nativeEvent.layout
-                        if (height > 0) setNameRowHeight(height)
-                      }}
-                      emoji
-                      gradient={decorated ? nameGradient : undefined}
+                  isCompactPosts &&
+                    !hideDisplayNames && {
+                      marginTop: isAllLowercaseDisplayName ? -4 : -3,
+                    },
+                ]}
+                label={displayName}
+                onPress={onOpenAuthor}>
+                <View
+                  style={[
+                    a.flex_1,
+                    a.align_start,
+                    hideDisplayNames && a.justify_center,
+                  ]}>
+                  <ProfileHoverCard
+                    did={post.author.did}
+                    align="start"
+                    style={[a.w_full]}>
+                    <View
                       style={[
-                        a.flex_shrink_0,
-                        {maxWidth: '100%'},
-                        isCompactPosts ? a.text_md : a.text_lg,
-                        a.font_semi_bold,
-                        a.leading_snug,
-                        decorated && nameStyle,
-                      ]}
-                      numberOfLines={1}>
-                      {displayName}
-                    </Text>
+                        a.flex_row,
+                        a.flex_wrap,
+                        a.align_center,
+                        a.overflow_hidden,
+                        {maxHeight: nameRowHeight},
+                      ]}>
+                      <Text
+                        onLayout={event => {
+                          const {height} = event.nativeEvent.layout
+                          if (height > 0) setNameRowHeight(height)
+                        }}
+                        emoji
+                        gradient={decorated ? nameGradient : undefined}
+                        style={[
+                          a.flex_shrink_0,
+                          {maxWidth: '100%'},
+                          isCompactPosts ? a.text_md : a.text_lg,
+                          a.font_semi_bold,
+                          a.leading_snug,
+                          decorated && nameStyle,
+                        ]}
+                        numberOfLines={1}>
+                        {displayName}
+                      </Text>
 
-                    <ProfileBadges
-                      profile={authorShadow}
-                      size="md"
-                      interactive
-                      style={[a.pl_xs, isCompactPosts && {marginTop: 1}]}
-                    />
-                    {post.author.pronouns && (
-                      <View style={[a.pl_xs, a.flex_shrink_0]}>
-                        <PronounPill pronouns={post.author.pronouns} />
-                      </View>
+                      <ProfileBadges
+                        profile={authorShadow}
+                        size="md"
+                        interactive
+                        style={[a.pl_xs, isCompactPosts && {marginTop: 1}]}
+                      />
+                      {post.author.pronouns && (
+                        <View style={[a.pl_xs, a.flex_shrink_0]}>
+                          <PronounPill pronouns={post.author.pronouns} />
+                        </View>
+                      )}
+                    </View>
+                    {!hideDisplayNames && (
+                      <Text
+                        style={[
+                          isCompactPosts ? a.text_sm : a.text_md,
+                          a.leading_snug,
+                          t.atoms.text_contrast_medium,
+                        ]}
+                        numberOfLines={1}>
+                        {sanitizeHandle(post.author.handle, '@')}
+                      </Text>
                     )}
-                  </View>
-                  {!hideDisplayNames && (
-                    <Text
-                      style={[
-                        isCompactPosts ? a.text_sm : a.text_md,
-                        a.leading_snug,
-                        t.atoms.text_contrast_medium,
-                      ]}
-                      numberOfLines={1}>
-                      {sanitizeHandle(post.author.handle, '@')}
-                    </Text>
-                  )}
-                </ProfileHoverCard>
-              </View>
-            </Link>
+                  </ProfileHoverCard>
+                </View>
+              </Link>
+              {/* EUROSKY: "› Topic" under the author, outside the author's link */}
+              <PostTopic record={record} />
+            </View>
             <View collapsable={false} style={[a.self_start]}>
               <ThreadItemAnchorFollowButton
                 did={post.author.did}

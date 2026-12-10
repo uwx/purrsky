@@ -217,7 +217,10 @@ export function CustomFeedScreenInner({
         <FAB
           testID="composeFAB"
           userStyleVariant="compose"
-          onPress={() => openComposer({logContext: 'Fab'})}
+          onPress={() =>
+            // EUROSKY: a topic's feed gives the new thread its topic.
+            openComposer({logContext: 'Fab', startedFromFeed: feedInfo.uri})
+          }
           icon={
             <EditBigIcon
               size="lg"

@@ -48,6 +48,7 @@ import {
   isFollowingV2HomeDotEnabled,
 } from '#/features/followingV2/eligibility'
 import {accentForeground} from '#/features/themes/accentForeground'
+import {feedUriOfDescriptor} from '#/features/topics/client'
 import {app} from '#/lexicons'
 import {PostFeed, type PostFeedRef} from './PostFeed'
 import {type FeedDescriptor, type FeedParams} from './queries/postFeed'
@@ -172,8 +173,12 @@ function FollowingFeedPage({
   }, [onSoftReset, isPageFocused])
 
   const onPressCompose = useCallback(() => {
-    openComposer({logContext: 'Fab'})
-  }, [openComposer])
+    openComposer({
+      logContext: 'Fab',
+      // EUROSKY: a topic's feed gives the new thread its topic.
+      startedFromFeed: feedUriOfDescriptor(feed),
+    })
+  }, [openComposer, feed])
 
   const onPressLoadLatest = useCallback(() => {
     scrollToTop()

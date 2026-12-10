@@ -128,6 +128,12 @@ export interface ComposerOpts {
   openGallery?: boolean
   logContext?: ComposerLogContext
   /**
+   * EUROSKY: the at-uri of the feed showing where a new thread was started (a
+   * home feed, or a feed's own page). When it is a topic's feed, the thread
+   * starts with that topic.
+   */
+  startedFromFeed?: string
+  /**
    * A post of the viewer's to edit. Opens the edit composer instead, and the
    * other options are ignored.
    */

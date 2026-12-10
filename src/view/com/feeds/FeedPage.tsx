@@ -41,6 +41,7 @@ import {IS_NATIVE} from '#/env'
 import {useIsInDeckColumn} from '#/features/deck/context'
 import {FeedFeedbackProvider, useFeedFeedback} from '#/features/feedFeedback'
 import {accentForeground} from '#/features/themes/accentForeground'
+import {feedUriOfDescriptor} from '#/features/topics/client'
 import {app} from '#/lexicons'
 
 const POLL_FREQ = 60e3 // 60sec
@@ -136,8 +137,12 @@ export function FeedPage({
   }, [onSoftReset, isPageFocused])
 
   const onPressCompose = useCallback(() => {
-    openComposer({logContext: 'Fab'})
-  }, [openComposer])
+    openComposer({
+      logContext: 'Fab',
+      // EUROSKY: a topic's feed gives the new thread its topic.
+      startedFromFeed: feedUriOfDescriptor(feed),
+    })
+  }, [openComposer, feed])
 
   const onPressLoadLatest = useCallback(() => {
     scrollToTop()

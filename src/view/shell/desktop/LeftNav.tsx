@@ -51,6 +51,7 @@ import {useSortedAccountItems} from '#/state/session/sorting'
 import {useThemePrefs} from '#/state/shell'
 import {useComposerState} from '#/state/shell/composer'
 import {useLoggedOutViewControls} from '#/state/shell/logged-out'
+import {useSelectedFeed} from '#/state/shell/selected-feed'
 import {useCloseAllActiveElements} from '#/state/util'
 import {LoadingPlaceholder} from '#/view/com/util/LoadingPlaceholder'
 import {PressableWithHover} from '#/view/com/util/PressableWithHover'
@@ -147,6 +148,7 @@ import {useActiveThemeUpdate} from '#/features/themes/api'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {feedUriOfDescriptor} from '#/features/topics/client'
 import {type app} from '#/lexicons'
 import {router} from '#/routes'
 import {useHiddenAccountsElsewhere} from '#/storage/hooks/hidden-accounts-elsewhere'
@@ -755,6 +757,7 @@ function ComposeBtn({minimal}: {minimal: boolean}) {
   const {t: l} = useLingui()
   const [isFetchingHandle, setIsFetchingHandle] = useState(false)
   const fetchHandle = useFetchHandle()
+  const selectedFeed = useSelectedFeed()
 
   const enableSquareButtons = useEnableSquareButtons()
 
@@ -790,8 +793,21 @@ function ComposeBtn({minimal}: {minimal: boolean}) {
     return undefined
   }
 
+  // EUROSKY: from Home, the feed it shows; a topic's feed gives the new thread
+  // its topic.
+  const getHomeFeed = () => {
+    const routes = getState()?.routes
+    return routes?.[routes.length - 1]?.name === 'Home'
+      ? feedUriOfDescriptor(selectedFeed)
+      : undefined
+  }
+
   const onPressCompose = async () =>
-    openComposer({mention: await getProfileHandle(), logContext: 'Fab'})
+    openComposer({
+      mention: await getProfileHandle(),
+      startedFromFeed: getHomeFeed(),
+      logContext: 'Fab',
+    })
 
   const layout = getComposeButtonLayout({minimal, isNative: IS_NATIVE})
 

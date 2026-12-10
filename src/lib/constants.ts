@@ -2,7 +2,7 @@ import {type Insets, Platform} from 'react-native'
 import {type Service} from '@atproto/lex'
 import {api} from '@bsky/sdk'
 
-import {BLUESKY_PROXY_DID, CHAT_PROXY_DID, ENABLE_NEWS_TOPICS, IS_DEV, MOD_PROXY_DID} from '#/env'
+import {BLUESKY_PROXY_DID, CHAT_PROXY_DID, IS_DEV, MOD_PROXY_DID, NEWS_TOPICS_LABELER_DID} from '#/env'
 import {ENV_APPVIEW_DID_PROXY, ENV_PUBLIC_BSKY_SERVICE} from '#/env'
 import {type app} from '#/lexicons'
 
@@ -30,24 +30,13 @@ export const PUBLIC_BSKY_SERVICE =
 /** ozone.eurosky.social; its DID document resolves the labeler service endpoint. */
 export const EUROSKY_LABELER_DID = 'did:plc:h5cmg4t64mj4pxmqaiaoam7c'
 /**
- * newslabeler.eurosky.social, which tags posts with IPTC media topics
- * (`government`, `crime`, ...). The news section applies it by default.
- */
-export const NEWS_LABELER_DID = 'did:plc:hzjwybpjds675eb5f2pcygwy'
-/** Labelers whose labels are topics rather than warnings; shown as `#topic`. */
-export const TOPIC_LABELER_DIDS: readonly string[] = [NEWS_LABELER_DID]
-||||||| parent of 917e0532ec (Put news topics behind EXPO_PUBLIC_ENABLE_NEWS_TOPICS)
-/** Labelers whose labels are topics rather than warnings; shown as `#topic`. */
-export const TOPIC_LABELER_DIDS: readonly string[] = [NEWS_LABELER_DID]
-=======
 /**
  * Labelers whose labels are topics rather than warnings; shown as `#topic`.
- * Empty unless the build enables news topics (`ENABLE_NEWS_TOPICS`).
+ * The build's news topics labeler (`NEWS_TOPICS_LABELER_DID`), if it names one.
  */
-export const TOPIC_LABELER_DIDS: readonly string[] = ENABLE_NEWS_TOPICS
-  ? [NEWS_LABELER_DID]
+export const TOPIC_LABELER_DIDS: readonly string[] = NEWS_TOPICS_LABELER_DID
+  ? [NEWS_TOPICS_LABELER_DID]
   : []
->>>>>>> 917e0532ec (Put news topics behind EXPO_PUBLIC_ENABLE_NEWS_TOPICS)
 export const DEFAULT_SERVICE = BSKY_SERVICE
 export const HELP_DESK_URL = `https://github.com/uwx/purrsky`
 export const CHAT_SERVICE = 'https://api.bsky.chat'

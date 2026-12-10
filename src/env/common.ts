@@ -177,3 +177,32 @@ export const ASSEMBLY_URL: string =
 export const ASSEMBLY_SERVICE_DID: string =
   process.env.EXPO_PUBLIC_ASSEMBLY_SERVICE_DID ||
   'did:web:assembly.blacksky.community'
+/**
+ * Service enable flags. Default true. Set to 'false' to disable.
+ */
+export const ENABLE_GEOLOCATION =
+  process.env.EXPO_PUBLIC_ENABLE_GEOLOCATION !== 'false'
+export const ENABLE_LIVE_EVENTS =
+  process.env.EXPO_PUBLIC_ENABLE_LIVE_EVENTS !== 'false'
+export const ENABLE_APP_CONFIG =
+  process.env.EXPO_PUBLIC_ENABLE_APP_CONFIG !== 'false'
+/**
+ * Shows the image CDN picker in network settings. While hidden, a stored
+ * choice is ignored, so images always load from the build's default.
+ */
+export const ENABLE_IMAGE_CDN_SETTINGS =
+  process.env.EXPO_PUBLIC_ENABLE_IMAGE_CDN_SETTINGS !== 'false'
+/**
+ * Gates the web product-analytics metrics client (the `ax.metric()` pipeline
+ * that POSTs to `${METRICS_API_HOST}/t`). Native product analytics are always
+ * disabled, regardless of this value. Plausible and feed feedback are
+ * independent and unaffected.
+ */
+export const ENABLE_METRICS = process.env.EXPO_PUBLIC_ENABLE_METRICS !== 'false'
+/**
+ * Shows the news labeler's topics (newslabeler.eurosky.social) in the news
+ * section: `#topic` tags on posts and the article page's topic header. Default
+ * off; set to 'true' to enable. Off, the app neither asks for nor shows them.
+ */
+export const ENABLE_NEWS_TOPICS =
+  process.env.EXPO_PUBLIC_ENABLE_NEWS_TOPICS === 'true'

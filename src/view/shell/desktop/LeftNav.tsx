@@ -9,6 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {PlatformInfo} from '@bsky.app/expo-bluesky-swiss-army'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation, useNavigationState} from '@react-navigation/native'
+import {useQueryClient} from '@tanstack/react-query'
 
 import {UNREAD_NOTIFICATION_CAP} from '#/lib/constants'
 import {useAccountSwitcher} from '#/lib/hooks/useAccountSwitcher'
@@ -148,7 +149,7 @@ import {useActiveThemeUpdate} from '#/features/themes/api'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
-import {feedUriOfDescriptor} from '#/features/topics/client'
+import {composeStartOf} from '#/features/topics/compose'
 import {type app} from '#/lexicons'
 import {router} from '#/routes'
 import {useHiddenAccountsElsewhere} from '#/storage/hooks/hidden-accounts-elsewhere'
@@ -758,6 +759,7 @@ function ComposeBtn({minimal}: {minimal: boolean}) {
   const [isFetchingHandle, setIsFetchingHandle] = useState(false)
   const fetchHandle = useFetchHandle()
   const selectedFeed = useSelectedFeed()
+  const queryClient = useQueryClient()
 
   const enableSquareButtons = useEnableSquareButtons()
 
@@ -793,19 +795,20 @@ function ComposeBtn({minimal}: {minimal: boolean}) {
     return undefined
   }
 
-  // EUROSKY: from Home, the feed it shows; a topic's feed gives the new thread
-  // its topic.
-  const getHomeFeed = () => {
+  // EUROSKY: the feed or topic the screen shows; a topic's page and a topic's
+  // feed give the new thread its topic.
+  const getComposeStart = () => {
     const routes = getState()?.routes
-    return routes?.[routes.length - 1]?.name === 'Home'
-      ? feedUriOfDescriptor(selectedFeed)
-      : undefined
+    return composeStartOf(routes?.[routes.length - 1], {
+      selectedFeed,
+      queryClient,
+    })
   }
 
   const onPressCompose = async () =>
     openComposer({
       mention: await getProfileHandle(),
-      startedFromFeed: getHomeFeed(),
+      ...getComposeStart(),
       logContext: 'Fab',
     })
 

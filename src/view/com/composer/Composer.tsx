@@ -354,6 +354,7 @@ export const ComposePost = ({
   openGallery,
   logContext,
   startedFromFeed,
+  topic: initTopic,
   cancelRef,
   renderPresentation = children => children,
 }: Props & {
@@ -533,16 +534,19 @@ export const ComposePost = ({
     composerReducer,
     recoveredState ??
       createComposerState({
-        initImageUris,
-        initQuoteUri: initQuote?.uri ?? initQuoteUri,
-        initText: initTile ? initTile.text : initText,
-        initBluemoji,
-        initExternalUri,
-        initMention,
-        initInteractionSettings: preferences?.postInteractionSettings,
-        initVideoUri,
-        initTags,
-      }),
+          initImageUris,
+          initQuoteUri: initQuote?.uri ?? initQuoteUri,
+          initText: initTile ? initTile.text : initText,
+          initBluemoji,
+          initExternalUri,
+          initMention,
+          initInteractionSettings: preferences?.postInteractionSettings,
+          initVideoUri,
+          initTags,
+          initEditPost,
+          // EUROSKY: a new thread started from a topic's page starts with it.
+          initTopic: replyTo ? undefined : initTopic,
+        }),
   )
 
   /*

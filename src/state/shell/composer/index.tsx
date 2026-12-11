@@ -134,6 +134,11 @@ export interface ComposerOpts {
    */
   startedFromFeed?: string
   /**
+   * EUROSKY: the topic a new thread starts with (a topic's page), as the
+   * writer's choice. The writer can change or clear it.
+   */
+  topic?: string
+  /**
    * A post of the viewer's to edit. Opens the edit composer instead, and the
    * other options are ignored.
    */

@@ -116,6 +116,7 @@ import {
 } from '#/state/preferences/openrouter'
 import {useTidSuffix} from '#/state/preferences/tid-suffix'
 import {usePreferencesQuery} from '#/state/queries/preferences'
+import {useProfileQuery} from '#/state/queries/profile'
 import {resolveLinkQueryOptions} from '#/state/queries/resolve-link'
 import {
   threadgateViewToAllowUISetting,
@@ -213,7 +214,6 @@ import {useAttachInitialTile, useAttachTile} from '#/features/tiles/attach'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {AddTileButton} from '#/features/tiles/components/AddTileButton'
 import {isTileUri, takeTileUri} from '#/features/tiles/detect'
-import {UntrustedTileAuthorError} from '#/features/tiles/permissions'
 import {TilesPausedError} from '#/features/tiles/policy'
 import {ComposerTopic} from '#/features/topics/components/ComposerTopic'
 import {TOPICS_ENABLED} from '#/features/topics/config'
@@ -543,7 +543,6 @@ export const ComposePost = ({
           initInteractionSettings: preferences?.postInteractionSettings,
           initVideoUri,
           initTags,
-          initEditPost,
           // EUROSKY: a new thread started from a topic's page starts with it.
           initTopic: replyTo ? undefined : initTopic,
         }),
@@ -554,7 +553,7 @@ export const ComposePost = ({
    * once the topics service names it. A topic the writer chose first stays.
    */
   const {data: feedTopic} = useFeedTopicQuery(
-    !replyTo && !initEditPost ? startedFromFeed : undefined,
+    !replyTo ? startedFromFeed : undefined,
   )
   useEffect(() => {
     if (feedTopic) {
@@ -2244,10 +2243,10 @@ let ComposerPost = memo(function ComposerPost({
   setActiveAccountDid: (did: string) => void
 }) {
   const {t: l} = useLingui()
-  const {data: currentProfile} = useProfileQuery({did: currentDid})
+  const {data: currentProfile} = useProfileQuery({did: activeAccountDid})
   const authorName = sanitizeDisplayName(
     currentProfile?.displayName ||
-      sanitizeHandle(currentProfile?.handle ?? currentAccount!.handle),
+      sanitizeHandle(currentProfile?.handle ?? activeAccountDid),
   )
   const richtext = post.richtext
   const isTextOnly = !postHasAttachment(post)
@@ -2370,8 +2369,8 @@ let ComposerPost = memo(function ComposerPost({
           postId: post.id,
         })
       }}
-      onPhotoPasted={isEditMode ? undefined : uri => void onPhotoPasted(uri)}
-      onNewLink={isEditMode ? undefined : onNewLink}
+      onPhotoPasted={uri => void onPhotoPasted(uri)}
+      onNewLink={onNewLink}
       onError={onError}
       onPressPublish={onPublish}
       canAddPost={canAddPost}

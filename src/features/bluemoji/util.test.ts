@@ -12,6 +12,7 @@ import {
 import {
   createBluemojiFacet,
   detectBluemojiFacets,
+  findExactBluemoji,
   getBluemojiBlobUrl,
   getBluemojiFacet,
   getBluemojiImage,
@@ -80,6 +81,20 @@ it('uses distinct fallback aliases for collisions and reuses prior selections', 
       ':blobcat-2:': refs[item.record.name],
     }),
   ).toBe(':blobcat-3:')
+})
+
+it('finds the exact bluemoji for a closed shortcode, canonically', () => {
+  expect(findExactBluemoji([item], 'blobcat')).toBe(item)
+  expect(findExactBluemoji([item], 'BLOBCAT')).toBe(item)
+  expect(findExactBluemoji([item], ':blobcat:')).toBe(item)
+  expect(findExactBluemoji([item], 'blob')).toBeUndefined()
+  expect(findExactBluemoji([item], '')).toBeUndefined()
+  expect(
+    findExactBluemoji(
+      [{...item, record: {...item.record, name: 'not an alias'}}],
+      'blobcat',
+    ),
+  ).toBeUndefined()
 })
 
 it('keeps UTF-8 offsets correct after Unicode text and resolves repeated aliases once', async () => {
@@ -346,7 +361,9 @@ it('moves a resolved mask facet onto the emoji and drops the wrapper', async () 
   /* The label is the published text; the emoji draws over only that. */
   expect(rt.text).toBe('hi Šlesoblox')
   expect(
-    rt.facets?.map(f => rt.unicodeText.slice(f.index.byteStart, f.index.byteEnd)),
+    rt.facets?.map(f =>
+      rt.unicodeText.slice(f.index.byteStart, f.index.byteEnd),
+    ),
   ).toEqual(['Šleso'])
 })
 

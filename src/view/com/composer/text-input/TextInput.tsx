@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -15,10 +16,16 @@ import {
 import {type PasteEventPayload, TextInputWrapper} from 'expo-paste-input'
 import {RichText} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
+import {useQueryClient} from '@tanstack/react-query'
 
 import {IMAGE_SIZE_CONFIG_POSTS} from '#/lib/constants'
 import {downloadAndResize} from '#/lib/media/manip'
 import {isUriImage} from '#/lib/media/util'
+import {
+  getClosedEmojiShortcode,
+  getEmojiAt,
+  insertEmojiAt,
+} from '#/lib/strings/emoji-manip'
 import {maskPastedLink} from '#/lib/strings/masked-link-paste'
 import {getMentionAt, insertMentionAt} from '#/lib/strings/mention-manip'
 import {
@@ -35,6 +42,7 @@ import {
 } from '#/view/com/composer/text-input/text-input-util'
 import {atoms as a, useAlf, utils} from '#/alf'
 import {normalizeTextStyles} from '#/alf/typography'
+import {useEmojiSearch} from '#/components/Autocomplete/useAutocomplete/useEmojiSearch'
 import {IS_ANDROID} from '#/env'
 import {InlineBluemoji} from '#/features/bluemoji/InlineBluemoji'
 import {NativeComposerLayout} from '#/features/bluemoji/NativeComposerLayout'
@@ -44,8 +52,10 @@ import {
   projectNativeEmoji,
   rawToNative,
 } from '#/features/bluemoji/nativeEditor'
+import {fetchBluemojiSuggestions} from '#/features/bluemoji/queries'
 import {useComposerBluemojiItems} from '#/features/bluemoji/useComposerItems'
 import {
+  findExactBluemoji,
   getBluemojiModeration,
   isBluemojiRenderable,
 } from '#/features/bluemoji/util'
@@ -54,7 +64,11 @@ import {findTileUris, withoutTileUri} from '#/features/tiles/detect'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {FormattingPreview} from './FormattingPreview'
-import {Autocomplete} from './mobile/Autocomplete'
+import {
+  type ActiveAutocomplete,
+  Autocomplete,
+  type AutocompleteSelection,
+} from './mobile/Autocomplete'
 import {type TextInputProps} from './TextInput.types'
 
 interface Selection {
@@ -67,7 +81,7 @@ export function TextInput({
   richtext,
   bluemoji,
   bluemojiRepo,
-  onSelectBluemoji: _onSelectBluemoji,
+  onSelectBluemoji,
   placeholder,
   hasRightPadding,
   setRichText,
@@ -124,9 +138,17 @@ export function TextInput({
     {selection: Selection; text: string; collapsedAt: number} | undefined
   >(undefined)
   const theme = useTheme()
-  const [autocompletePrefix, setAutocompletePrefix] = useState('')
+  const [activeAutocomplete, setActiveAutocomplete] =
+    useState<ActiveAutocomplete | null>(null)
   const prevLength = useRef(richtext.length)
   const prevText = useRef(richtext.text)
+  const emojiSearch = useEmojiSearch()
+  const queryClient = useQueryClient()
+  /** The raw text as of the latest change, to tell what an edit added. */
+  const latestText = useRef(richtext.text)
+  useEffect(() => {
+    latestText.current = richtext.text
+  }, [richtext.text])
 
   useImperativeHandle(ref, () => ({
     insertText: text => {
@@ -153,6 +175,8 @@ export function TextInput({
   const seenTileUris = useRef(new Set<string>())
   const onChangeText = useCallback(
     async (newText: string) => {
+      const closedEmoji = getClosedEmojiShortcode(latestText.current, newText)
+      latestText.current = newText
       const current = projectionRef.current
       const rawSelection = {
         start: nativeToRaw(current, textInputSelection.current.start),
@@ -226,12 +250,72 @@ export function TextInput({
       // NOTE: BinaryFiddler
       // onChangeText happens before onSelectionChange, cursorPos is out of bound if the user deletes characters,
       const cursorPos = rawSelection.start
-      const prefix = getMentionAt(newText, Math.min(cursorPos, newText.length))
+      const safeCursorPos = Math.min(cursorPos, newText.length)
+      const mention = getMentionAt(newText, safeCursorPos)
+      const emoji = getEmojiAt(newText, safeCursorPos)
 
-      if (prefix) {
-        setAutocompletePrefix(prefix.value)
-      } else if (autocompletePrefix) {
-        setAutocompletePrefix('')
+      if (mention?.value) {
+        setActiveAutocomplete({type: 'profile', query: mention.value})
+      } else if (emoji?.value) {
+        setActiveAutocomplete({type: 'emoji', query: emoji.value})
+      } else if (activeAutocomplete) {
+        setActiveAutocomplete(null)
+      }
+
+      /*
+       * Typing the closing colon of an exact shortcode converts it, as on
+       * web. An exact custom emoji wins over the Unicode one, matching the
+       * custom-first ordering of the combined menu; the typed alias stays
+       * text when the registered insertion name is the same alias.
+       */
+      if (closedEmoji) {
+        void (async () => {
+          if (latestText.current !== newText) return
+          if (bluemojiRepo && onSelectBluemoji) {
+            let exactBluemoji
+            try {
+              const found = await fetchBluemojiSuggestions(
+                queryClient,
+                bluemojiRepo,
+                closedEmoji.value,
+              )
+              if (latestText.current !== newText) return
+              exactBluemoji = findExactBluemoji(
+                found.filter(
+                  item =>
+                    isBluemojiRenderable(item) &&
+                    getBluemojiModeration(item, moderationOpts) === 'ignore',
+                ),
+                closedEmoji.value,
+              )
+            } catch {
+              // Fall through to the Unicode exact match below.
+            }
+            if (exactBluemoji) {
+              const name = onSelectBluemoji(exactBluemoji)
+              const closedText = newText.slice(
+                closedEmoji.index,
+                closedEmoji.end,
+              )
+              if (name !== closedText) {
+                void onChangeTextRef.current(
+                  newText.slice(0, closedEmoji.index) +
+                    name +
+                    newText.slice(closedEmoji.end),
+                )
+              }
+              return
+            }
+          }
+          const [exactItem] = await emojiSearch(closedEmoji.value, 1, true)
+          // Skip if more was typed while the emoji was looked up.
+          if (!exactItem || latestText.current !== newText) return
+          void onChangeTextRef.current(
+            newText.slice(0, closedEmoji.index) +
+              exactItem.value +
+              newText.slice(closedEmoji.end),
+          )
+        })()
       }
 
       const nextDetectedUris = new Map<string, LinkFacetMatch>()
@@ -267,8 +351,23 @@ export function TextInput({
         onNewLink(suggestedUri)
       }
     },
-    [setRichText, autocompletePrefix, onPhotoPasted, onNewLink, verifiedItems],
+    [
+      setRichText,
+      activeAutocomplete,
+      onPhotoPasted,
+      onNewLink,
+      verifiedItems,
+      emojiSearch,
+      queryClient,
+      bluemojiRepo,
+      onSelectBluemoji,
+      moderationOpts,
+    ],
   )
+  const onChangeTextRef = useRef(onChangeText)
+  useEffect(() => {
+    onChangeTextRef.current = onChangeText
+  }, [onChangeText])
 
   const onPaste = useCallback(
     (payload: PasteEventPayload) => {
@@ -315,17 +414,26 @@ export function TextInput({
   )
 
   const onSelectAutocompleteItem = useCallback(
-    (item: string) => {
-      void onChangeText(
-        insertMentionAt(
-          richtext.text,
-          nativeToRaw(projectionRef.current, textInputSelection.current.start),
-          item,
-        ),
+    (item: AutocompleteSelection) => {
+      const cursorPos = nativeToRaw(
+        projectionRef.current,
+        textInputSelection.current.start,
       )
-      setAutocompletePrefix('')
+      if (item.type === 'profile') {
+        void onChangeText(
+          insertMentionAt(richtext.text, cursorPos, item.value.slice(1)),
+        )
+      } else if (item.type === 'emoji') {
+        void onChangeText(insertEmojiAt(richtext.text, cursorPos, item.value))
+      } else if (item.type === 'bluemoji') {
+        const name = onSelectBluemoji?.(item.bluemoji)
+        if (name) {
+          void onChangeText(insertEmojiAt(richtext.text, cursorPos, name))
+        }
+      }
+      setActiveAutocomplete(null)
     },
-    [onChangeText, richtext, setAutocompletePrefix],
+    [onChangeText, richtext, onSelectBluemoji],
   )
 
   const inputTextStyle = useMemo(() => {
@@ -368,11 +476,11 @@ export function TextInput({
     <View style={[a.flex_1, a.pl_md, hasRightPadding && a.pr_4xl]}>
       <TextInputWrapper
         onPaste={onPaste}
-        style={!autocompletePrefix && a.flex_1}>
+        style={!activeAutocomplete && a.flex_1}>
         <View
           testID="composerTextInputContainer"
           collapsable={false}
-          style={[!autocompletePrefix && a.flex_1, props.style]}>
+          style={[!activeAutocomplete && a.flex_1, props.style]}>
           {emojiTokens.map(({token, id}) => (
             <View
               key={id}
@@ -449,7 +557,7 @@ export function TextInput({
             style={[
               inputTextStyle,
               a.w_full,
-              !autocompletePrefix && a.h_full,
+              !activeAutocomplete && a.h_full,
               {
                 padding: 0,
                 textAlignVertical: 'top',
@@ -475,7 +583,8 @@ export function TextInput({
       </TextInputWrapper>
       <FormattingPreview richtext={richtext} />
       <Autocomplete
-        prefix={autocompletePrefix}
+        active={activeAutocomplete}
+        repo={bluemojiRepo}
         onSelect={onSelectAutocompleteItem}
       />
     </View>

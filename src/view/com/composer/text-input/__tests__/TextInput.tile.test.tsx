@@ -1,10 +1,28 @@
 import {useState} from 'react'
 import {RichText} from '@bsky/sdk/richtext'
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
 
 import {TextInput} from '../TextInput'
 
 jest.mock('#/lib/media/manip', () => ({downloadAndResize: jest.fn()}))
+jest.mock('#/features/bluemoji/queries', () => ({
+  fetchBluemojiSuggestions: () => Promise.resolve([]),
+}))
+jest.mock('#/features/bluemoji/useComposerItems', () => ({
+  useComposerBluemojiItems: () => new Map(),
+}))
+jest.mock('#/components/RichText', () => ({RichText: () => null}))
+jest.mock('#/state/preferences/moderation-opts', () => ({
+  useModerationOpts: () => undefined,
+}))
+jest.mock('#/features/bluemoji/InlineBluemoji', () => ({
+  InlineBluemoji: () => null,
+}))
+jest.mock('#/features/bluemoji/NativeComposerLayout', () => ({
+  NativeComposerLayout: () => null,
+}))
+
 jest.mock('#/lib/ThemeContext', () => ({
   useTheme: () => ({colorScheme: 'light'}),
 }))
@@ -12,9 +30,22 @@ jest.mock('#/alf', () => {
   const color = {color: '#000'}
   return {
     atoms: new Proxy({}, {get: (_, name) => ({[name]: true})}),
+    useTheme: () => ({
+      atoms: new Proxy({}, {get: () => ({})}),
+      palette: {primary_500: '#00f'},
+      colorScheme: 'light',
+    }),
+    platform: (styles: Record<string, unknown>) =>
+      styles.default ?? styles.ios ?? styles.android ?? styles.web,
+    web: (styles: unknown) => styles,
+    native: (styles: unknown) => styles,
+    ios: (styles: unknown) => styles,
+    android: (styles: unknown) => styles,
+    utils: {alpha: (color: string) => color},
     useAlf: () => ({
       theme: {
         atoms: {text: color, text_link: color, text_contrast_low: color},
+        palette: {primary_500: '#00f'},
       },
       fonts: {family: 'system', scaleMultiplier: 1},
     }),
@@ -79,7 +110,12 @@ async function changeText(text: string) {
 
 beforeEach(() => {
   onNewLink.mockClear()
-  render(<Harness />)
+  render(
+    <QueryClientProvider
+      client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
+      <Harness />
+    </QueryClientProvider>,
+  )
 })
 
 describe('a tile address in the native composer input', () => {

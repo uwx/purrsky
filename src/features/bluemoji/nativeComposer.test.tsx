@@ -3,6 +3,7 @@ import {StyleSheet, type TextStyle, type ViewProps} from 'react-native'
 import {RichText} from '@bsky/sdk/richtext'
 import {setupI18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {act, fireEvent, render} from '@testing-library/react-native'
 
 import {TextInput} from '#/view/com/composer/text-input/TextInput'
@@ -17,7 +18,18 @@ jest.mock('#/alf', () => ({
     jest.requireActual<typeof import('react-native')>('react-native').StyleSheet
       .flatten,
   applyFonts: jest.fn(),
+  platform: (styles: Record<string, unknown>) =>
+    styles.default ?? styles.ios ?? styles.android ?? styles.web,
+  web: (styles: unknown) => styles,
+  native: (styles: unknown) => styles,
+  ios: (styles: unknown) => styles,
+  android: (styles: unknown) => styles,
   utils: {alpha: (color: string) => color},
+  useTheme: () => ({
+    atoms: new Proxy({}, {get: () => ({})}),
+    palette: {primary_500: '#00f'},
+    colorScheme: 'light',
+  }),
   useAlf: () => ({
     theme: {
       atoms: {
@@ -95,6 +107,10 @@ jest.mock('expo-paste-input', () => ({
     jest.requireActual<typeof import('react-native')>('react-native').View,
 }))
 jest.mock('#/lib/media/manip', () => ({downloadAndResize: jest.fn()}))
+jest.mock('#/features/bluemoji/queries', () => ({
+  fetchBluemojiSuggestions: () => Promise.resolve([]),
+}))
+jest.mock('#/components/RichText', () => ({RichText: () => null}))
 
 it('keeps one selected emoji while native input reports subsequent edits', () => {
   const ref = createRef<TextInputRef>()
@@ -131,9 +147,12 @@ it('keeps one selected emoji while native input reports subsequent edits', () =>
     )
   }
   const view = render(
-    <I18nProvider i18n={setupI18n({locale: 'en', messages: {en: {}}})}>
-      <Harness />
-    </I18nProvider>,
+    <QueryClientProvider
+      client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
+      <I18nProvider i18n={setupI18n({locale: 'en', messages: {en: {}}})}>
+        <Harness />
+      </I18nProvider>
+    </QueryClientProvider>,
   )
   fireEvent(view.getByTestId('composerTextInput'), 'selectionChange', {
     nativeEvent: {selection: {start: 6, end: 6}},

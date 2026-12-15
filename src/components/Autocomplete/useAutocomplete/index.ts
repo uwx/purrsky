@@ -32,25 +32,30 @@ export function useAutocomplete({
   query: q,
   limit,
   showSearchFallback = false,
+  enabled = true,
 }: {
   type: AutocompleteItemType
   query: string
   limit?: number
   showSearchFallback?: boolean
+  enabled?: boolean
 }): AutocompleteApi {
   const client = useAppviewClient()
   const [appViewDid] = useCustomAppViewDid()
   const [appViewUrl] = useCustomAppViewUrl()
   const moderationOpts = useModerationOpts()
   const emojiSearch = useEmojiSearch()
+  const resultLimit = limit || 8
 
   const query = useQuery({
+    enabled,
     staleTime: STALE.MINUTES.ONE,
     queryKey: [
       'autocomplete',
       {
         type,
         query: q,
+        limit: resultLimit,
         appViewDid,
         appViewUrl,
       },
@@ -65,7 +70,7 @@ export function useAutocomplete({
 
         const data = await searchActorsTypeahead(client, {
           q,
-          limit: limit || 8,
+          limit: resultLimit,
         })
 
         return (data?.actors || []).map(profile => ({
@@ -75,7 +80,7 @@ export function useAutocomplete({
           profile,
         }))
       } else if (type === 'emoji') {
-        return emojiSearch(q, limit || 8)
+        return emojiSearch(q, resultLimit)
       }
 
       return []

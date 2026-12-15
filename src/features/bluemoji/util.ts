@@ -8,7 +8,7 @@ import {
   isInsideEscapedFacetSyntax,
 } from '#/lib/strings/rich-text-manip'
 import {readBluemojiInstance} from '#/state/preferences/bluemoji-instance'
-import {aliasToRkey} from '#/features/bluemoji/alias'
+import {aliasToRkey, normalizeAlias} from '#/features/bluemoji/alias'
 import {blue, com} from '#/lexicons'
 
 export type BluemojiItem = {
@@ -39,6 +39,31 @@ export function getBluemojiInsertionName(
     name = `:${item.record.name.slice(1, -1)}-${suffix++}:`
   }
   return name
+}
+
+/**
+ * The verified item whose alias is exactly the typed shortcode, if any.
+ * Aliases compare canonically (RFC 0005), so case and surrounding colons in
+ * a record name do not matter. Custom emoji win over Unicode for a closed
+ * shortcode, matching the custom-first ordering of the combined menu.
+ */
+export function findExactBluemoji(
+  items: readonly BluemojiItem[],
+  query: string,
+): BluemojiItem | undefined {
+  let wanted: string
+  try {
+    wanted = normalizeAlias(query)
+  } catch {
+    return undefined
+  }
+  return items.find(item => {
+    try {
+      return normalizeAlias(item.record.name) === wanted
+    } catch {
+      return false
+    }
+  })
 }
 
 function blobCid(blob: unknown) {

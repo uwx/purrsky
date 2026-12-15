@@ -115,7 +115,12 @@ inline images. Shortcode autocomplete uses the upstream shared Autocomplete/Sift
 menu and emoji search, combining local Unicode matches with verified results
 from the composing account's collection. Unicode matches appear while custom
 emoji load; arrows, Enter, and Tab select a result, and Escape dismisses the list. Selected sources are saved just like picker
-selections. TipTap's default input and paste rules are disabled so the shared
+selections. The native composer offers the same combined menu for a typed
+shortcode, limited to five visible rows with custom emoji first. On both
+platforms a query that does not look like a shortcode (an emoticon, a time)
+opens no menu, and typing the closing colon of an exact shortcode converts
+it in place - an exact custom emoji wins over the Unicode one, and a draft
+or paste that arrives already closed is left as written. TipTap's default input and paste rules are disabled so the shared
 escape-aware conversion handles typing, pasting, and commands consistently.
 Arrow keys cross
 each image in one step, and deletion removes the whole emoji. Editing, copying,

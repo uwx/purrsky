@@ -9,6 +9,7 @@ const mockIsTrusted = jest.fn<Promise<boolean>, unknown[]>()
 const mockPaused = jest.fn<Promise<boolean>, unknown[]>()
 const mockToast = jest.fn<void, unknown[]>()
 
+jest.mock('expo-contacts', () => ({}))
 jest.mock('@lingui/react', () => ({
   useLingui: () => ({_: (d: {message?: string}) => d.message ?? ''}),
 }))
@@ -27,6 +28,9 @@ jest.mock('#/components/Toast', () => ({
 }))
 // The suite runs as iOS; behave as a build with tiles does.
 jest.mock('./availability', () => ({TILES_AVAILABLE: true}))
+jest.mock('./author', () => ({
+  tileAuthorDid: () => 'did:plc:author',
+}))
 jest.mock('./permissions', () => ({
   fetchIsTrustedTileAuthor: (...args: unknown[]) => mockIsTrusted(...args),
 }))

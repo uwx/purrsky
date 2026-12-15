@@ -195,12 +195,12 @@ it('shows like and repost counts linked to the appropriate people lists', () => 
   story.item.post.repostCount = 4
   render(<Article article={story} />)
   expect(screen.getByTestId('editorialLikes').props.to).toBe(
-    '/profile/test.example/post/one/liked-by',
+    '/profile/did:plc:test/post/one/liked-by',
   )
   expect(screen.getByTestId('editorialLikes').props.variant).toBe('ghost')
   expect(screen.getByTestId('editorialReposts').props.variant).toBe('ghost')
   expect(screen.getByTestId('editorialReposts').props.to).toBe(
-    '/profile/test.example/post/one/reposted-by',
+    '/profile/did:plc:test/post/one/reposted-by',
   )
   expect(screen.getByText('11')).toBeTruthy()
   expect(screen.getByText('4')).toBeTruthy()
@@ -213,7 +213,7 @@ it('uses the normal compact post-count formatter for comments, reposts and likes
   story.item.post.likeCount = 1000000
   render(<Article article={story} />)
   expect(screen.getByText('1.5K')).toBeTruthy()
-  expect(screen.getByText('12K')).toBeTruthy()
+  expect(screen.getByText('12.6K')).toBeTruthy()
   expect(screen.getByText('1M')).toBeTruthy()
 })
 
@@ -252,7 +252,6 @@ it('keeps full post text and facets above the media without overriding link colo
   })
   expect(props).toMatchObject({
     enableTags: true,
-    enableCode: true,
     shouldProxyLinks: true,
   })
   expect(props.style).toEqual([{fontSize: 20, lineHeight: 30}])

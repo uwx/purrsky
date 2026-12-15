@@ -5,7 +5,6 @@ import {type AtUriString} from '@atproto/syntax'
 import {moderateProfile, type ModerationOpts} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
-import {HITSLOP_20} from '#/lib/constants'
 import {useSetTitle} from '#/lib/hooks/useSetTitle'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
@@ -21,9 +20,9 @@ import * as Layout from '#/components/Layout'
 import {Link} from '#/components/Link'
 import {ScreenHider} from '#/components/moderation/ScreenHider'
 import * as ProfileCard from '#/components/ProfileCard'
+import {VerificationAndSupporterBadges} from '#/components/SupporterBadge'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
-import {VerificationCheckButton} from '#/components/verification/VerificationCheckButton'
 import {FRONTPAGE_DEMO_EDIT} from '#/features/frontpages/config'
 import {
   ExploreColumn,
@@ -96,40 +95,6 @@ import {
   SectionResizeBar,
   SectionToolbar,
 } from './Section'
-import {
-  addFeaturedFeeds,
-  addSection,
-  articleSize,
-  type Curation,
-  defaultCuration,
-  endsWithOwnPosts,
-  featuredFeeds,
-  fillFeeds,
-  isOwnPostUri,
-  layoutSections,
-  moveSection,
-  ownRoom,
-  pinnedUris,
-  pinStory,
-  type PlacedSection,
-  type PlacedSlot,
-  placeStory,
-  referenceKind,
-  removeSection,
-  setArticleSize,
-  setCover,
-  setSectionFill,
-  setSectionKind,
-  setSectionLength,
-  setStarterPackView,
-  splitSection,
-  starterPackView,
-  unpinStory,
-  updateFeaturedFeeds,
-  updateSection,
-} from './curation'
-import {EmptySlot} from './EmptySlot'
-import {FeaturedFeedsSlot} from './FeaturedFeeds'
 import {InsertSlotButton, SlotPicker, type SlotStep} from './SlotPicker'
 import {
   SortableStories,
@@ -437,16 +402,6 @@ export function EditorialFrontpage({
                 )
               }
             />
-          ) : isArticleItem(article) && !slot.pinned ? (
-            <PinToggle
-              title={article.title}
-              disabled={disabled}
-              onPin={() =>
-                changeCuration(value =>
-                  pinStory(value, section.id, article.item.uri),
-                )
-              }
-            />
           ) : undefined
         }
         onEdit={
@@ -666,10 +621,9 @@ export function EditorialFrontpage({
                       {masthead}
                     </Text>
                   </Link>
-                  <VerificationCheckButton
+                  <VerificationAndSupporterBadges
                     profile={profile}
                     width={16}
-                    hitSlop={HITSLOP_20}
                   />
                 </View>
                 <Text

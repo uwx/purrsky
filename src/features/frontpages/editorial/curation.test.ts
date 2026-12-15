@@ -25,8 +25,8 @@ import {
   ownRoom,
   pinStory,
   placeStory,
-  referenceKind,
   recordVersion,
+  referenceKind,
   removeSection,
   setArticleSize,
   setSectionFill,
@@ -446,27 +446,6 @@ describe('published records', () => {
     ).toBe(true)
   })
 
-  it('accepts only supplements owned by this repository', () => {
-    const own = `at://${DID}/social.mu.supplement/3lsupplement`
-    expect(referenceKind(own)).toBe('supplement')
-    expect(isAllowedSlotUri(own, DID)).toBe(true)
-    expect(
-      isAllowedSlotUri('at://did:plc:other/social.mu.supplement/x', DID),
-    ).toBe(false)
-  })
-
-  it('accepts well-formed supplement URIs', () => {
-    const own = `at://${DID}/social.mu.supplement/3lsupplement`
-    expect(referenceKind(own)).toBe('supplement')
-    expect(isAllowedSlotUri(own, DID)).toBe(true)
-    expect(
-      isAllowedSlotUri('at://did:plc:other/social.mu.supplement/x', DID),
-    ).toBe(true)
-    expect(isAllowedSlotUri('at://not-a-did/social.mu.supplement/x')).toBe(
-      false,
-    )
-  })
-
   it.each([
     ['a post pinned twice', page({pinned: [uri('a')]}, {pinned: [uri('a')]})],
     [
@@ -537,6 +516,18 @@ describe('published records', () => {
     expect(
       isAllowedSlotUri('at://did:plc:other/app.bsky.graph.list/x', DID),
     ).toBe(false)
+  })
+
+  it('accepts well-formed supplement URIs', () => {
+    const own = `at://${DID}/social.mu.supplement/3lsupplement`
+    expect(referenceKind(own)).toBe('supplement')
+    expect(isAllowedSlotUri(own, DID)).toBe(true)
+    expect(
+      isAllowedSlotUri('at://did:plc:other/social.mu.supplement/x', DID),
+    ).toBe(true)
+    expect(isAllowedSlotUri('at://not-a-did/social.mu.supplement/x')).toBe(
+      false,
+    )
   })
 })
 

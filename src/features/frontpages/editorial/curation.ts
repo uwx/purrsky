@@ -114,7 +114,6 @@ export function referenceKind(
 export function isAllowedSlotUri(uri: string, _did?: string) {
   const kind = referenceKind(uri)
   if (kind === 'featured') return true
-  if (kind === 'featured') return true
   if (!kind) return false
   const author = uri.slice('at://'.length).split('/')[0]
   if (!isDidString(author)) return false

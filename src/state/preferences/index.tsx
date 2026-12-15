@@ -66,7 +66,9 @@ import {Provider as ReplyIconIndicatorsProvider} from './reply-icon-indicators'
 import {Provider as RepostCarouselProvider} from './repost-carousel-enabled'
 import {Provider as SeeThroughBlocksProvider} from './see-through-blocks'
 import {Provider as TealNowPlayingProvider} from './teal-now-playing'
+export {useOneko, useSetOneko} from './oneko'
 export {usePetCompanion, useSetPetCompanion} from './pet-companion'
+import {Provider as OnekoProvider} from './oneko'
 import {Provider as PetCompanionProvider} from './pet-companion'
 import {Provider as SeenPostsProvider} from './seen-posts'
 import {Provider as SettingsSyncProvider} from './settings-sync'
@@ -187,10 +189,6 @@ export {
 } from './reply-icon-indicators'
 export {useSeeThroughBlocks, useSetSeeThroughBlocks} from './see-through-blocks'
 export {
-  useSetShowTealNowPlaying,
-  useShowTealNowPlaying,
-} from './teal-now-playing'
-export {
   useSetSettingsSyncEnabled,
   useSettingsSyncEnabled,
 } from './settings-sync'
@@ -203,14 +201,14 @@ export {
   useShowBlockedMessages,
 } from './show-blocked-messages'
 export {
+  useSetShowGermDmButton,
+  useShowGermDmButton,
+} from './show-germ-dm-button'
+export {
   useSetShowHiddenLists,
   useShowHiddenLists,
 } from './show-hidden-lists'
 export {useSetShowMdniBadge, useShowMdniBadge} from './show-mdni-badge'
-export {
-  useSetShowGermDmButton,
-  useShowGermDmButton,
-} from './show-germ-dm-button'
 export {useSetShowPostTags, useShowPostTags} from './show-post-tags'
 export {
   useSetShowStandardLabelerProfile,
@@ -221,6 +219,10 @@ export {
   useShowThreadPostNumbers,
 } from './show-thread-post-numbers'
 export {useSetSubtitlesEnabled, useSubtitlesEnabled} from './subtitles'
+export {
+  useSetShowTealNowPlaying,
+  useShowTealNowPlaying,
+} from './teal-now-playing'
 export {useSetTidSuffix, useTidSuffix} from './tid-suffix'
 export {
   useAutoTranslatePosts,
@@ -245,6 +247,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                       <RenderBridgedHtmlProvider>
                         <SeeThroughBlocksProvider>
                         <TealNowPlayingProvider>
+                        <OnekoProvider>
                         <PetCompanionProvider>
                           <ConstellationProvider>
                             <ConstellationInstanceProvider>
@@ -410,6 +413,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                             </ConstellationInstanceProvider>
                           </ConstellationProvider>
                         </PetCompanionProvider>
+                        </OnekoProvider>
                         </TealNowPlayingProvider>
                         </SeeThroughBlocksProvider>
                       </RenderBridgedHtmlProvider>

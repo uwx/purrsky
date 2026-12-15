@@ -274,6 +274,10 @@ const PetCompanionSettingsScreen = deferredNamedScreen(
   () => require('#/screens/Settings/PetCompanionSettings'),
   'PetCompanionSettingsScreen',
 )
+const RunesOnekoSettingsScreen = deferredNamedScreen(
+  () => require('#/screens/Settings/RunesSettings/OnekoSettings'),
+  'RunesOnekoSettingsScreen',
+)
 const AppPasswordsScreen = deferredNamedScreen(
   () => require('#/screens/Settings/AppPasswords'),
   'AppPasswordsScreen',
@@ -1086,6 +1090,14 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => PetCompanionSettingsScreen}
         options={{
           title: title(msg`Companion`),
+          requireAuth: true,
+        }}
+      />
+      <Stack.Screen
+        name="RunesOnekoSettings"
+        getComponent={() => RunesOnekoSettingsScreen}
+        options={{
+          title: title(msg`Oneko cat`),
           requireAuth: true,
         }}
       />

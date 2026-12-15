@@ -10,7 +10,9 @@ import {Eye_Stroke2_Corner0_Rounded as VisibilityIcon} from '#/components/icons/
 import {Earth_Stroke2_Corner2_Rounded as EarthIcon} from '#/components/icons/Globe'
 import {Lab_Stroke2_Corner0_Rounded as BeakerIcon} from '#/components/icons/Lab'
 import {PaintRoller_Stroke2_Corner2_Rounded as PaintRollerIcon} from '#/components/icons/PaintRoller'
+import {Pet_Stroke as PetIcon} from '#/components/icons/Pet'
 import {Verified_Stroke2_Corner2_Rounded as VerifiedIcon} from '#/components/icons/Verified'
+import {IS_WEB} from '#/env'
 import {RunesScreenLayout} from './components/RunesScreenLayout'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams>
@@ -78,6 +80,14 @@ export function RunesSettingsScreen({}: Props) {
           <Trans>Extra</Trans>
         </SettingsList.ItemText>
       </SettingsList.LinkItem>
+      {IS_WEB && (
+        <SettingsList.LinkItem to="/settings/runes/oneko" label={l`Oneko cat`}>
+          <SettingsList.ItemIcon icon={PetIcon} />
+          <SettingsList.ItemText>
+            <Trans>Oneko cat</Trans>
+          </SettingsList.ItemText>
+        </SettingsList.LinkItem>
+      )}
     </RunesScreenLayout>
   )
 }

@@ -167,6 +167,7 @@ export type CommonNavigatorParams = {
   RunesExtraSettings: undefined
   RunesExtraFeatureGatesSettings: undefined
   RunesSettingsSyncSettings: undefined
+  RunesOnekoSettings: undefined
   AccountSettings: undefined
   AutomationLabelSettings: undefined
   PetLabelSettings: undefined

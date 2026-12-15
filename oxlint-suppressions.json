@@ -980,11 +980,6 @@
       "count": 1
     }
   },
-  "src/state/preferences/index.tsx": {
-    "simple-import-sort/exports": {
-      "count": 1
-    }
-  },
   "src/state/preferences/restart-required-prompt.tsx": {
     "typescript/no-misused-promises": {
       "count": 1

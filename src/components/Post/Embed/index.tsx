@@ -67,12 +67,10 @@ import {
 } from '#/features/tokimeki/parse'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {matchCustomEmbed} from '#/features/customEmbeds/registry'
 import {FrontpageLinkChip as AggregatorFrontpageLinkChip} from '#/features/frontpages/components/FrontpageLinkChip'
 import {NewsroomLinkChip as LegacyFrontpageLinkChip} from '#/features/frontpages/legacy/NewsroomLinkChip'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {app} from '#/lexicons'
-import {NewsroomLinkChip} from '#/features/newsrooms/components/NewsroomLinkChip'
 import * as bsky from '#/types/bsky'
 export {PostPoll} from '#/features/pollblue/components/PostPoll'
 import {

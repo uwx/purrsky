@@ -329,7 +329,7 @@ function FeaturedFrontpage({
       style={[a.flex_row, a.align_center, a.gap_sm]}>
       <OutletIcon
         outlet={outletOfFrontpage(frontpage)}
-        profile={profile}
+        profile={profile as never}
         size={28}
       />
       <Text emoji numberOfLines={1} style={[a.flex_1, a.text_sm, a.font_bold]}>

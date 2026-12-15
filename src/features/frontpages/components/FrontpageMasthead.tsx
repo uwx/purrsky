@@ -1,5 +1,7 @@
 import {View} from 'react-native'
 import {type AppBskyActorDefs} from '@atproto/api'
+
+import type * as bsky from '#/types/bsky'
 import {useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
@@ -111,7 +113,7 @@ export function FrontpageMasthead({frontpage}: {frontpage: Frontpage}) {
                   ]}>
                   {name}
                 </Text>
-                {profile && <PublisherVerification profile={profile} />}
+                {profile && <PublisherVerification profile={profile as never} />}
               </View>
               {profile ? (
                 <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
@@ -127,7 +129,7 @@ export function FrontpageMasthead({frontpage}: {frontpage: Frontpage}) {
             </Link>
 
             {profile && (
-              <PublisherFollowButton profile={profile} accent={accent} />
+              <PublisherFollowButton profile={profile as never} accent={accent} />
             )}
           </View>
 
@@ -164,15 +166,15 @@ function PublisherFollowButton({
   profile,
   accent,
 }: {
-  profile: AppBskyActorDefs.ProfileViewDetailed
+  profile: bsky.profile.AnyProfileView
   accent: string
 }) {
   const moderationOpts = useModerationOpts()
-  const shadowed = useProfileShadow(profile as never)
+  const shadowed = useProfileShadow(profile)
   if (!moderationOpts) return null
   return (
     <ProfileCard.FollowButton
-      profile={profile as never}
+      profile={profile}
       moderationOpts={moderationOpts}
       logContext="ProfileCard"
       size="small"
@@ -187,8 +189,10 @@ function PublisherFollowButton({
 function PublisherVerification({
   profile,
 }: {
-  profile: AppBskyActorDefs.ProfileViewDetailed
+  profile: bsky.profile.AnyProfileView
 }) {
-  const shadowed = useProfileShadow(profile as never)
-  return <VerificationCheckButton profile={shadowed as never} width={18} />
+  const shadowed = useProfileShadow(profile)
+  return (
+    <VerificationCheckButton profile={shadowed} width={18} hitSlop={{}} />
+  )
 }

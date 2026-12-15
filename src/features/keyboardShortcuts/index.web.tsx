@@ -353,9 +353,9 @@ export function KeyboardShortcuts() {
         break
       case 'w':
         if (NEWS_V2_ENABLED) {
-          void navigate('NewsExplore')
+          void navigate({name: 'NewsExplore', params: undefined})
         } else {
-          void navigate('NewsFeed')
+          void navigate({name: 'NewsFeed', params: undefined})
         }
         break
       case 'e':

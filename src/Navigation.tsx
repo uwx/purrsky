@@ -137,7 +137,7 @@ import {ProfileListScreen} from '#/screens/ProfileList'
 import {SavedFeeds} from '#/screens/SavedFeeds'
 import {SearchScreen} from '#/screens/Search'
 import TopicScreen from '#/screens/Topic'
-import PostTopicScreen from '#/screens/PostTopic'
+import {PostTopicScreen} from '#/screens/PostTopic'
 import {type Theme, useBreakpoints, useTheme} from '#/alf'
 import {
   EmailDialogScreenID,

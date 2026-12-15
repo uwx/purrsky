@@ -124,7 +124,6 @@ export function Article({
                 })
               }
               enableTags
-              enableCode
               authorHandle={post.author.handle}
               shouldProxyLinks
               style={[{fontSize: bodySize, lineHeight: bodySize * 1.5}]}

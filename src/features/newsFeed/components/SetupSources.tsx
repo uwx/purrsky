@@ -167,7 +167,7 @@ function SourceCard({
             numberOfLines={1}>
             {source.displayName}
           </Text>
-          {profile && <ProfileBadges profile={profile} size="sm" />}
+          {profile && <ProfileBadges profile={profile as never} size="sm" />}
         </View>
         <Text
           style={[a.text_sm, t.atoms.text_contrast_medium]}

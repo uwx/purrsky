@@ -2,8 +2,7 @@ import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useGutters, useTheme} from '#/alf'
-import {BrandLogo} from '#/components/icons/BrandLogo'
-import {BRAND} from '#/config/brand'
+import {Newspaper2_Stroke2_Corner2_Rounded as NewspaperIcon} from '#/components/icons/Newspaper2'
 import {ExploreColumn} from '../explore/components/ExploreColumn'
 import {type NewsHubTab, NewsHubTabs} from './NewsHubTabs'
 
@@ -39,10 +38,10 @@ export function NewsHubHeader({
       ]}>
       <View
         accessible
-        accessibilityLabel={l`${BRAND.name} News`}
+        accessibilityLabel={l`Mu News`}
         accessibilityHint=""
         style={[a.justify_center]}>
-        <BrandLogo size={36} fill={t.atoms.text.color} />
+        <NewspaperIcon size={36} style={t.atoms.text} />
       </View>
       <NewsHubTabs active={active} />
       {children && <View style={[a.justify_center]}>{children}</View>}

@@ -618,7 +618,6 @@ function createApi({
   } else if (feedDesc === 'seen') {
     return new SeenPostsFeedAPI({
       client,
-      onNewsLabels,
     })
   } else if (feedDesc.startsWith('frontpage')) {
     // A frontpage merges its publisher account and reporters the same way

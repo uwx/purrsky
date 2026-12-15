@@ -582,27 +582,6 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{title: title(msg`Supplement`), requireAuth: true}}
       />
       <Stack.Screen
-        name="Supplements"
-        getComponent={() =>
-          SUPPLEMENTS_ENABLED ? SupplementsScreen : NotFoundScreen
-        }
-        options={{title: title(msg`Your supplements`), requireAuth: true}}
-      />
-      <Stack.Screen
-        name="SupplementNew"
-        getComponent={() =>
-          SUPPLEMENTS_ENABLED ? NewsSupplementNewScreen : NotFoundScreen
-        }
-        options={{title: title(msg`New supplement`), requireAuth: true}}
-      />
-      <Stack.Screen
-        name="Supplement"
-        getComponent={() =>
-          SUPPLEMENTS_ENABLED ? SupplementScreen : NotFoundScreen
-        }
-        options={{title: title(msg`Supplement`), requireAuth: true}}
-      />
-      <Stack.Screen
         name="OutletDirectory"
         getComponent={() =>
           NEWS_V2_ENABLED ? OutletDirectoryScreen : NotFoundScreen

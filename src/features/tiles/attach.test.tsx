@@ -27,8 +27,8 @@ jest.mock('#/components/Toast', () => ({
 }))
 // The suite runs as iOS; behave as a build with tiles does.
 jest.mock('./availability', () => ({TILES_AVAILABLE: true}))
-jest.mock('./author', () => ({
-  fetchIsTrustedTile: (...args: unknown[]) => mockIsTrusted(...args),
+jest.mock('./permissions', () => ({
+  fetchIsTrustedTileAuthor: (...args: unknown[]) => mockIsTrusted(...args),
 }))
 jest.mock('./policy', () => ({
   fetchTilesPaused: (...args: unknown[]) => mockPaused(...args),

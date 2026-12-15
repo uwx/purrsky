@@ -180,7 +180,7 @@ it('shows a ghost comment button with only the reply count', () => {
   render(<Article article={story} />)
   const comments = screen.getByTestId('editorialComments')
   expect(comments.props).toMatchObject({
-    to: '/profile/test.example/post/one',
+    to: '/profile/did:plc:test/post/one',
     variant: 'ghost',
     color: 'secondary',
     size: 'small',

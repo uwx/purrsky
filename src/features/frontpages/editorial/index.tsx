@@ -622,7 +622,7 @@ export function EditorialFrontpage({
                     </Text>
                   </Link>
                   <VerificationCheckButton
-                    profile={profile as never}
+                    profile={profile}
                     width={16}
                     hitSlop={{}}
                   />

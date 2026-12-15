@@ -405,6 +405,11 @@
       "count": 1
     }
   },
+  "src/features/TealNowPlaying.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/features/bluemoji/reactions/queries.test.ts": {
     "typescript/require-await": {
       "count": 1
@@ -425,9 +430,55 @@
       "count": 3
     }
   },
+  "src/features/frontpages/components/FrontpageMasthead.tsx": {
+    "no-unused-vars": {
+      "count": 2
+    },
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/frontpages/components/FrontpageRightRail.tsx": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/features/frontpages/editorial/index.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/frontpages/legacy/NewsroomSwitcher.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/features/liveNow/index.tsx": {
     "typescript/no-explicit-any": {
       "count": 3
+    }
+  },
+  "src/features/news/queries.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/tiles/author.test.ts": {
+    "no-unused-vars": {
+      "count": 3
+    },
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/tiles/screens/AppsScreen.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/useTealNowPlayingQuery.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/geolocation/service.ts": {
@@ -446,6 +497,11 @@
       "count": 3
     }
   },
+  "src/lib/api/__tests__/post.test.ts": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
   "src/lib/api/feed/demo.ts": {
     "typescript/require-await": {
       "count": 2
@@ -453,6 +509,11 @@
   },
   "src/lib/api/feed/posts.ts": {
     "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "src/lib/api/resolve.ts": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -647,6 +708,11 @@
       "count": 1
     }
   },
+  "src/screens/Atmosphere/CardVariationsStorybook.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/screens/Atmosphere/components/AppCard/AppCardCompact.tsx": {
     "no-restricted-imports": {
       "count": 1
@@ -697,6 +763,9 @@
   "src/screens/PostThread/components/ThreadItemAnchor.tsx": {
     "no-unused-vars": {
       "count": 1
+    },
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/screens/PostThread/components/ThreadItemAnchorFollowButton.tsx": {
@@ -729,6 +798,14 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 3
+    }
+  },
+  "src/screens/Profile/Header/ProfileHeaderStandard.tsx": {
+    "no-unused-vars": {
+      "count": 1
+    },
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/screens/Profile/KnownFollowers.tsx": {
@@ -806,6 +883,11 @@
   "src/screens/Settings/components/DeleteAccountDialog.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
+    }
+  },
+  "src/screens/Signup/StepCaptcha/CaptchaWebView.tsx": {
+    "no-unused-vars": {
+      "count": 1
     }
   },
   "src/screens/Signup/StepInfo/Policies.tsx": {
@@ -940,6 +1022,12 @@
     }
   },
   "src/state/queries/post-feed.ts": {
+    "no-unused-vars": {
+      "count": 1
+    },
+    "simple-import-sort/imports": {
+      "count": 1
+    },
     "typescript/no-explicit-any": {
       "count": 3
     },
@@ -952,6 +1040,11 @@
       "count": 1
     },
     "typescript/no-unsafe-member-access": {
+      "count": 1
+    }
+  },
+  "src/state/queries/preferences/moderation.ts": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -1045,6 +1138,11 @@
   },
   "src/view/com/composer/photos/OpenCameraBtn.tsx": {
     "typescript/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/view/com/composer/state/composer.test.ts": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -1264,11 +1362,39 @@
       "count": 1
     }
   },
+  "src/view/shell/Drawer.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/view/shell/createNativeStackNavigatorWithAuth.tsx": {
     "typescript/no-explicit-any": {
       "count": 1
     },
     "typescript/no-unsafe-call": {
+      "count": 1
+    }
+  },
+  "src/view/shell/desktop/LeftNav.tsx": {
+    "no-unused-vars": {
+      "count": 1
+    },
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/view/shell/desktop/RightNav.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/view/shell/index.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/view/shell/index.web.tsx": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   }

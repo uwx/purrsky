@@ -16,14 +16,14 @@ jest.mock('expo-contacts', () => ({}))
 jest.mock('expo-linking', () => ({
   createURL: jest.fn(() => 'https://example.com'),
   parse: jest.fn(() => ({})),
-  getInitialURL: jest.fn(async () => null),
+  getInitialURL: jest.fn(() => Promise.resolve(null)),
   getLinkingURL: jest.fn(() => 'https://example.com'),
   useURL: jest.fn(() => null),
   addEventListener: jest.fn(() => ({remove: jest.fn()})),
   default: {
     createURL: jest.fn(() => 'https://example.com'),
     parse: jest.fn(() => ({})),
-    getInitialURL: jest.fn(async () => null),
+    getInitialURL: jest.fn(() => Promise.resolve(null)),
     addEventListener: jest.fn(() => ({remove: jest.fn()})),
   },
 }))
@@ -55,7 +55,7 @@ jest.mock('#/logger', () => ({
   },
 }))
 jest.mock('#/features/tiles/policy', () => ({
-  fetchTilesPaused: jest.fn(async () => false),
+  fetchTilesPaused: jest.fn(() => Promise.resolve(false)),
   TilesPausedError: class TilesPausedError extends Error {},
 }))
 jest.mock('#/state/gallery', () => ({compressImage: jest.fn()}))

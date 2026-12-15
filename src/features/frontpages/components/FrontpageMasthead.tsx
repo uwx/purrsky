@@ -113,7 +113,7 @@ export function FrontpageMasthead({frontpage}: {frontpage: Frontpage}) {
                   ]}>
                   {name}
                 </Text>
-                {profile && <PublisherVerification profile={profile as never} />}
+                {profile && <PublisherVerification profile={profile} />}
               </View>
               {profile ? (
                 <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
@@ -129,7 +129,7 @@ export function FrontpageMasthead({frontpage}: {frontpage: Frontpage}) {
             </Link>
 
             {profile && (
-              <PublisherFollowButton profile={profile as never} accent={accent} />
+              <PublisherFollowButton profile={profile} accent={accent} />
             )}
           </View>
 

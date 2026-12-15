@@ -1124,6 +1124,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="PostTopic"
         getComponent={() => PostTopicScreen}
         options={{title: title(msg`Topic`)}}
+      />
       <Stack.Group screenLayout={renderMessagesSplitViewLayout}>
         <Stack.Screen
           name="MessagesConversation"

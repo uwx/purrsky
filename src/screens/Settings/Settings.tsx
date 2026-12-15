@@ -521,7 +521,7 @@ export function SettingsScreen({}: Props) {
             label={l`Companion`}>
             <SettingsList.ItemIcon icon={HeartIcon} />
             <SettingsList.ItemText>
-              <Trans>Companion</SettingsList.ItemText>
+              <Trans>Companion</Trans></SettingsList.ItemText>
           </SettingsList.LinkItem>
           <SettingsList.PressableItem
             label={l`Profile decorations`}

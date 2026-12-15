@@ -346,7 +346,9 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
       embed,
       langs,
       labels,
-      tags: topicTag ? [topicTag, ...(tags ?? [])] : tags,
+      ...(topicTag || tags?.length
+        ? {tags: topicTag ? [topicTag, ...(tags ?? [])] : tags}
+        : {}),
     }
     if (!opts.omitViaField) {
       ;(record as app.bsky.feed.post.Main & {via?: string}).via = via

@@ -12,6 +12,35 @@ import {type PostDraft} from '#/view/com/composer/state/composer'
 import {com} from '#/lexicons'
 import {post} from '../index'
 
+jest.mock('expo-contacts', () => ({}))
+jest.mock('expo-linking', () => ({
+  createURL: jest.fn(() => 'https://example.com'),
+  parse: jest.fn(() => ({})),
+  getInitialURL: jest.fn(async () => null),
+  getLinkingURL: jest.fn(() => 'https://example.com'),
+  useURL: jest.fn(() => null),
+  addEventListener: jest.fn(() => ({remove: jest.fn()})),
+  default: {
+    createURL: jest.fn(() => 'https://example.com'),
+    parse: jest.fn(() => ({})),
+    getInitialURL: jest.fn(async () => null),
+    addEventListener: jest.fn(() => ({remove: jest.fn()})),
+  },
+}))
+jest.mock('expo-glass-effect', () => ({
+  isLiquidGlassAvailable: () => false,
+  isGlassEffectAPIAvailable: () => false,
+  GlassView: () => null,
+}))
+jest.mock('#/Navigation', () =>
+  new Proxy(
+    {},
+    {
+      get: (_target, prop) =>
+        prop === '__esModule' ? true : jest.fn(() => jest.fn()),
+    },
+  ),
+)
 jest.mock('#/logger', () => ({
   logger: {error: jest.fn()},
   Logger: {

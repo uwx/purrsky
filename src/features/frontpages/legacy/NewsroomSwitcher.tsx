@@ -10,7 +10,7 @@ import {readableAccent} from '#/features/news/accent'
 import {
   getPublisherName,
   type NewsroomPublisher,
-} from '#/features/newsrooms/publishers'
+} from '#/features/frontpages/legacy/publishers'
 import {type app} from '#/lexicons'
 
 /**

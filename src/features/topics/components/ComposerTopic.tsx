@@ -104,7 +104,7 @@ export function ComposerTopic({
 
   const inputStyle = normalizeTextStyles(
     [a.text_md, a.font_semi_bold, a.leading_snug, t.atoms.text],
-    {fontScale: fonts.scaleMultiplier, fontFamily: fonts.family, flags: {}},
+    {fontScale: fonts.scaleMultiplier, fontFamily: fonts.family, fontLetterSpacing: fonts.letterSpacing, flags: {}},
   )
 
   return (

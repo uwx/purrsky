@@ -26,7 +26,6 @@ import {PersonGroup_Stroke2_Corner2_Rounded as PersonGroupIcon} from '#/componen
 import {Link} from '#/components/Link'
 import * as ProfileCard from '#/components/ProfileCard'
 import {Text} from '#/components/Typography'
-import {ExploreLiveSportsWidget} from '#/features/liveSports/components/ExploreLiveSportsWidget'
 import {readableAccent} from '#/features/news/accent'
 import {app} from '#/lexicons'
 import {
@@ -75,7 +74,6 @@ export function NewsroomRightRail({
         <ReportersModule publisher={publisher} collapsible={inline} />
       )}
       <NewsModule compact={inline} />
-      <ExploreLiveSportsWidget />
     </View>
   )
 }

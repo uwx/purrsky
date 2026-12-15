@@ -23,7 +23,6 @@ import {
   storyCount,
   useFrontpageProfiles,
 } from '#/features/frontpages/frontpages'
-import {ExploreLiveSportsWidget} from '#/features/liveSports/components/ExploreLiveSportsWidget'
 import {useDutchOutletsQuery} from '#/features/news/dutch/queries'
 import {
   InterestLogos,
@@ -58,7 +57,6 @@ export function NewsFeedRightRail({
         selectedId={selectedInterestId}
         onSelect={onSelectInterest}
       />
-      <ExploreLiveSportsWidget />
     </View>
   )
 }

@@ -28,7 +28,7 @@ import {
 import {type SessionAccount, useRequireAuth, useSession} from '#/state/session'
 import {ProfileMenu} from '#/view/com/profile/ProfileMenu'
 import {atoms as a, native, tokens, useTheme, web} from '#/alf'
-import {Link} from '#/view/com/util/Link'
+import {Link} from '#/components/Link'
 import {SubscribeProfileButton} from '#/components/activity-notifications/SubscribeProfileButton'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'

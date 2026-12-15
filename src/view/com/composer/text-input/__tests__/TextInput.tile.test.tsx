@@ -55,6 +55,14 @@ function Harness() {
       onNewLink={onNewLink}
       onError={jest.fn()}
       onFocus={jest.fn()}
+      onPhotoPasted={jest.fn()}
+      canAddPost={false}
+      canMovePostUp={false}
+      canMovePostDown={false}
+      onBackspaceEmpty={() => false}
+      onAddPost={jest.fn()}
+      onFocusPost={jest.fn()}
+      onMovePost={jest.fn()}
       accessibilityLabel="Post text"
       accessibilityHint=""
     />

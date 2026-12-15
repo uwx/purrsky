@@ -435,11 +435,15 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
 
   const onPressNews = useCallback(() => {
     ax.metric('nav:click', {item: 'news', surface: 'drawer'})
-    if (NEWS_V2_ENABLED) {
-      navigation.navigate('NewsExplore')
-    } else {
-      navigation.navigate('NewsFeed')
-    }
+    navigation.dispatch(
+      getCommonNavigationAction(
+        {
+          name: NEWS_V2_ENABLED ? 'NewsExplore' : 'NewsFeed',
+          params: undefined,
+        },
+        navigation.getState(),
+      ),
+    )
     setDrawerOpen(false)
   }, [navigation, setDrawerOpen, ax])
 

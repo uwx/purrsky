@@ -41,7 +41,7 @@ export function NewsHubHeader({
         accessibilityLabel={l`Mu News`}
         accessibilityHint=""
         style={[a.justify_center]}>
-        <NewspaperIcon size={36} style={t.atoms.text} />
+        <NewspaperIcon size="2xl" style={t.atoms.text} />
       </View>
       <NewsHubTabs active={active} />
       {children && <View style={[a.justify_center]}>{children}</View>}

@@ -45,7 +45,8 @@ import {tileAuthorDid} from '#/features/tiles/author'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {isTileUri} from '#/features/tiles/detect'
 import {tileUriFromAppLink} from '#/features/tiles/links'
-import {fetchIsTrustedTileAuthor, fetchTilesPaused} from '#/features/tiles/policy'
+import {fetchTilesPaused} from '#/features/tiles/policy'
+import {fetchIsTrustedTileAuthor} from '#/features/tiles/permissions'
 import {type TileRef} from '#/features/tiles/record'
 import {resolveTile} from '#/features/tiles/resolve'
 import {app, chat, com} from '#/lexicons'
@@ -160,15 +161,17 @@ export async function resolveLink(
     try {
       if (!(await fetchTilesPaused(queryClient))) {
         const resolved = await resolveTileLink(pageTile)
+        const tileAuthorDidValue = resolved.tile
+          ? tileAuthorDid(resolved.tile)
+          : undefined
         if (
           resolved.tile &&
-          (await (async () => {
-            const did = tileAuthorDid(resolved.tile)
-            return (
-              did !== undefined &&
-              (await fetchIsTrustedTileAuthor(queryClient, appviewClient, did))
-            )
-          })())
+          tileAuthorDidValue !== undefined &&
+          (await fetchIsTrustedTileAuthor(
+            queryClient,
+            appviewClient,
+            tileAuthorDidValue,
+          ))
         ) {
           return resolved
         }

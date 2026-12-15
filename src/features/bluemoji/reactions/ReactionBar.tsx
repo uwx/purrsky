@@ -146,7 +146,8 @@ export function ReactionBar({
                   ? {backgroundColor: t.palette.primary_500}
                   : t.atoms.bg_contrast_25,
               ]}>
-              <ReactionEmoji emoji={group.emoji} size={14} />
+              {/* Deliberately taller than the pill, so the emoji pops out. */}
+              <ReactionEmoji emoji={group.emoji} size={28} />
               <Text
                 style={[
                   a.text_xs,

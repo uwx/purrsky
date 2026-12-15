@@ -9,6 +9,7 @@ import Animated, {
 import {useComposerState} from '#/state/shell/composer'
 import {ComposePost} from '#/view/com/composer/Composer'
 import {atoms as a, useTheme} from '#/alf'
+import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 
 export function Composer() {
   const state = useComposerState()
@@ -28,6 +29,19 @@ export function Composer() {
 
   if (!state) {
     return null
+  }
+
+  if (state.editPost) {
+    return open ? (
+      <Animated.View
+        style={[a.absolute, a.inset_0, t.atoms.bg]}
+        entering={SlideInDown.duration(300).easing(Easing.out(Easing.exp))}
+        exiting={SlideOutDown.duration(200).easing(Easing.in(Easing.quad))}
+        aria-modal
+        accessibilityViewIsModal>
+        <EditPostComposer post={state.editPost} />
+      </Animated.View>
+    ) : null
   }
 
   return (

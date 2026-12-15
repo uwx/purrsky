@@ -17,6 +17,9 @@ jest.mock('#/state/preferences/enable-square-buttons', () => ({
   useEnableSquareButtons: () => 'round',
 }))
 jest.mock('#/state/shell/composer', () => ({useComposerState: () => ({})}))
+jest.mock('#/features/editPost/EditPostComposer', () => ({
+  EditPostComposer: () => null,
+}))
 jest.mock('#/alf', () => ({
   atoms: {},
   flatten:

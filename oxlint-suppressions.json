@@ -49,6 +49,11 @@
       "count": 1
     }
   },
+  "src/Navigation.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/analytics/metrics/client.ts": {
     "typescript/no-explicit-any": {
       "count": 4
@@ -140,6 +145,24 @@
       "count": 1
     }
   },
+  "src/components/MediaViewer/ImagePager.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
+    "react-native-a11y/has-accessibility-hint": {
+      "count": 2
+    }
+  },
+  "src/components/MediaViewer/Modal.tsx": {
+    "react-native-a11y/has-accessibility-hint": {
+      "count": 1
+    }
+  },
+  "src/components/MediaViewer/Modal.web.tsx": {
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
   "src/components/Menu/types.ts": {
     "typescript/no-explicit-any": {
       "count": 1
@@ -147,6 +170,11 @@
   },
   "src/components/Portal.tsx": {
     "typescript/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/Post/Embed/HiddenAttachmentPreview.tsx": {
+    "bsky-internal/avoid-unwrapped-text": {
       "count": 1
     }
   },
@@ -175,17 +203,28 @@
       "count": 3
     }
   },
+  "src/components/Post/Embed/index.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/components/PostControls/BookmarkButton.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
     }
   },
   "src/components/PostControls/PostMenu/PostMenuItems.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    },
     "typescript/no-misused-promises": {
       "count": 2
     }
   },
   "src/components/PostControls/ShareMenu/ShareMenuItems.tsx": {
+    "no-unused-vars": {
+      "count": 1
+    },
     "typescript/no-misused-promises": {
       "count": 1
     }
@@ -193,6 +232,16 @@
   "src/components/ProfileHoverCard/index.web.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
+    }
+  },
+  "src/components/RichText.test.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/components/RichText.tsx": {
+    "bsky-internal/avoid-unwrapped-text": {
+      "count": 1
     }
   },
   "src/components/Select/index.tsx": {
@@ -223,6 +272,16 @@
   },
   "src/components/StarterPack/Wizard/WizardEditListDialog.tsx": {
     "typescript/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/atmosphere/AtmosphereCardMenu.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/atmosphere/StandardSite/PublicationCard.tsx": {
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -265,6 +324,11 @@
   },
   "src/components/dialogs/nuxs/index.tsx": {
     "typescript/no-unsafe-member-access": {
+      "count": 1
+    }
+  },
+  "src/components/feeds/MediaGrid.tsx": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -322,8 +386,37 @@
       "count": 2
     }
   },
+  "src/components/moderation/ContentHider.test.tsx": {
+    "react-native-a11y/has-accessibility-hint": {
+      "count": 1
+    },
+    "typescript/no-explicit-any": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
   "src/components/verification/VerificationRemovePrompt.tsx": {
     "typescript/no-misused-promises": {
+      "count": 1
+    }
+  },
+  "src/features/bluemoji/reactions/queries.test.ts": {
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "src/features/bluemoji/util.test.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/editPost/useEditPostMutation.ts": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -425,11 +518,6 @@
       "count": 2
     }
   },
-  "src/lib/hooks/useTLDs.ts": {
-    "import/default": {
-      "count": 1
-    }
-  },
   "src/lib/hooks/useToggleMutationQueue.ts": {
     "typescript/no-explicit-any": {
       "count": 1
@@ -501,6 +589,21 @@
       "count": 1
     }
   },
+  "src/lib/strings/formatting.test.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/lib/strings/formatting.ts": {
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 3
+    }
+  },
+  "src/lib/strings/rich-text-helpers.test.ts": {
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    }
+  },
   "src/lib/useGetEmojis/index.ts": {
     "typescript/await-thenable": {
       "count": 1
@@ -521,6 +624,36 @@
   },
   "src/platform/contacts/index.web.ts": {
     "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Atmosphere/ActivityTab/interstitials/Interstitial.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Atmosphere/components/AppCard/AppCardCompact.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Atmosphere/components/AppCard/index.tsx": {
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -558,6 +691,11 @@
       "count": 1
     },
     "typescript/no-misused-promises": {
+      "count": 1
+    }
+  },
+  "src/screens/PostThread/components/ThreadItemAnchor.tsx": {
+    "no-unused-vars": {
       "count": 1
     }
   },
@@ -616,6 +754,11 @@
       "count": 2
     }
   },
+  "src/screens/SavedFeeds.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/screens/Search/modules/ExploreTrendingTopics.tsx": {
     "no-unused-vars": {
       "count": 1
@@ -636,6 +779,14 @@
       "count": 1
     },
     "typescript/no-misused-promises": {
+      "count": 1
+    }
+  },
+  "src/screens/Settings/Settings.tsx": {
+    "no-unused-vars": {
+      "count": 1
+    },
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -747,6 +898,11 @@
       "count": 1
     }
   },
+  "src/state/preferences/index.tsx": {
+    "simple-import-sort/exports": {
+      "count": 1
+    }
+  },
   "src/state/preferences/restart-required-prompt.tsx": {
     "typescript/no-misused-promises": {
       "count": 1
@@ -825,6 +981,11 @@
       "count": 1
     }
   },
+  "src/state/session/index.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/state/session/oauth-agent.ts": {
     "typescript/no-explicit-any": {
       "count": 2
@@ -848,6 +1009,16 @@
       "count": 1
     }
   },
+  "src/view/com/composer/ExternalEmbed.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/view/com/composer/GifAltText.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/view/com/composer/drafts/DraftItem.tsx": {
     "typescript/await-thenable": {
       "count": 2
@@ -865,6 +1036,11 @@
     },
     "typescript/require-await": {
       "count": 2
+    }
+  },
+  "src/view/com/composer/photos/ImageAltTextDialog.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/view/com/composer/photos/OpenCameraBtn.tsx": {
@@ -1016,9 +1192,22 @@
       "count": 2
     }
   },
+  "src/view/com/util/List.web.tsx": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
   "src/view/com/util/MainScrollProvider.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
+    }
+  },
+  "src/view/com/util/UserAvatar.decorations.test.tsx": {
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1
     }
   },
   "src/view/com/util/UserAvatar.tsx": {
@@ -1068,6 +1257,11 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 2
+    }
+  },
+  "src/view/screens/Storybook/stories.ts": {
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/view/shell/createNativeStackNavigatorWithAuth.tsx": {

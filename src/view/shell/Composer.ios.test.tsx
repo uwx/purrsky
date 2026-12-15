@@ -1,15 +1,20 @@
+import {isValidElement} from 'react'
 import {Modal} from 'react-native'
 import {SafeAreaProvider} from 'react-native-safe-area-context'
 import {fireEvent, render} from '@testing-library/react-native'
 
+import {ComposePost} from '#/view/com/composer/Composer'
 import * as env from '#/env'
+import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 import {Composer} from './Composer.ios'
 
 const mockCancel = jest.fn()
 const mockMinimize = jest.fn()
 const mockMount = jest.fn()
 const mockUnmount = jest.fn()
-let mockComposerState: {isMinimized?: boolean} | undefined = {}
+let mockComposerState:
+  | {isMinimized?: boolean; editPost?: {uri: string}}
+  | undefined = {}
 
 jest.mock('#/env', () => ({
   __esModule: true,
@@ -21,9 +26,9 @@ jest.mock('#/state/shell/composer', () => ({
 }))
 jest.mock('#/view/com/composer/Composer', () => ({
   ComposePost: function ComposePost({
-    renderPresentation,
+    renderPresentation = (children: React.ReactNode) => children,
   }: {
-    renderPresentation: (children: React.ReactNode) => React.ReactNode
+    renderPresentation?: (children: React.ReactNode) => React.ReactNode
   }) {
     const {useEffect} = jest.requireActual<typeof import('react')>('react')
     useEffect(() => {
@@ -35,6 +40,9 @@ jest.mock('#/view/com/composer/Composer', () => ({
   useComposerCancelRef: () => ({
     current: {onPressCancel: mockCancel, onPressMinimize: mockMinimize},
   }),
+}))
+jest.mock('#/features/editPost/EditPostComposer', () => ({
+  EditPostComposer: () => null,
 }))
 jest.mock('#/alf', () => {
   const {createContext} = jest.requireActual<typeof import('react')>('react')
@@ -52,6 +60,7 @@ afterEach(() => {
   mockComposerState = {}
   jest.restoreAllMocks()
   jest.clearAllMocks()
+  mockComposerState = {}
 })
 
 it('presents the iPad composer as a form sheet with its own safe area', () => {
@@ -106,4 +115,36 @@ it('retains the composer session while hiding and restoring its sheet', () => {
   mockComposerState = undefined
   screen.rerender(<Composer />)
   expect(mockUnmount).toHaveBeenCalledTimes(1)
+})
+
+// The Modal mock renders nothing once hidden, so check what it was given
+function modalRenders(
+  result: ReturnType<typeof render>,
+  type: React.ElementType,
+): boolean {
+  function contains(node: React.ReactNode): boolean {
+    if (Array.isArray(node)) return node.some(contains)
+    if (!isValidElement<{children?: React.ReactNode}>(node)) return false
+    return node.type === type || contains(node.props.children)
+  }
+  return contains(result.UNSAFE_getByType(Modal).props.children)
+}
+
+it('keeps the edit composer mounted while the sheet closes', () => {
+  mockComposerState = {
+    editPost: {uri: 'at://did:plc:alice/app.bsky.feed.post/1'},
+  }
+  const result = render(<Composer />)
+  expect(modalRenders(result, EditPostComposer)).toBe(true)
+
+  mockComposerState = undefined
+  result.rerender(<Composer />)
+  expect(result.UNSAFE_getByType(Modal).props.visible).toBe(false)
+  expect(modalRenders(result, EditPostComposer)).toBe(true)
+  expect(modalRenders(result, ComposePost)).toBe(false)
+
+  mockComposerState = {}
+  result.rerender(<Composer />)
+  expect(result.UNSAFE_getByType(ComposePost)).toBeTruthy()
+  expect(modalRenders(result, EditPostComposer)).toBe(false)
 })

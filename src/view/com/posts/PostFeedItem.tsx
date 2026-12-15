@@ -14,6 +14,7 @@ import {usePalette} from '#/lib/hooks/usePalette'
 import {makeProfileLink} from '#/lib/routes/links'
 import {userStyle} from '#/lib/userstyles'
 import {
+  getShadowedPostRecord,
   POST_TOMBSTONE,
   type Shadow,
   usePostShadow,
@@ -104,7 +105,7 @@ interface FeedItemProps {
 
 export function PostFeedItem({
   post,
-  record,
+  record: recordProp,
   postNumbering,
   reason,
   feedContext,
@@ -148,10 +149,11 @@ export function PostFeedItem({
     [blocked, unblocked.data, post],
   )
   const displayPost = anonPost || post
-  const displayRecord = bsky.isType(app.bsky.feed.post.main, displayPost.record)
-    ? displayPost.record
-    : record
   const postShadowed = usePostShadow(displayPost)
+  const displayRecord =
+    postShadowed === POST_TOMBSTONE
+      ? recordProp
+      : getShadowedPostRecord(postShadowed, recordProp)
   const richText = useMemo(
     () =>
       new RichTextAPI({
@@ -515,7 +517,9 @@ let FeedItemInner = ({
             author={post.author}
             moderation={moderation}
             timestamp={post.indexedAt}
+            editedAt={post.editedAt}
             postHref={href}
+            postUri={post.uri}
             onOpenAuthor={onOpenAuthor}
             showAvatar={isCarouselItem}
             avatarSize={16}
@@ -566,6 +570,7 @@ let FeedItemInner = ({
             onPressReply={onPressReply}
             logContext="FeedItem"
             threadgateRecord={threadgateRecord}
+            postNumbering={postNumbering}
             onShowLess={onShowLess}
           />
           <KnownLikers

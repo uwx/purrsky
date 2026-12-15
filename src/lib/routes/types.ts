@@ -56,7 +56,11 @@ export type CommonNavigatorParams = {
    */
   DriveItem: {name: string; rkey: string; private?: boolean | '1'}
   Moderation: undefined
-  ModerationInbox: {tab?: ModerationInboxTab}
+  ModerationInbox: {
+    tab?: ModerationInboxTab
+    /** Open the account status dialog once. */
+    status?: 'open'
+  }
   ModerationInboxSettings: undefined
   ModerationInboxReportDetails: {moderationService: string; id: string}
   ModerationInboxNoticeDetails: {moderationService: string; subject: string}
@@ -77,14 +81,27 @@ export type CommonNavigatorParams = {
   PostRepostedBy: {name: string; rkey: string}
   PostQuotes: {name: string; rkey: string}
   PostQuoteChain: {name: string; rkey: string}
-  CustomFeed: {
+  /**
+   * Native only. `story` ends in Instagram Stories; `image` shares or saves
+   * the picture itself.
+   */
+  PostImage: {
     name: string
     rkey: string
-    feedCacheKey?: 'discover' | 'explore' | undefined
+    mode?: 'story' | 'image'
+    /** The post's place in its author's thread, drawn as "3/5". */
+    opThreadPostIndex?: number
+    opThreadPostCount?: number
   }
+  PostEditHistory: {name: string; rkey: string}
+  CustomFeed: {
+  name: string
+  rkey: string
+  feedCacheKey?: 'discover' | 'explore' | undefined
+}
   CustomFeedLikedBy: {name: string; rkey: string}
   ProfileLabelerLikedBy: {name: string}
-  Debug: undefined
+  Debug: {story?: string} | undefined
   DebugMod: undefined
   SharedPreferencesTester: undefined
   Log: undefined

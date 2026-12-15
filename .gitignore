@@ -157,3 +157,6 @@ bskyweb/static/style.css
 scripts/.cache/
 
 .argent
+
+# Native symbols, built from assets/icons at prebuild
+/assets/nano-icons/symbols/

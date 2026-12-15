@@ -20,7 +20,6 @@ import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
-
 import {DISCOVER_DEBUG_DIDS} from '#/lib/constants'
 import {useHaptics} from '#/lib/haptics'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
@@ -125,6 +124,12 @@ import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {PostMenuControlItems} from './PostMenuControlItems'
 import {useBiteMutation} from './useBiteMutation'
+import {
+  EditPostIcon,
+  EditPostMenuItemText,
+  useEditPostMenuItemLabel,
+} from '#/features/editPost/EditPostMenuItem'
+import {useEditPostState} from '#/features/editPost/useEditPostState'
 
 let PostMenuItems = ({
   post,
@@ -209,6 +214,9 @@ let PostMenuItems = ({
   )
   const isPostHidden = hiddenPosts && hiddenPosts.includes(postUri)
   const isAuthor = postAuthor.did === currentAccount?.did
+  const editPostState = useEditPostState(post)
+  const editPostLabel = useEditPostMenuItemLabel(editPostState)
+  const {openComposer} = useOpenComposer()
   const isRootPostAuthor = new AtUri(rootUri).host === currentAccount?.did
   const threadgateHiddenReplies = useMergedThreadgateHiddenReplies({
     threadgateRecord,
@@ -264,7 +272,6 @@ let PostMenuItems = ({
     )
   }
 
-  const {openComposer} = useOpenComposer()
   const getPost = useGetPost()
   const onRedraftPost = () => {
     redraftPromptControl.open()
@@ -863,6 +870,26 @@ let PostMenuItems = ({
         {isAuthor && (
           <>
             <Menu.Group>
+              {editPostState.status !== 'unavailable' && (
+                <Menu.Item
+                  testID="postDropdownEditBtn"
+                  label={editPostLabel}
+                  disabled={editPostState.status !== 'available'}
+                  onPress={() => {
+                    ax.metric('post:edit:open', {
+                      uri: postUri,
+                      logContext,
+                      timeRemainingMs:
+                        editPostState.status === 'available'
+                          ? editPostState.timeRemaining
+                          : 0,
+                    })
+                    openComposer({editPost: post})
+                  }}>
+                  <EditPostMenuItemText state={editPostState} />
+                  <Menu.ItemIcon icon={EditPostIcon} position="right" />
+                </Menu.Item>
+              )}
               <Menu.Item
                 testID="pinPostBtn"
                 label={
@@ -1234,6 +1261,7 @@ let PostMenuItems = ({
       />
       <ReportDialog
         control={reportDialogControl}
+        showSuccessToast
         subject={{
           ...post,
           $type: 'app.bsky.feed.defs#postView',

@@ -41,6 +41,7 @@ export function DriveItemMeta({
           author={author}
           moderation={undefined}
           timestamp={item.createdAt}
+          postUri={item.uri}
           postHref={makeDriveLink(
             {did: author.did, handle: author.handle},
             item.rkey,

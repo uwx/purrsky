@@ -43,11 +43,7 @@ import {type ShareMenuItemsProps} from './ShareMenuItems.types'
 import {ShareSheetItems} from './ShareSheetItems'
 
 let ShareMenuItems = (props: ShareMenuItemsProps): React.ReactNode => {
-  const ax = useAnalytics()
-  if (ax.features.enabled(ax.features.ShareDestinationsEnable)) {
-    return <ShareSheetItems {...props} />
-  }
-  return <LegacyShareMenuItems {...props} />
+  return <ShareSheetItems {...props} />
 }
 ShareMenuItems = memo(ShareMenuItems)
 export {ShareMenuItems}

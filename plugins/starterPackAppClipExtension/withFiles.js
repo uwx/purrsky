@@ -1,3 +1,4 @@
+/* eslint-disable import/no-nodejs-modules -- Expo config plugins run in Node. */
 const {withXcodeProject} = require('expo/config-plugins')
 const path = require('path')
 const fs = require('fs')
@@ -11,7 +12,11 @@ const fs = require('fs')
  * next to the clip while the Xcode project still references `<app>/<file>`,
  * and the build fails with a missing resource.
  */
-const FILES = ['ClipAppDelegate.swift', 'ViewController.swift']
+const FILES = [
+  'ClipAppDelegate.swift',
+  'SceneDelegate.swift',
+  'ViewController.swift',
+]
 
 const withFiles = (config, {targetName}) => {
   return withXcodeProject(config, config => {

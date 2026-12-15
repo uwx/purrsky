@@ -1,13 +1,7 @@
 import {Fragment} from 'react'
 import {View} from 'react-native'
-import {
-  type AppBskyFeedDefs,
-  type AppBskyFeedPost,
-  moderatePost,
-  type ModerationDecision,
-} from '@atproto/api'
-import {plural} from '@lingui/core/macro'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
+import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
@@ -25,6 +19,8 @@ import {Link} from '#/components/Link'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import {Text} from '#/components/Typography'
+import {app} from '#/lexicons'
+import * as bsky from '#/types/bsky'
 import {articleSearchPath} from '../discussion'
 import {
   NewsLabelerProvider,
@@ -101,7 +97,8 @@ function ArticleDiscussionInner({
   function onJoinConversation() {
     if (!visibleAnchor) return
     const {post, moderation} = visibleAnchor
-    const record = post.record as AppBskyFeedPost.Record
+    if (!bsky.isType(app.bsky.feed.post, post.record)) return
+    const record = post.record
     openComposer({
       replyTo: {
         uri: post.uri,
@@ -191,7 +188,8 @@ function ArticleDiscussionInner({
             style={[a.text_sm, a.font_bold, {color: t.palette.primary_500}]}>
             {data.total > SHOWN ? (
               <Trans>
-                See all {plural(data.total, {one: '# post', other: '# posts'})}
+                See all{' '}
+                <Plural value={data.total} one="# post" other="# posts" />
               </Trans>
             ) : (
               <Trans>See the conversation</Trans>
@@ -207,14 +205,15 @@ function DiscussionPost({
   post,
   moderation,
 }: {
-  post: AppBskyFeedDefs.PostView
+  post: app.bsky.feed.defs.PostView
   moderation: ModerationDecision
 }) {
   const t = useTheme()
   const author = post.author
-  const record = post.record as AppBskyFeedPost.Record
-  const text =
-    typeof record.text === 'string' ? toSingleParagraph(record.text) : ''
+  const record = bsky.isType(app.bsky.feed.post, post.record)
+    ? post.record
+    : undefined
+  const text = record ? toSingleParagraph(record.text) : ''
   const path = postUriToRelativePath(post.uri, {handle: author.handle})
   const contentModui = moderation.ui('contentView')
   const displayName = sanitizeDisplayName(
@@ -270,7 +269,7 @@ function DiscussionPost({
 }
 
 // Only the counts the row actually renders, so it is never an empty padded row.
-function hasEngagement(post: AppBskyFeedDefs.PostView): boolean {
+function hasEngagement(post: app.bsky.feed.defs.PostView): boolean {
   return !!(post.repostCount || post.likeCount || post.replyCount)
 }
 

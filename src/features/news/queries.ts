@@ -156,8 +156,7 @@ function articleDiscussionQueryOptions({
     staleTime: STALE.MINUTES.FIVE,
     enabled: !!url,
     queryFn: async () => {
-      const res = await client.call(
-        {
+      const res = await client.call(app.bsky.feed.searchPosts, {
           q: url,
           url: url as UriString,
           sort: 'top',
@@ -177,8 +176,7 @@ function articleDiscussionQueryOptions({
        */
       if (!anchor && publisherDid) {
         try {
-          const publisherRes = await client.call(
-            {
+          const publisherRes = await client.call(app.bsky.feed.searchPosts, {
               q: url,
               url: url as UriString,
               author: publisherDid as DidString,
@@ -208,7 +206,7 @@ function articleDiscussionQueryOptions({
         (a, b) => engagementScore(b) - engagementScore(a),
       )
       const ordered = anchor ? [anchor, ...orderedRest] : orderedRest
-      const total = Math.max(res.data.hitsTotal ?? posts.length, ordered.length)
+      const total = Math.max(res.hitsTotal ?? posts.length, ordered.length)
       /* The article's pull in the Atmosphere; picks the front page's featured
        * story. */
       const interactions = ordered.reduce(
@@ -222,7 +220,7 @@ function articleDiscussionQueryOptions({
        */
       const sharers: ArticleSharers = {
         count: new Set(ordered.map(post => post.author.did)).size,
-        partial: (data.hitsTotal ?? 0) > data.posts.length,
+        partial: (res.hitsTotal ?? 0) > res.posts.length,
       }
       return {posts: ordered, total, anchor, interactions, sharers}
     },

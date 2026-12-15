@@ -41,11 +41,11 @@ import {
   type ThemeRecord,
 } from '#/features/themes/types'
 import {parseThemeUrl} from '#/features/themes/urls'
-import {fetchIsTrustedTile} from '#/features/tiles/author'
+import {tileAuthorDid} from '#/features/tiles/author'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {isTileUri} from '#/features/tiles/detect'
 import {tileUriFromAppLink} from '#/features/tiles/links'
-import {fetchTilesPaused} from '#/features/tiles/policy'
+import {fetchIsTrustedTileAuthor, fetchTilesPaused} from '#/features/tiles/policy'
 import {type TileRef} from '#/features/tiles/record'
 import {resolveTile} from '#/features/tiles/resolve'
 import {app, chat, com} from '#/lexicons'
@@ -162,7 +162,13 @@ export async function resolveLink(
         const resolved = await resolveTileLink(pageTile)
         if (
           resolved.tile &&
-          (await fetchIsTrustedTile(queryClient, appviewClient, resolved.tile))
+          (await (async () => {
+            const did = tileAuthorDid(resolved.tile)
+            return (
+              did !== undefined &&
+              (await fetchIsTrustedTileAuthor(queryClient, appviewClient, did))
+            )
+          })())
         ) {
           return resolved
         }

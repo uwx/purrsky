@@ -7,7 +7,6 @@ import {
   ENABLE_NEWS_TOPICS,
   NEWS_TOPICS_LABELER_DID,
 } from '#/env'
-import {APP_VIEW_PRESETS, getAppViewDid} from '#/features/appView/config'
 import {app, type com} from '#/lexicons'
 
 /**
@@ -22,9 +21,10 @@ export const NEWS_LABELER_DID = (NEWS_TOPICS_LABELER_DID ?? '') as DidString
  * The Eurosky appview, which indexes the news labeler. Bluesky's, the app's
  * default, does not, so for its readers the labels are read from here.
  */
-const EUROSKY_APPVIEW = APP_VIEW_PRESETS.find(
-  preset => preset.id === 'eurosky',
-)!
+const EUROSKY_APPVIEW = {
+  url: 'https://api.eurosky.network',
+  did: 'did:web:api.eurosky.network',
+}
 
 /** The most posts `getPosts` takes at once. */
 const POSTS_CHUNK = 25
@@ -54,7 +54,7 @@ export function newsLabelerCallOptions(client: Client): {
 export async function fetchNewsLabels(uris: string[]): Promise<NewsLabels> {
   if (
     !ENABLE_NEWS_TOPICS ||
-    getAppViewDid(BLUESKY_PROXY_DID) === EUROSKY_APPVIEW.did
+    BLUESKY_PROXY_DID === EUROSKY_APPVIEW.did
   ) {
     return new Map()
   }

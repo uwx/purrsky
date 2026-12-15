@@ -127,6 +127,7 @@ describe('a post with a topic', () => {
         id,
         richtext,
         labels: [],
+        tags: [],
         embed: {media: undefined, quote: undefined, link: undefined},
         shortenedGraphemeLength: text.length,
       }

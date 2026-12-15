@@ -520,6 +520,7 @@ let FeedItemInner = ({
             editedAt={post.editedAt}
             postHref={href}
             postUri={post.uri}
+            record={record}
             onOpenAuthor={onOpenAuthor}
             showAvatar={isCarouselItem}
             avatarSize={16}

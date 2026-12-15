@@ -20,7 +20,7 @@ import * as Layout from '#/components/Layout'
 import {Link} from '#/components/Link'
 import {ScreenHider} from '#/components/moderation/ScreenHider'
 import * as ProfileCard from '#/components/ProfileCard'
-import {VerificationAndSupporterBadges} from '#/components/SupporterBadge'
+import {VerificationCheckButton} from '#/components/verification/VerificationCheckButton'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {FRONTPAGE_DEMO_EDIT} from '#/features/frontpages/config'
@@ -621,9 +621,10 @@ export function EditorialFrontpage({
                       {masthead}
                     </Text>
                   </Link>
-                  <VerificationAndSupporterBadges
-                    profile={profile}
+                  <VerificationCheckButton
+                    profile={profile as never}
                     width={16}
+                    hitSlop={{}}
                   />
                 </View>
                 <Text

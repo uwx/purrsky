@@ -352,7 +352,11 @@ export function KeyboardShortcuts() {
         void navigateToPath('/')
         break
       case 'w':
-        void navigate(NEWS_V2_ENABLED ? 'NewsExplore' : 'NewsFeed')
+        if (NEWS_V2_ENABLED) {
+          void navigate('NewsExplore')
+        } else {
+          void navigate('NewsFeed')
+        }
         break
       case 'e':
         void navigateToPath('/search')

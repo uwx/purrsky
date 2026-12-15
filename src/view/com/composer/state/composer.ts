@@ -1282,12 +1282,10 @@ export function createComposerState({
     activePostIndex: 0,
     mutableNeedsFocusActive: false,
     isDirty: false,
-    topic: initEditPost
-      ? undefined
-      : startingTopic(
-          followFirstHashtag(NEW_TOPIC_DRAFT, initRichText),
-          initTopic,
-        ),
+    topic: startingTopic(
+      followFirstHashtag(NEW_TOPIC_DRAFT, initRichText),
+      initTopic,
+    ),
     thread: {
       posts: [
         {

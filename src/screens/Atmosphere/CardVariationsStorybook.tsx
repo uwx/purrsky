@@ -1,3 +1,4 @@
+import {toDatetimeString} from '@atproto/syntax'
 import {useEffect, useRef, useState} from 'react'
 import {View} from 'react-native'
 import {moderatePost} from '@bsky/sdk/moderation'
@@ -440,9 +441,7 @@ function livestreamEdits(view: LivestreamView) {
   const ended: LivestreamView = {
     ...view,
     active: false,
-    endedAt: new Date(
-      start.getTime() + 95 * 60_000,
-    ).toISOString(),
+    endedAt: toDatetimeString(new Date(start.getTime() + 95 * 60_000)),
   }
   return [
     {changed: 'stream ended', view: ended},

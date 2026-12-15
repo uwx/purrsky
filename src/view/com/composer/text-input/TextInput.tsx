@@ -218,7 +218,7 @@ export function TextInput({
         }
         if (mayBePaste) {
           // Start over with the text as it is without the address.
-          void onChangeTextRef.current(withoutTileUri(newText, tileUri))
+          void onChangeText(withoutTileUri(newText, tileUri))
           return
         }
       }

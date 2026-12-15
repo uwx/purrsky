@@ -41,6 +41,7 @@ interface PostMetaOpts {
   moderation: ModerationDecision | undefined
   postHref: string
   postUri: string
+  record?: {tags?: string[]; reply?: unknown}
   timestamp: string
   editedAt?: string
   linkDisabled?: boolean

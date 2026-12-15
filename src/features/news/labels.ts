@@ -7,6 +7,7 @@ import {
   ENABLE_NEWS_TOPICS,
   NEWS_TOPICS_LABELER_DID,
 } from '#/env'
+import {getAppViewDid} from '#/features/appView/config'
 import {app, type com} from '#/lexicons'
 
 /**
@@ -54,7 +55,7 @@ export function newsLabelerCallOptions(client: Client): {
 export async function fetchNewsLabels(uris: string[]): Promise<NewsLabels> {
   if (
     !ENABLE_NEWS_TOPICS ||
-    BLUESKY_PROXY_DID === EUROSKY_APPVIEW.did
+    getAppViewDid(BLUESKY_PROXY_DID) === EUROSKY_APPVIEW.did
   ) {
     return new Map()
   }

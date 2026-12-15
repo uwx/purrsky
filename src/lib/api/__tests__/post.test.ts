@@ -12,9 +12,21 @@ import {type PostDraft} from '#/view/com/composer/state/composer'
 import {com} from '#/lexicons'
 import {post} from '../index'
 
-jest.mock('#/logger', () => ({logger: {error: jest.fn()}}))
+jest.mock('#/logger', () => ({
+  logger: {error: jest.fn()},
+  Logger: {
+    create: () => ({
+      debug: jest.fn(),
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+      metric: jest.fn(),
+    }),
+    Context: {Metric: 'Metric'},
+  },
+}))
 jest.mock('#/features/tiles/policy', () => ({
-  fetchTilesPaused: jest.fn(async () => ({enabled: false})),
+  fetchTilesPaused: jest.fn(async () => false),
   TilesPausedError: class TilesPausedError extends Error {},
 }))
 jest.mock('#/state/gallery', () => ({compressImage: jest.fn()}))

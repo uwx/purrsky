@@ -83,6 +83,8 @@ function load(
 ): Modules {
   setEnv('EXPO_PUBLIC_ENABLE_TILES_NATIVE', setting)
   setEnv('EXPO_PUBLIC_ENABLE_TILES', tiles)
+  process.env.EXPO_PUBLIC_TILES_POLICY_REPO =
+    'did:plc:izttpdp3l6vss5crelt5kcux'
   let modules: Modules | undefined
   jest.isolateModules(() => {
     jest.doMock('#/env', () => ({

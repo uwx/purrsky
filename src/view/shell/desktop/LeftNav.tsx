@@ -939,7 +939,6 @@ export function DesktopLeftNav({
             }}
           />
           {/* EUROSKY: the tiles the account has installed. */}
-<<<<<<< HEAD
           {TILES_AVAILABLE && (
             <NavItem
               label={l({
@@ -970,39 +969,6 @@ export function DesktopLeftNav({
               active: DriveFilledIcon,
             }}
           />
-||||||| parent of 2b90bc3445 (deploy (#366))
-          <NavItem
-            label={l({
-              message: 'Apps',
-              context: 'link to the screen of installed tiles',
-            })}
-            href="/apps"
-            navItem="apps"
-            relatedRoutes={APPS_ROUTES}
-            minimal={leftNavMinimal}
-            icons={{
-              inactive: AppsIcon,
-              active: AppsFilledIcon,
-            }}
-          />
-=======
-          {TILES_AVAILABLE && (
-            <NavItem
-              label={l({
-                message: 'Apps',
-                context: 'link to the screen of installed tiles',
-              })}
-              href="/apps"
-              navItem="apps"
-              relatedRoutes={APPS_ROUTES}
-              minimal={leftNavMinimal}
-              icons={{
-                inactive: AppsIcon,
-                active: AppsFilledIcon,
-              }}
-            />
-          )}
->>>>>>> 2b90bc3445 (deploy (#366))
           <NavItem
             label={l`Explore`}
             href="/search"

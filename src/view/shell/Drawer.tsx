@@ -517,12 +517,6 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
             {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
             <DriveMenuItem onPress={onPressDrive} />
             <NewsMenuItem onPress={onPressNews} />
-<<<<<<< HEAD
-||||||| parent of 2b90bc3445 (deploy (#366))
-            <AppsMenuItem onPress={onPressApps} />
-=======
-            {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
->>>>>>> 2b90bc3445 (deploy (#366))
             <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
             <NotificationsMenuItem
               isActive={isAtNotifications}

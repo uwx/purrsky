@@ -29,20 +29,8 @@ jest.mock('#/state/queries/resolve-uri', () => ({
     data: handle ? mockResolvedDid : undefined,
   }),
 }))
-<<<<<<< HEAD
 // The suite runs as iOS; behave as a build with tiles does.
 jest.mock('./availability', () => ({TILES_AVAILABLE: true}))
-||||||| parent of 2b90bc3445 (deploy (#366))
-jest.mock('./author', () => ({
-  fetchIsTrustedTile: (...args: unknown[]) => mockIsTrusted(...args),
-}))
-=======
-// The suite runs as iOS; behave as a build with tiles does.
-jest.mock('./availability', () => ({TILES_AVAILABLE: true}))
-jest.mock('./author', () => ({
-  fetchIsTrustedTile: (...args: unknown[]) => mockIsTrusted(...args),
-}))
->>>>>>> 2b90bc3445 (deploy (#366))
 jest.mock('./resolve', () => ({
   fetchTileRecord: (uri: string) => mockFetchTileRecord(uri),
 }))

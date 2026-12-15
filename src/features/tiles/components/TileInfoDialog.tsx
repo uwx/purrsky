@@ -8,14 +8,6 @@ import {type NavigationProp} from '#/lib/routes/types'
 import {atoms as a, useTheme, web} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
-<<<<<<< HEAD
-||||||| parent of 2b90bc3445 (deploy (#366))
-import {Download_Stroke2_Corner0_Rounded as InstallIcon} from '#/components/icons/Download'
-import {PaperPlane_Stroke2_Corner0_Rounded as PostIcon} from '#/components/icons/PaperPlane'
-=======
-import {AppsPlus_Stroke2_Corner0_Rounded as InstallIcon} from '#/components/icons/Apps'
-import {PaperPlane_Stroke2_Corner0_Rounded as PostIcon} from '#/components/icons/PaperPlane'
->>>>>>> 2b90bc3445 (deploy (#366))
 import {Play_Filled_Corner0_Rounded as OpenIcon} from '#/components/icons/Play'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'

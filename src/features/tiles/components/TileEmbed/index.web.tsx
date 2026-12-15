@@ -122,21 +122,12 @@ export function TileEmbed({
 }) {
   const {t: l} = useLingui()
   const author = useTileAuthor(tile)
-<<<<<<< HEAD
   const {acknowledged, confirm, prompt} = useTileWarning()
-||||||| parent of 2b90bc3445 (deploy (#366))
-  const policy = useTilesPolicy()
-  const [status, setStatus] = useState<Status>(
-    autoplay && !preview ? 'loading' : 'card',
-  )
-=======
->>>>>>> 2b90bc3445 (deploy (#366))
   const [width, setWidth] = useState(0)
   // The height the running tile last asked for, over the size protocol.
   const [asked, setAsked] = useState<number | undefined>()
   const [inset, setInset] = useState<Inset | undefined>()
   const rootRef = useRef<React.ComponentRef<typeof View>>(null)
-<<<<<<< HEAD
   /*
    * The checks, the card and the tile's coming and going are `useTilePlay`'s;
    * what is the web's own is how a tile is loaded (by the loader, in this
@@ -166,39 +157,6 @@ export function TileEmbed({
     },
   })
   const title = link.title || l`Mini`
-||||||| parent of 2b90bc3445 (deploy (#366))
-  // The loaded tile, while it runs: `TileFrame` puts it in the page.
-  const [loaded, setLoaded] = useState<Tile | null>(null)
-  const title = link.title || l`Tile`
-=======
-  /*
-   * The checks, the card and the tile's coming and going are `useTilePlay`'s;
-   * what is the web's own is how a tile is loaded (by the loader, in this
-   * page) and that it spreads across its post.
-   */
-  const {status, loaded, paused, activate, stop} = useTilePlay<Tile>({
-    tile,
-    preview,
-    autoplay,
-    onOpen,
-    load: async () => {
-      const started = await getTileMothership().loadTile(tile.uri)
-      if (!started) throw new Error(`No loader matched ${tile.uri}`)
-      return started
-    },
-    // Loaded for an embed that has since left the page: nothing shows it.
-    discard: started => void started.close(),
-    onStart: () => {
-      setInset(fullWidth ? measureInset(rootRef.current) : undefined)
-    },
-    // Back to the card. Removing the frame tears the tile down.
-    onStop: () => {
-      setAsked(undefined)
-      setInset(undefined)
-    },
-  })
-  const title = link.title || l`Tile`
->>>>>>> 2b90bc3445 (deploy (#366))
   const {height: viewportHeight} = useWindowDimensions()
   const limits = tileLimits(width, viewportHeight)
   const height = tileHeight(loaded?.manifest.sizing, width, asked, limits)
@@ -234,25 +192,11 @@ export function TileEmbed({
           }
           action={
             <Button
-<<<<<<< HEAD
               label={l`Close this mini`}
-||||||| parent of 2b90bc3445 (deploy (#366))
-              label={l`Stop this tile`}
-=======
-              label={l`Close this app`}
->>>>>>> 2b90bc3445 (deploy (#366))
               size="tiny"
               color="secondary"
-<<<<<<< HEAD
               onPress={stop}>
               <ButtonText>{l`Close mini`}</ButtonText>
-||||||| parent of 2b90bc3445 (deploy (#366))
-              onPress={deactivate}>
-              <ButtonText>{l`Stop`}</ButtonText>
-=======
-              onPress={stop}>
-              <ButtonText>{l`Close App`}</ButtonText>
->>>>>>> 2b90bc3445 (deploy (#366))
             </Button>
           }
         />

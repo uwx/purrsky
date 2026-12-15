@@ -6,7 +6,6 @@ import {type ShouldStartLoadRequest} from 'react-native-webview/lib/WebViewTypes
 import {getCaptchaAllowedHosts, isCaptchaUrlAllowed} from './captchaHosts'
 import {type CaptchaWebViewProps} from './CaptchaWebView.shared'
 
-<<<<<<< HEAD
 const ALLOWED_HOSTS = [
   'witchsky.app',
   'witchsky.social',
@@ -20,20 +19,6 @@ const ALLOWED_HOSTS = [
   'api2.hcaptcha.com',
 ]
 
-||||||| parent of 2b90bc3445 (deploy (#366))
-const ALLOWED_HOSTS = [
-  'bsky.social',
-  'bsky.app',
-  'staging.bsky.app',
-  'staging.bsky.dev',
-  'app.staging.bsky.dev',
-  'js.hcaptcha.com',
-  'newassets.hcaptcha.com',
-  'api2.hcaptcha.com',
-]
-
-=======
->>>>>>> 2b90bc3445 (deploy (#366))
 function safeHost(url: string): string {
   try {
     return new URL(url).host

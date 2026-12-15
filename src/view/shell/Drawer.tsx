@@ -111,7 +111,6 @@ import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
-import {TILES_AVAILABLE} from '#/features/tiles/availability'
 
 const iconWidth = 26
 type SecondarySidebarTab =
@@ -851,13 +850,13 @@ let DriveMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
 DriveMenuItem = memo(DriveMenuItem)
 
 let NewsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const t = useTheme()
 
   return (
     <MenuItem
       icon={<Newspaper style={[t.atoms.text]} width={iconWidth} />}
-      label={_(msg`News`)}
+      label={l`Newsrooms`}
       onPress={onPress}
     />
   )

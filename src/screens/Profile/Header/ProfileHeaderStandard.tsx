@@ -28,6 +28,7 @@ import {
 import {type SessionAccount, useRequireAuth, useSession} from '#/state/session'
 import {ProfileMenu} from '#/view/com/profile/ProfileMenu'
 import {atoms as a, native, tokens, useTheme, web} from '#/alf'
+import {Link} from '#/view/com/util/Link'
 import {SubscribeProfileButton} from '#/components/activity-notifications/SubscribeProfileButton'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
@@ -64,10 +65,6 @@ import {IS_IOS, IS_NATIVE} from '#/env'
 import {useProfileFrontpagePath} from '#/features/frontpages/useProfileFrontpagePath'
 import {InviteFriendsDialog} from '#/features/inviteFriends'
 import {useActorStatus} from '#/features/liveNow'
-import {
-  findNewsroom,
-  newsroomPath,
-} from '#/features/newsrooms/newsrooms'
 import {ProfileHeaderLinks} from '#/features/profileLinks'
 import {type app} from '#/lexicons'
 import {GermButton, isGermButtonShown} from '../components/GermButton'

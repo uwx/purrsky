@@ -117,6 +117,7 @@ export const router = new Router<AllNavigatableRoutes>({
   InterestsSettings: '/settings/interests',
   AboutSettings: '/settings/about',
   AppIconSettings: '/settings/app-icon',
+  PetCompanionSettings: '/settings/pet-companion',
   NotificationSettings: '/settings/notifications',
   ActivityNotificationSettings: '/settings/notifications/activity',
   FindContactsSettings: '/settings/find-contacts',
@@ -130,6 +131,7 @@ export const router = new Router<AllNavigatableRoutes>({
   Hashtag: '/hashtag/:tag',
   Theme: '/profile/:name/theme/:rkey',
   Topic: '/topic/:topic',
+  PostTopic: '/topics/:topic',
   // DMs
   Messages: '/messages',
   MessagesSettings: '/messages/settings',

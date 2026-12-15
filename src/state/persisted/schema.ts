@@ -246,6 +246,15 @@ const schema = z.object({
   disableHaptics: z.boolean().optional(),
   extractQuotedPost: z.boolean().optional(),
   disableAutoplay: z.boolean().optional(),
+  // species/variant are free strings (not enums) so adding pets or coats needs
+  // no schema change; unknown ids are clamped to valid ones at runtime.
+  petCompanion: z
+    .object({
+      enabled: z.boolean(),
+      species: z.string(),
+      variant: z.string(),
+    })
+    .optional(),
   kawaii: z.boolean().optional(),
   hasCheckedForStarterPack: z.boolean().optional(),
   subtitlesEnabled: z.boolean().optional(),
@@ -505,6 +514,7 @@ export const defaults: Schema = {
   disableHaptics: false,
   extractQuotedPost: false,
   disableAutoplay: PlatformInfo.getIsReducedMotionEnabled(),
+  petCompanion: {enabled: false, species: 'cat', variant: 'orange'},
   kawaii: false,
   hasCheckedForStarterPack: false,
   subtitlesEnabled: true,

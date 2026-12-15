@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {useWindowDimensions, View} from 'react-native'
+import {ScrollView, useWindowDimensions, View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
@@ -36,6 +36,7 @@ import {
   APP_QR_CARD_WIDTH,
   AppQrCard,
 } from '#/features/appQrCard'
+import {NewsArticleRightRail} from '#/features/news/article/NewsArticleRightRail'
 import {SidebarLiveEventFeedsBanner} from '#/features/liveEvents/components/SidebarLiveEventFeedsBanner'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
 import {NewsFeedRightRail as LegacyNewsFeedRightRail} from '#/features/newsFeed/legacy/NewsFeedRightRail'

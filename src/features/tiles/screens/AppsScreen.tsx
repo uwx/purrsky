@@ -31,8 +31,6 @@ import {
   TrendingTiles,
   useTileColumns,
 } from '../components/TileCatalogue'
-import {MIN_SEARCH_LENGTH, TILE_POSTS_DOMAIN} from '../catalogue'
-import {TileSearchResults, TrendingTiles} from '../components/TileCatalogue'
 import {TileIcon} from '../components/TileIcon'
 import {TileInfoDialog} from '../components/TileInfoDialog'
 import {type TileCategory, useTilesCuration} from '../curation'
@@ -200,12 +198,6 @@ export function AppsScreen(
       </Layout.Content>
       <TileInfoDialog control={preview} uri={previewed} />
     </Layout.Screen>
-  )
-}
-
-function SectionTitleText({children}: {children: React.ReactNode}) {
-  return (
-    <Text style={[a.px_lg, a.pt_xl, a.text_lg, a.font_bold]}>{children}</Text>
   )
 }
 

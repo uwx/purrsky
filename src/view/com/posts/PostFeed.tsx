@@ -1467,7 +1467,12 @@ let PostFeed = ({
             ListHeaderComponent={
               disableInfiniteScroll && pageNumber > 1 ? (
                 <>
-                  {ListHeaderComponent && <ListHeaderComponent />}
+                  {ListHeaderComponent &&
+                    (typeof ListHeaderComponent === 'function' ? (
+                      <ListHeaderComponent />
+                    ) : (
+                      ListHeaderComponent
+                    ))}
                   {renderPaginationControls('top')}
                 </>
               ) : (

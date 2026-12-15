@@ -74,10 +74,7 @@ import {
   Apps_Filled_Corner0_Rounded as AppsFilledIcon,
   Apps_Stroke2_Corner0_Rounded as AppsIcon,
 } from '#/components/icons/Apps'
-import {
-  Newspaper_Filled_Corner2_Rounded as NewspaperFilledIcon,
-  Newspaper_Stroke2_Corner2_Rounded as NewspaperIcon,
-} from '#/components/icons/Newspaper'
+import {Newspaper_Stroke2_Corner2_Rounded as NewspaperIcon} from '#/components/icons/Newspaper'
 import {ArrowBoxLeft_Stroke2_Corner0_Rounded as LeaveIcon} from '#/components/icons/Arrow'
 import {
   Bell_Filled_Corner0_Rounded as BellFilledIcon,
@@ -148,7 +145,6 @@ import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
-import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {composeStartOf} from '#/features/topics/compose'
 import {type app} from '#/lexicons'
 import {router} from '#/routes'
@@ -588,7 +584,6 @@ function NavItem({
   navItem,
   relatedRoutes,
   onNavigateTab,
-  relatedRoutes,
 }: NavItemProps) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -935,7 +930,7 @@ export function DesktopLeftNav({
             minimal={leftNavMinimal}
             icons={{
               inactive: NewspaperIcon,
-              active: NewspaperFilledIcon,
+              active: NewspaperIcon,
             }}
           />
           {/* EUROSKY: the tiles the account has installed. */}

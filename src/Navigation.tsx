@@ -137,6 +137,7 @@ import {ProfileListScreen} from '#/screens/ProfileList'
 import {SavedFeeds} from '#/screens/SavedFeeds'
 import {SearchScreen} from '#/screens/Search'
 import TopicScreen from '#/screens/Topic'
+import PostTopicScreen from '#/screens/PostTopic'
 import {type Theme, useBreakpoints, useTheme} from '#/alf'
 import {
   EmailDialogScreenID,
@@ -162,6 +163,7 @@ import {NewsArticleScreen} from '#/features/news/article/NewsArticleScreen'
 import {NewsExploreScreen} from '#/features/news/explore'
 import {NewsOutletsScreen} from '#/features/news/outlets'
 import {NEWS_V2_ENABLED} from '#/features/newsFeed/config'
+import {NewsFeedScreen} from '#/features/newsFeed/NewsFeedScreen'
 import {NewsFeedScreen as LegacyNewsFeedScreen} from '#/features/newsFeed/legacy/NewsFeedScreen'
 import {NewsSettingsScreen} from '#/features/newsFeed/NewsSettingsScreen'
 import {SUPPLEMENTS_ENABLED} from '#/features/supplements/config'
@@ -170,7 +172,6 @@ import {
   SupplementScreen,
 } from '#/features/supplements/SupplementScreen'
 import {SupplementsScreen} from '#/features/supplements/SupplementsScreen'
-import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {router} from '#/routes'
 
 function deferredNamedScreen<
@@ -268,6 +269,10 @@ const EmojiPackScreen = deferredNamedScreen(
 const AppIconSettingsScreen = deferredNamedScreen(
   () => require('#/screens/Settings/AppIconSettings'),
   'AppIconSettingsScreen',
+)
+const PetCompanionSettingsScreen = deferredNamedScreen(
+  () => require('#/screens/Settings/PetCompanionSettings'),
+  'PetCompanionSettingsScreen',
 )
 const AppPasswordsScreen = deferredNamedScreen(
   () => require('#/screens/Settings/AppPasswords'),
@@ -533,8 +538,8 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         }
         options={{
           title: NEWS_V2_ENABLED
-            ? title(msg`${BRAND.name} News`)
-            : title(msg`${BRAND.name} Newsrooms`),
+            ? title(msg`Mu News`)
+            : title(msg`Mu Newsrooms`),
           requireAuth: true,
         }}
       />
@@ -544,7 +549,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
           NEWS_V2_ENABLED ? NewsExploreScreen : NotFoundScreen
         }
         options={{
-          title: title(msg`${BRAND.name} News`),
+          title: title(msg`Mu News`),
           requireAuth: true,
         }}
       />
@@ -1098,6 +1103,14 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         }}
       />
       <Stack.Screen
+        name="PetCompanionSettings"
+        getComponent={() => PetCompanionSettingsScreen}
+        options={{
+          title: title(msg`Companion`),
+          requireAuth: true,
+        }}
+      />
+      <Stack.Screen
         name="Hashtag"
         getComponent={() => HashtagScreen}
         options={{title: title(msg`Hashtag`)}}
@@ -1107,6 +1120,10 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => TopicScreen}
         options={{title: title(msg`Topic`)}}
       />
+      <Stack.Screen
+        name="PostTopic"
+        getComponent={() => PostTopicScreen}
+        options={{title: title(msg`Topic`)}}
       <Stack.Group screenLayout={renderMessagesSplitViewLayout}>
         <Stack.Screen
           name="MessagesConversation"

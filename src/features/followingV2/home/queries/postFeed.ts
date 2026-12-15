@@ -75,6 +75,8 @@ export type FeedDescriptor =
   | `list|${ListUri}`
   | `posts|${PostsUriList}`
   | 'seen'
+  | `newsfeed|${string}`
+  | `frontpage|${string}`
   | 'demo'
 export interface FeedParams {
   feedCacheKey?: 'discover' | 'explore' | undefined

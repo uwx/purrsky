@@ -179,11 +179,13 @@ export type CommonNavigatorParams = {
   InterestsSettings: undefined
   AboutSettings: undefined
   AppIconSettings: undefined
+  PetCompanionSettings: undefined
   FindContactsSettings: undefined
   InviteScanner: undefined
   Search: SearchParams
   Hashtag: {tag: string; author?: string}
   Topic: {topic: string}
+  PostTopic: {topic: string}
   MessagesConversation: {
     conversation: string
     /** A post URI to stage as a quoted-post embed. */

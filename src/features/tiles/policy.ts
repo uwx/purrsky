@@ -43,9 +43,6 @@ export const TILES_ON: TilesPolicy = {enabled: true}
 /** The policy of a build without tiles (`availability.ts`): never read. */
 const TILES_UNAVAILABLE: TilesPolicy = {enabled: false}
 
-/** The policy of a build without tiles (`availability.ts`): never read. */
-const TILES_UNAVAILABLE: TilesPolicy = {enabled: false}
-
 /** The policy a record holds; anything malformed reads as "tiles play". */
 export function parseTilesPolicy(value: unknown): TilesPolicy {
   if (!value || typeof value !== 'object') return TILES_ON

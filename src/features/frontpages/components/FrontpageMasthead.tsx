@@ -168,11 +168,11 @@ function PublisherFollowButton({
   accent: string
 }) {
   const moderationOpts = useModerationOpts()
-  const shadowed = useProfileShadow(profile)
+  const shadowed = useProfileShadow(profile as never)
   if (!moderationOpts) return null
   return (
     <ProfileCard.FollowButton
-      profile={profile}
+      profile={profile as never}
       moderationOpts={moderationOpts}
       logContext="ProfileCard"
       size="small"
@@ -189,6 +189,6 @@ function PublisherVerification({
 }: {
   profile: AppBskyActorDefs.ProfileViewDetailed
 }) {
-  const shadowed = useProfileShadow(profile)
-  return <VerificationCheckButton profile={shadowed} width={18} />
+  const shadowed = useProfileShadow(profile as never)
+  return <VerificationCheckButton profile={shadowed as never} width={18} />
 }

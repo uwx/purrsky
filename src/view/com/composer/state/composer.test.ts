@@ -1,3 +1,4 @@
+import {RichText} from '@bsky/sdk/richtext'
 import {composerReducer, createComposerState} from './composer'
 
 jest.mock('#/state/gallery', () => ({
@@ -284,7 +285,6 @@ describe('the topic of a thread (EUROSKY)', () => {
         initQuoteUri: undefined,
         initInteractionSettings: undefined,
         initExternalUri: undefined,
-        initEditPost: undefined,
         initTopic: ' #Formula  1 ',
       })
     let state = fromTopicPage()
@@ -331,22 +331,10 @@ describe('the topic of a thread (EUROSKY)', () => {
       initQuoteUri: undefined,
       initInteractionSettings: undefined,
       initExternalUri: undefined,
-      initEditPost: undefined,
     })
     expect(state.topic?.value).toBe('ClimateWeek')
   })
 
-  it('has none while editing a post: an edit saves only the text', () => {
-    const state = createState({
-      uri: 'at://did:plc:alice/app.bsky.feed.post/3mqzrvi4gh22n',
-      text: 'Dawn #PhotoOfTheDay',
-      facets: [],
-    })
-    expect(state.topic).toBeUndefined()
-    expect(composerReducer(state, {type: 'set_topic', value: 'Photo'})).toBe(
-      state,
-    )
-  })
 
   it('takes the first hashtag again for a restored draft', () => {
     const richtext = new RichText({text: 'Dawn #PhotoOfTheDay'})
@@ -361,6 +349,7 @@ describe('the topic of a thread (EUROSKY)', () => {
             id: 'p1',
             richtext,
             labels: [],
+            tags: [],
             embed: {quote: undefined, media: undefined, link: undefined},
             shortenedGraphemeLength: richtext.graphemeLength,
           },

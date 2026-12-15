@@ -61,6 +61,7 @@ import {useIsFindContactsFeatureEnabledBasedOnGeolocation} from '#/components/co
 import {useDialogControl} from '#/components/Dialog'
 import {SwitchAccountDialog} from '#/components/dialogs/SwitchAccount'
 import {SortableList} from '#/components/DraggableList'
+import {Heart2_Stroke2_Corner0_Rounded as HeartIcon} from '#/components/icons/Heart2'
 import {Accessibility_Stroke2_Corner2_Rounded as AccessibilityIcon} from '#/components/icons/Accessibility'
 import {ArrowRotateClockwise_Stroke2_Corner0_Rounded as ReverseIcon} from '#/components/icons/ArrowRotate'
 import {Bell_Stroke2_Corner0_Rounded as NotificationIcon} from '#/components/icons/Bell'
@@ -514,6 +515,13 @@ export function SettingsScreen({}: Props) {
                 ]}
               />
             )}
+          </SettingsList.LinkItem>
+          <SettingsList.LinkItem
+            to="/settings/pet-companion"
+            label={l`Companion`}>
+            <SettingsList.ItemIcon icon={HeartIcon} />
+            <SettingsList.ItemText>
+              <Trans>Companion</SettingsList.ItemText>
           </SettingsList.LinkItem>
           <SettingsList.PressableItem
             label={l`Profile decorations`}

@@ -208,12 +208,3 @@ export function tileColour(manifest: TileManifest): string | undefined {
   return undefined
 }
 
-/** The blob URL of a tile's icon (`tileIcon`), whatever kind it is. */
-export function tileIconUrl(
-  manifest: TileManifest,
-  pds: string,
-  did: string,
-  cdn: string = TILES_BLOB_URL,
-): string | undefined {
-  return tileIcon(manifest, pds, did, cdn)?.url
-}

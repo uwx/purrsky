@@ -66,6 +66,8 @@ import {Provider as ReplyIconIndicatorsProvider} from './reply-icon-indicators'
 import {Provider as RepostCarouselProvider} from './repost-carousel-enabled'
 import {Provider as SeeThroughBlocksProvider} from './see-through-blocks'
 import {Provider as TealNowPlayingProvider} from './teal-now-playing'
+export {usePetCompanion, useSetPetCompanion} from './pet-companion'
+import {Provider as PetCompanionProvider} from './pet-companion'
 import {Provider as SeenPostsProvider} from './seen-posts'
 import {Provider as SettingsSyncProvider} from './settings-sync'
 import {Provider as ShowAvatarFollowButtonProvider} from './show-avatar-follow-button'
@@ -243,6 +245,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                       <RenderBridgedHtmlProvider>
                         <SeeThroughBlocksProvider>
                         <TealNowPlayingProvider>
+                        <PetCompanionProvider>
                           <ConstellationProvider>
                             <ConstellationInstanceProvider>
                               <BluemojiInstanceProvider>
@@ -406,6 +409,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                               </BluemojiInstanceProvider>
                             </ConstellationInstanceProvider>
                           </ConstellationProvider>
+                        </PetCompanionProvider>
                         </TealNowPlayingProvider>
                         </SeeThroughBlocksProvider>
                       </RenderBridgedHtmlProvider>

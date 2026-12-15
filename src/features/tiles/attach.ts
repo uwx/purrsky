@@ -6,7 +6,6 @@ import {useQueryClient} from '@tanstack/react-query'
 import {type PostAction} from '#/view/com/composer/state/composer'
 import * as Toast from '#/components/Toast'
 import {TILES_AVAILABLE} from './availability'
-import {TILES_AVAILABLE} from './availability'
 import {fetchTilesPaused} from './policy'
 
 /**

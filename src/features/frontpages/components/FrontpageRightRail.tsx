@@ -26,7 +26,6 @@ import {PersonGroup_Stroke2_Corner2_Rounded as PersonGroupIcon} from '#/componen
 import {Link} from '#/components/Link'
 import * as ProfileCard from '#/components/ProfileCard'
 import {Text} from '#/components/Typography'
-import {ExploreLiveSportsWidget} from '#/features/liveSports/components/ExploreLiveSportsWidget'
 import {readableAccent} from '#/features/news/accent'
 import {app} from '#/lexicons'
 import {
@@ -71,7 +70,6 @@ export function FrontpageRightRail({
         <ReportersModule frontpage={frontpage} collapsible={inline} />
       )}
       <NewsModule compact={inline} />
-      <ExploreLiveSportsWidget />
     </View>
   )
 }
@@ -162,20 +160,20 @@ function ReportersModule({
       <View style={[a.relative]}>
         <View style={[a.px_lg, a.pt_md, a.gap_lg]}>
           {shown.map(profile => (
-            <ProfileCard.Link key={profile.did} profile={profile}>
+            <ProfileCard.Link key={profile.did} profile={profile as never}>
               <ProfileCard.Outer>
                 <ProfileCard.Header>
                   <ProfileCard.Avatar
-                    profile={profile}
+                    profile={profile as never}
                     moderationOpts={moderationOpts}
                   />
                   <ProfileCard.NameAndHandle
-                    profile={profile}
+                    profile={profile as never}
                     moderationOpts={moderationOpts}
                   />
                   {/* Icon-only so the button does not crowd the narrow rail. */}
                   <ProfileCard.FollowButton
-                    profile={profile}
+                    profile={profile as never}
                     moderationOpts={moderationOpts}
                     logContext="ProfileCard"
                     shape="round"
@@ -183,10 +181,10 @@ function ReportersModule({
                   />
                 </ProfileCard.Header>
                 <ProfileCard.Labels
-                  profile={profile}
+                  profile={profile as never}
                   moderationOpts={moderationOpts}
                 />
-                <ProfileCard.Description profile={profile} />
+                <ProfileCard.Description profile={profile as never} />
               </ProfileCard.Outer>
             </ProfileCard.Link>
           ))}

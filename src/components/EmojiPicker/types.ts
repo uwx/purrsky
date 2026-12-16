@@ -62,4 +62,16 @@ export interface PickerProps {
    * @default true
    */
   keepOpenWhenShiftHeld?: boolean
+  /**
+   * An optional second tab rendered beside the built-in Unicode emoji grid,
+   * used to fold a custom-emoji source into the same menu. When omitted, the
+   * picker renders exactly as before. The panel is given a `close` callback so
+   * it can dismiss the menu after inserting a selection.
+   */
+  customTab?: {
+    /** Accessible label and tab title for the custom-emoji panel. */
+    label: string
+    /** Renders the custom-emoji grid; `close` dismisses the menu after insert. */
+    renderPanel: (close: () => void) => React.ReactNode
+  }
 }

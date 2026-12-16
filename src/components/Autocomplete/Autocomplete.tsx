@@ -74,6 +74,10 @@ export function Autocomplete({
         outerStyle={[
           getShapeStyle(enableSquareButtons, a.rounded_md, a.rounded_md),
           a.w_full,
+          // The composer is a fixed z-10 modal; a portaled popover with the
+          // default z-auto paints under it. z-50 is the app's floating layer
+          // (menus and their backdrops use the same value).
+          a.z_50,
           t.atoms.shadow_lg,
           maxWidth,
         ]}

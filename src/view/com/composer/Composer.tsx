@@ -174,7 +174,7 @@ import {VideoEmbedRedraft} from '#/view/com/composer/videos/VideoEmbedRedraft'
 import {VideoPreview} from '#/view/com/composer/videos/VideoPreview'
 import {VideoTranscodeProgress} from '#/view/com/composer/videos/VideoTranscodeProgress'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {atoms as a, native, useBreakpoints, useTheme, web} from '#/alf'
+import {atoms as a, native, useTheme, web} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {ComposerExitDialog} from '#/components/ComposerExitDialog'
@@ -207,7 +207,7 @@ import {
   IS_WEB_TOUCH_DEVICE,
 } from '#/env'
 import {useAvatarDecoration, useAvatarShape} from '#/features/avatarDecorations'
-import {BluemojiPickerButton} from '#/features/bluemoji/Picker'
+import {BluemojiPickerButton, EmojiGrid} from '#/features/bluemoji/Picker'
 import {getBluemojiInsertionName} from '#/features/bluemoji/util'
 import {type Gif} from '#/features/gifPicker/types'
 import {useAttachInitialTile, useAttachTile} from '#/features/tiles/attach'
@@ -534,18 +534,18 @@ export const ComposePost = ({
     composerReducer,
     recoveredState ??
       createComposerState({
-          initImageUris,
-          initQuoteUri: initQuote?.uri ?? initQuoteUri,
-          initText: initTile ? initTile.text : initText,
-          initBluemoji,
-          initExternalUri,
-          initMention,
-          initInteractionSettings: preferences?.postInteractionSettings,
-          initVideoUri,
-          initTags,
-          // EUROSKY: a new thread started from a topic's page starts with it.
-          initTopic: replyTo ? undefined : initTopic,
-        }),
+        initImageUris,
+        initQuoteUri: initQuote?.uri ?? initQuoteUri,
+        initText: initTile ? initTile.text : initText,
+        initBluemoji,
+        initExternalUri,
+        initMention,
+        initInteractionSettings: preferences?.postInteractionSettings,
+        initVideoUri,
+        initTags,
+        // EUROSKY: a new thread started from a topic's page starts with it.
+        initTopic: replyTo ? undefined : initTopic,
+      }),
   )
 
   /*
@@ -1308,8 +1308,7 @@ export const ComposePost = ({
       }
 
       const hasContent = thread.posts.some(
-        post =>
-          post.shortenedGraphemeLength > 0 || hasKeepableEmbed(post),
+        post => post.shortenedGraphemeLength > 0 || hasKeepableEmbed(post),
       )
 
       if (
@@ -2025,6 +2024,7 @@ export const ComposePost = ({
         languageNudgeAt={languageNudgeAt}
         openGallery={openGallery}
         textInputRef={textInputRef}
+        bluemojiRepo={activeAccountDid}
       />
     </>
   )
@@ -3083,9 +3083,12 @@ function ComposerFooter({
   languageNudgeAt,
   openGallery,
   textInputRef,
+  bluemojiRepo,
 }: {
   post: PostDraft
   dispatch: (action: PostAction) => void
+  /** DID whose custom emoji the unified picker browses; the composing account. */
+  bluemojiRepo: string
   canAddPoll: boolean
   canAddEvent: boolean
   showAddButton: boolean
@@ -3103,10 +3106,8 @@ function ComposerFooter({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
-  const {gtPhone} = useBreakpoints()
   const hasPoll = !!post.embed.poll
   const hasEvent = !!post.embed.event
-  const showEmojiPicker = IS_WEB && gtPhone
   const [footerWidth, setFooterWidth] = useState(0)
   const [trailingWidth, setTrailingWidth] = useState(0)
   /*
@@ -3117,7 +3118,7 @@ function ComposerFooter({
    * computed rather than measured per button, which would flip back and forth
    * as the row changed.
    */
-  const leadingSlots = 5 + (IS_WEB ? 1 : 0) + (showEmojiPicker ? 1 : 0)
+  const leadingSlots = IS_WEB ? 6 : 5
   const foldExtras =
     footerWidth > 0 &&
     (leadingSlots + 2) * TOOLBAR_SLOT_WIDTH >
@@ -3288,7 +3289,7 @@ function ComposerFooter({
                   disabled={!!media || hasEvent}
                 />
               )}
-              {showEmojiPicker ? (
+              {IS_WEB ? (
                 <EmojiPicker.Root nextFocusRef={textInputRef}>
                   <EmojiPicker.Trigger label={l`Open emoji picker`}>
                     {({props}) => (
@@ -3303,16 +3304,35 @@ function ComposerFooter({
                       </Button>
                     )}
                   </EmojiPicker.Trigger>
-                  <EmojiPicker.Picker />
+                  <EmojiPicker.Picker
+                    customTab={{
+                      label: l`Custom emoji`,
+                      renderPanel: close => (
+                        <EmojiGrid
+                          repo={bluemojiRepo}
+                          onSelect={item => {
+                            const name = getBluemojiInsertionName(
+                              item,
+                              post.bluemoji,
+                            )
+                            dispatch({type: 'register_bluemoji', item})
+                            textInputRef.current?.insertText(`${name} `)
+                            close()
+                          }}
+                        />
+                      ),
+                    }}
+                  />
                 </EmojiPicker.Root>
-              ) : null}
-              <BluemojiPickerButton
-                onInsert={item => {
-                  const name = getBluemojiInsertionName(item, post.bluemoji)
-                  dispatch({type: 'register_bluemoji', item})
-                  textInputRef.current?.insertText(`${name} `)
-                }}
-              />
+              ) : (
+                <BluemojiPickerButton
+                  onInsert={item => {
+                    const name = getBluemojiInsertionName(item, post.bluemoji)
+                    dispatch({type: 'register_bluemoji', item})
+                    textInputRef.current?.insertText(`${name} `)
+                  }}
+                />
+              )}
               {foldExtras ? (
                 <ComposerExtrasMenu
                   canAddPoll={canAddPoll && !postHasAttachment(post)}

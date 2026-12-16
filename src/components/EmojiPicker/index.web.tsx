@@ -1,11 +1,22 @@
-import {createContext, useContext, useEffect, useMemo, useRef} from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import {Pressable, View} from 'react-native'
 import EmojiPicker from '@emoji-mart/react'
+import {useLingui} from '@lingui/react/macro'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
+import {chroma} from '#/platform/chroma-formats'
 import {useA11y} from '#/state/a11y'
 import {textInputWebEmitter} from '#/view/com/composer/text-input/textInputWebEmitter'
-import {atoms as a, flatten} from '#/alf'
+import {atoms as a, flattenToCSS, useTheme} from '#/alf'
 import * as Menu from '../Menu'
+import {Text} from '../Typography'
 import {useWebPreloadEmoji} from './preload'
 import {
   type Emoji,
@@ -15,6 +26,24 @@ import {
 } from './types'
 
 export * from './types'
+
+/**
+ * emoji-mart's picker derives its colors from `--rgb-*` (triplets used with
+ * `rgb(var(...))`) and `--color-border*` custom properties, read inside its
+ * shadow root. Pass app-theme values so the picker matches the surrounding UI.
+ */
+function toRgbTriplet(color: string): string {
+  return chroma(color).rgb().map(Math.round).join(', ')
+}
+
+const CUSTOM_PANEL_COLUMNS = 10
+
+/**
+ * emoji-mart's fixed-width formula: `perLine * 36px` emoji cells plus its 12px
+ * padding and 16px scrollbar gutter. Passing the matching `perLine` makes the
+ * picker fill this width exactly.
+ */
+const CUSTOM_PANEL_WIDTH = CUSTOM_PANEL_COLUMNS * 36 + 12 + 16
 
 const EmojiPickerContext = createContext<{
   onEmojiSelect: (emoji: Emoji) => void
@@ -78,11 +107,23 @@ export function Trigger(props: TriggerProps) {
  *
  * @platform web
  */
-export function Picker({keepOpenWhenShiftHeld = true}: PickerProps) {
+export function Picker({keepOpenWhenShiftHeld = true, customTab}: PickerProps) {
   const {onEmojiSelect, nextFocusRef} = useEmojiPickerContext()
   const {control} = Menu.useMenuContext()
   const {reduceMotionEnabled} = useA11y()
+  const {t: l} = useLingui()
+  const t = useTheme()
   const isShiftDown = useRef(false)
+  const [tab, setTab] = useState<'unicode' | 'custom'>('unicode')
+  const hasCustom = Boolean(customTab)
+  const cssVars = {
+    '--rgb-color': toRgbTriplet(t.atoms.text.color),
+    '--rgb-accent': toRgbTriplet(t.palette.primary_500),
+    '--rgb-background': toRgbTriplet(t.atoms.bg.backgroundColor),
+    '--rgb-input': toRgbTriplet(t.atoms.bg_contrast_25.backgroundColor),
+    '--color-border': t.atoms.border_contrast_low.borderColor,
+    '--color-border-over': t.atoms.border_contrast_medium.borderColor,
+  } as React.CSSProperties
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -123,20 +164,109 @@ export function Picker({keepOpenWhenShiftHeld = true}: PickerProps) {
         }}>
         <div
           onWheel={evt => evt.stopPropagation()}
-          style={flatten([!reduceMotionEnabled && a.zoom_fade_in])}>
-          <EmojiPicker
-            autoFocus
-            onEmojiSelect={(emoji: Emoji) => {
-              onEmojiSelect(emoji)
+          style={{
+            ...flattenToCSS([
+              !reduceMotionEnabled && a.zoom_fade_in,
+              // emoji-mart paints its own surface from --rgb-background; the
+              // tab row and custom panel sit on the same surface.
+              hasCustom && t.atoms.bg,
+              hasCustom && {width: CUSTOM_PANEL_WIDTH},
+            ]),
+            ...cssVars,
+          }}>
+          {hasCustom && customTab ? (
+            <View
+              style={[
+                a.flex_row,
+                a.gap_xs,
+                a.px_sm,
+                a.pt_sm,
+                a.border_b,
+                t.atoms.border_contrast_low,
+              ]}>
+              <TabButton
+                active={tab === 'unicode'}
+                label={l`Unicode emoji`}
+                onPress={() => setTab('unicode')}
+              />
+              <TabButton
+                active={tab === 'custom'}
+                label={customTab.label}
+                onPress={() => setTab('custom')}
+              />
+            </View>
+          ) : null}
+          {!hasCustom || tab === 'unicode' ? (
+            <EmojiPicker
+              autoFocus={!hasCustom || tab === 'unicode'}
+              theme={t.scheme === 'dark' ? 'dark' : 'light'}
+              perLine={hasCustom ? CUSTOM_PANEL_COLUMNS : 9}
+              onEmojiSelect={(emoji: Emoji) => {
+                onEmojiSelect(emoji)
 
-              if (!keepOpenWhenShiftHeld || !isShiftDown.current) {
-                control.close()
-              }
-            }}
-          />
+                if (!keepOpenWhenShiftHeld || !isShiftDown.current) {
+                  control.close()
+                }
+              }}
+            />
+          ) : null}
+          {hasCustom && customTab && tab === 'custom' ? (
+            <View
+              style={[
+                a.p_sm,
+                {width: '100%', maxHeight: 435, overflow: 'scroll'},
+              ]}>
+              {customTab.renderPanel(() => control.close())}
+            </View>
+          ) : null}
         </div>
       </DropdownMenu.Content>
     </DropdownMenu.Portal>
+  )
+}
+
+function TabButton({
+  active,
+  label,
+  onPress,
+  children,
+}: {
+  active: boolean
+  label: string
+  onPress: () => void
+  children?: React.ReactNode
+}) {
+  const t = useTheme()
+  return (
+    <Pressable
+      role="tab"
+      aria-selected={active}
+      accessibilityLabel={label}
+      accessibilityHint=""
+      onPress={onPress}
+      style={[
+        a.flex_row,
+        a.align_center,
+        a.gap_xs,
+        a.px_sm,
+        a.py_xs,
+        a.rounded_xs,
+        {borderBottomWidth: 2},
+        active
+          ? [t.atoms.bg_contrast_25, {borderBottomColor: t.palette.primary_500}]
+          : [{borderBottomColor: 'transparent'}],
+      ]}>
+      {children ?? (
+        <Text
+          style={[
+            a.text_sm,
+            active ? a.font_semi_bold : a.font_medium,
+            t.atoms.text,
+          ]}>
+          {label}
+        </Text>
+      )}
+    </Pressable>
   )
 }
 

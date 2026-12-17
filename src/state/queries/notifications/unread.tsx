@@ -95,6 +95,11 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   useEffect(() => {
     const listener = ({data}: MessageEvent) => {
       if (!accountDid || data.accountDid !== accountDid) return
+      if (typeof data.seenAt === 'number') {
+        lastMarkedReadAt.current = Date.now()
+        setLastCheck(check => markUnreadCheckSeen(check, data.seenAt))
+      }
+      if (data.requestedAt < lastMarkedReadAt.current) return
       unreadCountRef.current =
         data.event === '30+'
           ? 30
@@ -148,8 +153,12 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
 
       // update & broadcast
       setNumUnread(unreadCountStr)
-      setLastCheck(summarizeUnreadCheck(notifications, requestedAt))
-      broadcast.postMessage({accountDid, event: unreadCountStr})
+      const check = summarizeUnreadCheck(notifications, requestedAt)
+      if (IS_WEB && moderationOpts) {
+        check.preview = notifications.filter(item => !item.isRead)
+      }
+      setLastCheck(check)
+      broadcast.postMessage({accountDid, event: unreadCountStr, requestedAt})
     } finally {
       isFetchingRef.current = false
     }
@@ -173,7 +182,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         // update & broadcast
         setNumUnread('')
         setLastCheck(check => markUnreadCheckSeen(check, seenAt.getTime()))
-        broadcast.postMessage({accountDid, event: ''})
+        broadcast.postMessage({accountDid, event: '', seenAt: seenAt.getTime()})
         void resetBadgeCount()
       },
     }

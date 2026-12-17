@@ -2,6 +2,7 @@ import {describe, expect, it} from '@jest/globals'
 
 import {type Notification, type UnreadCheck} from '../types'
 import {markUnreadCheckSeen, summarizeUnreadCheck} from '../util'
+import {sidebarRows, sidebarTarget} from '../sidebar'
 
 function makeNotification({
   reason,
@@ -32,6 +33,43 @@ function makeNotification({
 }
 
 const REQUESTED_AT = Date.parse('2026-10-09T12:00:00.000Z')
+
+describe('desktop notification inbox', () => {
+  const subject = 'at://did:plc:owner/app.bsky.feed.post/post1'
+  const like = {
+    ...makeNotification({reason: 'like', indexedAt: '2026-10-09T11:57:00Z'}),
+    reasonSubject: subject,
+  } as Notification
+  const newerLike = {
+    ...like,
+    author: {...like.author, did: 'did:plc:another'},
+    indexedAt: '2026-10-09T11:59:00Z',
+  } as Notification
+  const reply = makeNotification({
+    reason: 'reply',
+    indexedAt: '2026-10-09T11:55:00Z',
+  })
+  const items = [like, newerLike, reply]
+
+  it('groups reactions to one post and prioritizes conversations on request', () => {
+    expect(
+      sidebarRows(items, 'all', 'conversations').map(row => row.item),
+    ).toEqual([reply, newerLike])
+    const recent = sidebarRows(items, 'all', 'recent')
+    expect(recent[0].actors.size).toBe(2)
+    expect(sidebarTarget(recent[0].item)).toBe(
+      '/profile/did:plc:owner/post/post1',
+    )
+    expect(sidebarRows(items, 'reactions', 'recent')).toHaveLength(1)
+  })
+
+  it('clears all categories through the cutoff and keeps later arrivals', () => {
+    const check = {...summarizeUnreadCheck(items, REQUESTED_AT), preview: items}
+    const seen = markUnreadCheckSeen(check, Date.parse(like.indexedAt))
+    expect(seen?.preview).toEqual([newerLike])
+    expect(markUnreadCheckSeen(check, REQUESTED_AT)?.preview).toEqual([])
+  })
+})
 
 describe('summarizeUnreadCheck', () => {
   it('finds the newest unread notification for each grouped feed', () => {

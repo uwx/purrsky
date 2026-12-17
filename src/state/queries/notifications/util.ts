@@ -87,7 +87,13 @@ export function markUnreadCheckSeen(
       newestUnreadAt[feed] = undefined
     }
   }
-  return {...check, newestUnreadAt}
+  return {
+    ...check,
+    newestUnreadAt,
+    ...(check.preview && {
+      preview: check.preview.filter(item => Date.parse(item.indexedAt) > seenAt),
+    }),
+  }
 }
 
 export function shouldFilterNotif(

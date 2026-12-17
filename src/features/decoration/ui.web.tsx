@@ -134,7 +134,14 @@ function StickerLayer({
     <div className="ce-layer" aria-hidden={!change || undefined}>
       {value.stickers.map((s, i) => {
         const style = {left: s.x + '%', top: s.y + '%'}
-        const image = <img src={imageUrl(s.id)} alt="" draggable={false} />
+        const image = (
+          <img
+            src={imageUrl(s.id)}
+            data-motion={s.motion}
+            alt=""
+            draggable={false}
+          />
+        )
         if (!change)
           return (
             <span className="ce-stamp" style={style} key={i}>
@@ -377,15 +384,35 @@ export function Tools({
           <div className="ce-pack">
             {l`Web relics`}
             {w.selected !== null && v.stickers[w.selected] && (
-              <button
-                type="button"
-                onClick={() => {
-                  update({
-                    ...v,
-                    stickers: v.stickers.filter((_, i) => i !== w.selected),
-                  })
-                  w.select(null)
-                }}>{l`Remove selected`}</button>
+              <div className="ce-selected-tools">
+                <select
+                  aria-label={l`Sticker motion`}
+                  value={v.stickers[w.selected].motion ?? ''}
+                  onChange={e => {
+                    const motion = e.currentTarget.value as 'bob' | 'tilt' | ''
+                    update({
+                      ...v,
+                      stickers: v.stickers.map((s, i) =>
+                        i === w.selected
+                          ? {...s, motion: motion || undefined}
+                          : s,
+                      ),
+                    })
+                  }}>
+                  <option value="">{l`Still`}</option>
+                  <option value="bob">{l`Bob`}</option>
+                  <option value="tilt">{l`Tilt`}</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    update({
+                      ...v,
+                      stickers: v.stickers.filter((_, i) => i !== w.selected),
+                    })
+                    w.select(null)
+                  }}>{l`Remove selected`}</button>
+              </div>
             )}
           </div>
           <div className="ce-sheet">
@@ -441,8 +468,17 @@ export function Tools({
                 {label}
               </button>
             ))}
-            <label className="ce-custom">
-              {l`Solid color`}{' '}
+            <div className="ce-custom">
+              <button
+                type="button"
+                aria-pressed={v.background?.startsWith('#') ?? false}
+                onClick={() => {
+                  update({
+                    ...v,
+                    background: colorFor(v.background) ?? '#32264f',
+                  })
+                  w.setMode('design')
+                }}>{l`Solid color`}</button>
               <input
                 type="color"
                 aria-label={l`Solid background color`}
@@ -452,7 +488,7 @@ export function Tools({
                   w.setMode('design')
                 }}
               />
-            </label>
+            </div>
           </div>
           <label>
             {l`Typeface`}{' '}

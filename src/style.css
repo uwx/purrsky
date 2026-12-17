@@ -869,3 +869,37 @@ button.ce-stamp[aria-pressed='true'] {
     animation: none;
   }
 }
+
+.ce-selected-tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ce-custom {
+  padding: 0 4px 0 0;
+  gap: 3px;
+}
+.ce-custom button {
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ce-stamp img[data-motion='bob'] {
+    animation: ce-bob 2s ease-in-out infinite alternate;
+  }
+  .ce-stamp img[data-motion='tilt'] {
+    animation: ce-tilt 2.3s ease-in-out infinite alternate;
+  }
+}
+@keyframes ce-bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@keyframes ce-tilt {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}

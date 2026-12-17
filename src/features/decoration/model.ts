@@ -30,7 +30,14 @@ const schema = z.object({
   background: background.optional(),
   font: z.enum(['storybook', 'terminal']).optional(),
   stickers: z
-    .array(z.object({id: z.enum(stickerIds), x: coordinate, y: coordinate}))
+    .array(
+      z.object({
+        id: z.enum(stickerIds),
+        x: coordinate,
+        y: coordinate,
+        motion: z.enum(['bob', 'tilt']).optional(),
+      }),
+    )
     .max(12),
   tags: z.boolean().optional(),
   ranges: z.array(range).max(100).optional(),

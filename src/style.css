@@ -821,7 +821,26 @@ button.ce-stamp[aria-pressed='true'] {
 .ce-preview small {
   opacity: 0.77;
 }
+.ce-options label,
+.ce-colors > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ce-options input[type='color'] {
+  width: 28px;
+  height: 23px;
+  padding: 0;
+  cursor: pointer;
+}
+.ce-options input[type='range'] {
+  width: 75px;
+}
+.ce-styles > .ce-options {
+  width: 100%;
+}
 .ce-actions {
+  color: var(--ce-icons, inherit);
   margin: 5px 16px 0 68px;
   display: flex;
   align-items: center;
@@ -840,11 +859,11 @@ button.ce-stamp[aria-pressed='true'] {
 .ce-draft[data-design='true']:has(.ce-stamp) .ce-body {
   padding-right: 10%;
 }
-.ce-feed-skin[style*='--ce-font'] [data-ce-body],
-.ce-feed-skin[style*='--ce-font'] [data-ce-body] * {
+[data-ce-font],
+[data-ce-font] * {
   font-family: var(--ce-font) !important;
 }
-.ce-feed-skin[style*='--ce-ink'] [data-ce-body] {
+[data-ce-ink] {
   color: var(--ce-ink) !important;
 }
 .ce-sparkle {

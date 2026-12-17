@@ -12,7 +12,7 @@ import {
   type Piece,
   piecesOf,
 } from '#/lib/strings/formatting'
-import {effectText, useEffects} from '#/features/decoration/ui'
+import {effectText, useDecoration} from '#/features/decoration/ui'
 import {isRTLText} from '#/lib/strings/text-direction'
 import {parseLinkableUrl, toShortUrl} from '#/lib/strings/url-helpers'
 import {
@@ -149,9 +149,22 @@ export function RichText({
   }>()
   const {facets} = richText
   const text = htmlSegments ? segmentsToText(htmlSegments) : richText.text
-  const effects = useEffects()
-  const ranges = decoratedBody ? effects : undefined
-  const dataset = decoratedBody ? {...WORD_WRAP, ceBody: 1} : WORD_WRAP
+  const design = useDecoration()
+  const ranges = decoratedBody ? design?.ranges : undefined
+  const dataset = decoratedBody
+    ? {
+        ...WORD_WRAP,
+        ceBody: 1,
+        ceFont: design?.font ? 1 : undefined,
+        ceInk:
+          design?.textColor ||
+          design?.background ||
+          design?.gradient ||
+          design?.gradientPreset
+            ? 1
+            : undefined,
+      }
+    : WORD_WRAP
   const blocks = htmlSegments ? [] : codeBlocksIn(text)
   const emojiOnly = !htmlSegments && isOnlyEmojiRichText(richText)
   const fontSize =

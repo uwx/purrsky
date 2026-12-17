@@ -7,6 +7,8 @@ import {
 } from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {RichText} from '#/components/RichText'
+import {PostSkin} from '#/features/decoration/ui'
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {usePostQuery} from '#/state/queries/post'
@@ -150,78 +152,91 @@ export function PostSubjectPreview({
   }
 
   return (
-    <View testID="moderationInboxPostPreview" style={[a.gap_sm]}>
-      <Text emoji style={[a.text_md, a.font_semi_bold]}>
-        {title}
-      </Text>
-      {isLoading ? (
-        <Loader size="md" />
-      ) : record && ((post && moderation) || canUseSnapshot) ? (
-        <>
-          {post && moderation ? (
-            <ContentHider modui={moderation.ui('contentView')}>
-              <PostAlerts
-                post={post}
-                modui={moderation.ui('contentView')}
-                style={[a.pb_xs]}
-              />
-              {text}
-            </ContentHider>
-          ) : (
-            text
-          )}
-          {cidMatch === 'embed' ? (
-            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-              <Trans>Current version of post</Trans>
-            </Text>
-          ) : isEdited ? (
-            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-              {isOwnPost ? (
-                <Trans>You edited this post after it was reported</Trans>
-              ) : (
-                <Trans>Post was edited after you reported it</Trans>
-              )}
-            </Text>
-          ) : null}
-          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-            <Trans>
-              Posted{' '}
-              {i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})}
-            </Trans>
-          </Text>
-          {canOpenPost ? (
-            <View style={[a.align_start]}>
-              <Link
-                testID="moderationInboxOpenPost"
-                to={{
-                  screen: 'PostThread',
-                  params: {name: uri.host, rkey: uri.rkey},
-                }}
-                label={l`Open post`}
-                size="tiny"
-                color="secondary">
-                <ButtonText>
-                  <Trans>Open post</Trans>
-                </ButtonText>
-              </Link>
-            </View>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <Text style={[a.text_md]}>
-            <Trans>Post unavailable</Trans>
-          </Text>
-          {record ? (
+    <PostSkin
+      key={post?.uri}
+      record={record}
+      moderation={canOpenPost ? moderation : undefined}>
+      <View testID="moderationInboxPostPreview" style={[a.gap_sm]}>
+        <Text emoji style={[a.text_md, a.font_semi_bold]}>
+          {title}
+        </Text>
+        {isLoading ? (
+          <Loader size="md" />
+        ) : record && ((post && moderation) || canUseSnapshot) ? (
+          <>
+            {post && moderation ? (
+              <ContentHider modui={moderation.ui('contentView')}>
+                <PostAlerts
+                  post={post}
+                  modui={moderation.ui('contentView')}
+                  style={[a.pb_xs]}
+                />
+                {record.text && (
+                  <RichText
+                    decoratedBody
+                    disableLinks
+                    numberOfLines={2}
+                    style={[a.text_md]}
+                    value={record.text}
+                  />
+                )}
+              </ContentHider>
+            ) : (
+              text
+            )}
+            {cidMatch === 'embed' ? (
+              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                <Trans>Current version of post</Trans>
+              </Text>
+            ) : isEdited ? (
+              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                {isOwnPost ? (
+                  <Trans>You edited this post after it was reported</Trans>
+                ) : (
+                  <Trans>Post was edited after you reported it</Trans>
+                )}
+              </Text>
+            ) : null}
             <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
               <Trans>
                 Posted{' '}
                 {i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})}
               </Trans>
             </Text>
-          ) : null}
-        </>
-      )}
-    </View>
+            {canOpenPost ? (
+              <View style={[a.align_start]}>
+                <Link
+                  testID="moderationInboxOpenPost"
+                  to={{
+                    screen: 'PostThread',
+                    params: {name: uri.host, rkey: uri.rkey},
+                  }}
+                  label={l`Open post`}
+                  size="tiny"
+                  color="secondary">
+                  <ButtonText>
+                    <Trans>Open post</Trans>
+                  </ButtonText>
+                </Link>
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Text style={[a.text_md]}>
+              <Trans>Post unavailable</Trans>
+            </Text>
+            {record ? (
+              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                <Trans>
+                  Posted{' '}
+                  {i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})}
+                </Trans>
+              </Text>
+            ) : null}
+          </>
+        )}
+      </View>
+    </PostSkin>
   )
 }

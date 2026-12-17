@@ -15,9 +15,27 @@ test('a solid background and a patterned preset are distinct', () => {
   expect(darkInk('#000000')).toBe(false)
   expect(darkInk('#ffffff')).toBe(true)
 })
+test.each([
+  {textColor: '#ccffaa'},
+  {iconColor: '#eeeeff'},
+  {borderColor: '#ff0000'},
+  {gradientPreset: 'sunset'},
+  {gradient: {from: '#111111', to: '#225566', angle: 45}},
+])('independent style fields survive publishing and reading', fields => {
+  const design = {...empty, ...fields}
+  expect(readDecoration({[collection]: snapshot(design, '', '')})).toEqual(
+    design,
+  )
+})
 test('untrusted post metadata cannot supply a URL, arbitrary CSS or unbounded stickers', () => {
   for (const bad of [
     {background: 'url(x)'},
+    {gradient: {from: '#eeeeee', to: 'url(x)', angle: 90}},
+    {gradient: {from: '#eeeeee', to: '#ffffff', angle: 361}},
+    {textColor: 'inherit'},
+    {iconColor: 'url(x)'},
+    {borderColor: 'blue'},
+    {gradientPreset: 'other'},
     {stickers: [{id: 'https://x', x: 1, y: 1}]},
     {stickers: [{id: 'spark', x: 101, y: 1}]},
     {version: 2},

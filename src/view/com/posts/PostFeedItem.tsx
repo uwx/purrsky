@@ -187,9 +187,7 @@ export function PostFeedItem({
     return (
       <ReportDialogMetadataContext.Provider key={postShadowed.uri}>
         <FeedItemProvider value={feedItem}>
-          <PostSkin
-            record={post.record}
-            hidden={!!moderation.ui('contentList').blurs.length}>
+          <PostSkin record={post.record} moderation={moderation}>
             <FeedItemInner
               post={postShadowed}
               record={displayRecord}
@@ -281,6 +279,7 @@ let FeedItemInner = ({
       replyTo: {
         uri: post.uri,
         cid: post.cid,
+        record,
         text: record.text || '',
         author: post.author,
         embed: post.embed,

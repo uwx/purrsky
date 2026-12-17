@@ -5,6 +5,8 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {PostSkin} from '#/features/decoration/ui'
+import {RichText} from '#/components/RichText'
 import {getAuthorPrimaryName} from '#/lib/strings/display-names'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {type ComposerOptsPostRef} from '#/state/shell/composer'
@@ -19,6 +21,16 @@ import * as bsky from '#/types/bsky'
 import {parseEmbed} from '#/types/bsky/post'
 
 export function ComposerReplyTo({replyTo}: {replyTo: ComposerOptsPostRef}) {
+  return (
+    <PostSkin
+      key={replyTo.uri}
+      record={replyTo.record}
+      moderation={replyTo.moderation}>
+      <ReplyPreview replyTo={replyTo} />
+    </PostSkin>
+  )
+}
+function ReplyPreview({replyTo}: {replyTo: ComposerOptsPostRef}) {
   const t = useTheme()
   const {_} = useLingui()
   const hideDisplayNames = useHideDisplayNames()
@@ -123,12 +135,13 @@ export function ComposerReplyTo({replyTo}: {replyTo: ComposerOptsPostRef}) {
         </View>
         <View style={[a.flex_row, a.gap_md]}>
           <View style={[a.flex_1, a.flex_grow]}>
-            <Text
+            <RichText
+              decoratedBody
+              disableLinks
+              value={replyTo.text}
               style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}
               numberOfLines={!showFull ? 6 : undefined}
-              emoji>
-              {replyTo.text}
-            </Text>
+            />
           </View>
           {images && !replyTo.moderation?.ui('contentMedia').blur && (
             <ComposerReplyToImages images={images} totalNumber={totalNumber} />

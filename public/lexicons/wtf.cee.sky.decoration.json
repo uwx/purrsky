@@ -45,6 +45,33 @@
           "maxLength": 7,
           "description": "nebula, mint, apricot, or a solid #RRGGBB color."
         },
+        "textColor": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "Post text color in #RRGGBB."
+        },
+        "iconColor": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "Inactive post action color in #RRGGBB."
+        },
+        "borderColor": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "Row border color in #RRGGBB."
+        },
+        "gradientPreset": {
+          "type": "string",
+          "enum": [
+            "aurora",
+            "sunset",
+            "chrome"
+          ]
+        },
+        "gradient": {
+          "type": "ref",
+          "ref": "#gradient"
+        },
         "font": {
           "type": "string",
           "enum": [
@@ -67,6 +94,29 @@
             "type": "ref",
             "ref": "#range"
           }
+        }
+      }
+    },
+    "gradient": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "angle"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "maxLength": 7
+        },
+        "to": {
+          "type": "string",
+          "maxLength": 7
+        },
+        "angle": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
         }
       }
     },

@@ -5,6 +5,7 @@ import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {useQueryClient} from '@tanstack/react-query'
 
+import {PostSkin} from '#/features/decoration/ui'
 import {MAX_POST_LINES} from '#/lib/constants'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {makeProfileLink} from '#/lib/routes/links'
@@ -89,17 +90,19 @@ export function Post({
   if (record && richText && moderation) {
     return (
       <ReportDialogMetadataContext.Provider key={postShadowed.uri}>
-        <PostInner
-          post={postShadowed}
-          record={record}
-          richText={richText}
-          moderation={moderation}
-          showReplyLine={showReplyLine}
-          hideTopBorder={hideTopBorder}
-          hideQuoteEmbedUri={hideQuoteEmbedUri}
-          style={style}
-          onBeforePress={onBeforePress}
-        />
+        <PostSkin record={record} moderation={moderation}>
+          <PostInner
+            post={postShadowed}
+            record={record}
+            richText={richText}
+            moderation={moderation}
+            showReplyLine={showReplyLine}
+            hideTopBorder={hideTopBorder}
+            hideQuoteEmbedUri={hideQuoteEmbedUri}
+            style={style}
+            onBeforePress={onBeforePress}
+          />
+        </PostSkin>
       </ReportDialogMetadataContext.Provider>
     )
   }
@@ -150,6 +153,7 @@ function PostInner({
       replyTo: {
         uri: post.uri,
         cid: post.cid,
+        record,
         text: record.text,
         author: post.author,
         embed: post.embed,
@@ -253,6 +257,7 @@ function PostInner({
               {htmlSegments?.length || richText.text ? (
                 <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
                   <RichText
+                    decoratedBody
                     enableTags
                     testID="postText"
                     value={richText}

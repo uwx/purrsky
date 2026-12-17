@@ -221,6 +221,7 @@ export function PostThread({
       replyTo: {
         uri: anchor.uri,
         cid: post.cid,
+        record: post.record,
         text: post.record.text,
         author: post.author,
         embed: post.embed,

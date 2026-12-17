@@ -1,3 +1,4 @@
+import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {type PropsWithChildren} from 'react'
 import {
   type PostDraft,
@@ -32,10 +33,13 @@ export function Tools(_props: ToolsProps) {
 }
 export function PostSkin({
   children,
-}: PropsWithChildren<{record: unknown; hidden: boolean}>) {
+}: PropsWithChildren<{
+  record: unknown
+  moderation: ModerationDecision | undefined
+}>) {
   return children
 }
-export function useEffects(): Decoration['ranges'] {
+export function useDecoration(): Decoration | undefined {
   return undefined
 }
 export function effectText(

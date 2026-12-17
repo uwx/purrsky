@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {LayoutAnimation, View} from 'react-native'
+import {PostSkin} from '#/features/decoration/ui'
 import {AtUri} from '@atproto/syntax'
 import {moderatePost} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
@@ -233,54 +234,61 @@ function MessageInputPostEmbed({
       }
 
       return (
-        <View
-          style={[
-            a.flex_1,
-            t.atoms.border_contrast_high,
-            a.rounded_md,
-            shapePreference === 'sharp' && SHARP_CORNERS,
-            a.border,
-            a.p_sm,
-            a.mt_sm,
-            a.mx_sm,
-          ]}>
-          <View style={[a.flex_1, a.flex_row, a.gap_sm]}>
-            <PostMeta
-              showAvatar
-              author={post.author}
-              moderation={moderation}
-              timestamp={post.indexedAt}
-              postHref={itemHref}
-              postUri={post.uri}
-              linkDisabled
-            />
-            <Button
-              label={l`Remove embed`}
-              onPress={onRemove}
-              style={[a.px_2xs, {transform: [{translateY: -2}]}]}
-              hitSlop={HITSLOP_20}>
-              <XIcon size="xs" style={t.atoms.text_contrast_high} />
-            </Button>
-          </View>
-          <ContentHider modui={moderation.ui('contentView')}>
-            <PostAlerts
-              post={post}
-              modui={moderation.ui('contentView')}
-              style={a.py_xs}
-            />
-            {rt.text && (
-              <RichText
-                enableTags
-                testID="postText"
-                value={rt}
-                style={[a.text_sm, t.atoms.text_contrast_high]}
-                authorHandle={post.author.handle}
-                numberOfLines={3}
+        <PostSkin
+          key={post.uri}
+          record={record}
+          moderation={moderation}>
+          <View
+            style={[
+              a.flex_1,
+              t.atoms.border_contrast_high,
+              a.rounded_md,
+              shapePreference === 'sharp' && SHARP_CORNERS,
+              a.border,
+              a.p_sm,
+              a.mt_sm,
+              a.mx_sm,
+            ]}>
+            <View style={[a.flex_1, a.flex_row, a.gap_sm]}>
+              <PostMeta
+                showAvatar
+                author={post.author}
+                moderation={moderation}
+                timestamp={post.indexedAt}
+                postHref={itemHref}
+                postUri={post.uri}
+                key={post.uri}
+                linkDisabled
               />
-            )}
-            <MediaPreview.Embed embed={post.embed} style={a.mt_sm} />
-          </ContentHider>
-        </View>
+              <Button
+                label={l`Remove embed`}
+                onPress={onRemove}
+                style={[a.px_2xs, {transform: [{translateY: -2}]}]}
+                hitSlop={HITSLOP_20}>
+                <XIcon size="xs" style={t.atoms.text_contrast_high} />
+              </Button>
+            </View>
+            <ContentHider modui={moderation.ui('contentView')}>
+              <PostAlerts
+                post={post}
+                modui={moderation.ui('contentView')}
+                style={a.py_xs}
+              />
+              {rt.text && (
+                <RichText
+                  decoratedBody
+                  enableTags
+                  testID="postText"
+                  value={rt}
+                  style={[a.text_sm, t.atoms.text_contrast_high]}
+                  authorHandle={post.author.handle}
+                  numberOfLines={3}
+                />
+              )}
+              <MediaPreview.Embed embed={post.embed} style={a.mt_sm} />
+            </ContentHider>
+          </View>
+        </PostSkin>
       )
     }
   }

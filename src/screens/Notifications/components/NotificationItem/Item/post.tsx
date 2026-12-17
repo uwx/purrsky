@@ -4,6 +4,7 @@ import {moderatePost} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {PostSkin} from '#/features/decoration/ui'
 import {MAX_POST_LINES} from '#/lib/constants'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {makeProfileLink} from '#/lib/routes/links'
@@ -274,6 +275,18 @@ function ReplyContextPost({
  * renders as it does in a feed. Long text is cut short with a "Show more"
  * button, as in feeds.
  */
+export function NotificationPostSkin({
+  post,
+  children,
+}: React.PropsWithChildren<{post: PostView}>) {
+  const opts = useModerationOpts()
+  const moderation = opts ? moderatePost(post, opts) : undefined
+  return (
+    <PostSkin key={post.uri} record={post.record} moderation={moderation}>
+      {children}
+    </PostSkin>
+  )
+}
 export function PostBody({post}: {post: PostView}) {
   const moderationOpts = useModerationOpts()
   const record = bsky.isType(app.bsky.feed.post, post.record)
@@ -315,6 +328,7 @@ export function PostBody({post}: {post: PostView}) {
         // Keeps "Show more" right under the text, without the hider's gap
         <View>
           <RichText
+            decoratedBody
             enableTags
             value={richText}
             authorHandle={post.author.handle}
@@ -415,6 +429,7 @@ function PostActionsInner({
       replyTo: {
         uri: post.uri,
         cid: post.cid,
+        record,
         text: record.text,
         author: post.author,
         embed: post.embed,

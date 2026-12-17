@@ -14,10 +14,13 @@ export const presetColors = {
   mint: '#c6f1d2',
   apricot: '#ffd3ad',
 }
-const background = z.union([
-  z.enum(['nebula', 'mint', 'apricot']),
-  z.string().regex(/^#[0-9a-f]{6}$/i),
-])
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i)
+const gradient = z.object({
+  from: hex,
+  to: hex,
+  angle: z.number().int().min(0).max(360),
+})
+const background = z.union([z.enum(['nebula', 'mint', 'apricot']), hex])
 const coordinate = z.number().int().min(0).max(100)
 const effect = z.enum(['wiggle', 'sparkle'])
 const range = z.object({
@@ -28,6 +31,11 @@ const range = z.object({
 const schema = z.object({
   version: z.literal(1),
   background: background.optional(),
+  gradient: gradient.optional(),
+  gradientPreset: z.enum(['aurora', 'sunset', 'chrome']).optional(),
+  textColor: hex.optional(),
+  iconColor: hex.optional(),
+  borderColor: hex.optional(),
   font: z.enum(['storybook', 'terminal']).optional(),
   stickers: z
     .array(
@@ -56,7 +64,16 @@ export function readDecoration(record: unknown) {
 export function hasDecoration(d: Decoration | undefined) {
   return !!(
     d &&
-    (d.background || d.font || d.stickers.length || d.tags || d.ranges?.length)
+    (d.gradientPreset ||
+      d.gradient ||
+      d.textColor ||
+      d.iconColor ||
+      d.borderColor ||
+      d.background ||
+      d.font ||
+      d.stickers.length ||
+      d.tags ||
+      d.ranges?.length)
   )
 }
 

@@ -12,6 +12,7 @@ import {
   type CSSProperties,
   type PropsWithChildren,
 } from 'react'
+import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
 import {Context as AlfContext} from '#/alf'
 import {
@@ -204,28 +205,85 @@ function StickerLayer({
     </div>
   )
 }
-function surface(value: Decoration): CSSProperties {
-  const color = colorFor(value.background)
+const gradients = {
+  aurora: {
+    base: '#123645',
+    image:
+      'radial-gradient(ellipse at top right, #14765d, transparent 65%), linear-gradient(120deg, #171936, #124339)',
+  },
+  sunset: {
+    base: '#f9a784',
+    image: 'linear-gradient(115deg, #ffe3a3, #ffac92 55%, #ed9ac0)',
+  },
+  chrome: {
+    base: '#b3c5df',
+    image:
+      'linear-gradient(173deg, #e9f4ff, #a1b8d6 43%, #819ab7 49%, #e5f5ff 51%, #a8b9d3)',
+  },
+}
+const firstGradient = {from: '#261945', to: '#16635b', angle: 120}
+function backgroundStyle(value: Decoration) {
+  const g = value.gradient
+  if (value.gradientPreset) {
+    const preset = gradients[value.gradientPreset]
+    return {backgroundColor: preset.base, backgroundImage: preset.image}
+  }
+  if (!g) return {backgroundColor: colorFor(value.background)}
   return {
-    backgroundColor: color,
-    '--ce-ink': color ? (darkInk(color) ? '#10151b' : '#fff') : undefined,
+    backgroundColor: g.from,
+    backgroundImage: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})`,
+  }
+}
+function surface(value: Decoration): CSSProperties {
+  const background = backgroundStyle(value)
+  const color = background.backgroundColor
+  return {
+    ...background,
+    border: value.borderColor ? `2px solid ${value.borderColor}` : undefined,
+    '--ce-icons': value.iconColor,
+    '--ce-ink':
+      value.textColor ??
+      (color ? (darkInk(color) ? '#10151b' : '#fff') : undefined),
     '--ce-font': value.font ? fonts[value.font] : undefined,
-  } as CSSProperties
+  } as CSSProperties & Record<`--ce-${string}`, string | undefined>
 }
 function patterned(d: Decoration) {
-  return !!d.background && Object.hasOwn(presetColors, d.background)
+  return (
+    !d.gradientPreset &&
+    !d.gradient &&
+    !!d.background &&
+    Object.hasOwn(presetColors, d.background)
+  )
 }
 export function PostSkin({
   record,
-  hidden,
+  moderation,
   children,
-}: PropsWithChildren<{record: unknown; hidden: boolean}>) {
+}: PropsWithChildren<{
+  record: unknown
+  moderation: ModerationDecision | undefined
+}>) {
   const [plain, setPlain] = useState(false),
     alf = useContext(AlfContext),
     {t: l} = useLingui()
-  const value = !hidden ? readDecoration(record) : undefined
-  if (!value) return children
-  const color = colorFor(value.background),
+  const design = readDecoration(record)
+  const value =
+    design &&
+    moderation &&
+    !moderation.ui('contentList').blur &&
+    !moderation.ui('contentView').blur
+      ? design
+      : undefined
+  const enclosing = useContext(DecorationContext)
+  if (!value)
+    return enclosing ? (
+      <DecorationContext.Provider value={undefined}>
+        {children}
+      </DecorationContext.Provider>
+    ) : (
+      children
+    )
+  const color = backgroundStyle(value).backgroundColor,
     theme = color && darkInk(color) ? 'light' : 'dark'
   return (
     <div
@@ -247,7 +305,11 @@ export function PostSkin({
         className="ce-reader-toggle"
         type="button"
         aria-pressed={plain}
-        onClick={() => setPlain(!plain)}>
+        onClick={event => {
+          event.preventDefault()
+          event.stopPropagation()
+          setPlain(!plain)
+        }}>
         {plain ? l`Show decorations` : l`Show plain post`}
       </button>
     </div>
@@ -256,8 +318,8 @@ export function PostSkin({
 export const DecorationContext = createContext<Decoration | undefined>(
   undefined,
 )
-export function useEffects() {
-  return useContext(DecorationContext)?.ranges
+export function useDecoration() {
+  return useContext(DecorationContext)
 }
 export function DraftCanvas({
   post,
@@ -348,6 +410,11 @@ export function Tools({
       value: hasDecoration(value) ? value : undefined,
     })
   }
+  function styleChange(change: Partial<Decoration>) {
+    update({...v, ...change})
+    w.setMode('design')
+  }
+  const customGradient = v.gradient ?? firstGradient
   const tabs = {stickers: l`Stickers`, style: l`Style`, tags: l`Tags`}
   const modes = {write: l`Write`, design: l`Ceesky`, plain: l`Other clients`}
   return (
@@ -459,9 +526,18 @@ export function Tools({
               <button
                 type="button"
                 key={key}
-                aria-pressed={(v.background ?? '') === key}
+                aria-pressed={
+                  !v.gradientPreset &&
+                  !v.gradient &&
+                  (v.background ?? '') === key
+                }
                 onClick={() => {
-                  update({...v, background: key || undefined})
+                  update({
+                    ...v,
+                    gradientPreset: undefined,
+                    gradient: undefined,
+                    background: key || undefined,
+                  })
                   w.setMode('design')
                 }}>
                 <i style={{background: key ? presetColors[key] : undefined}} />
@@ -471,10 +547,16 @@ export function Tools({
             <div className="ce-custom">
               <button
                 type="button"
-                aria-pressed={v.background?.startsWith('#') ?? false}
+                aria-pressed={
+                  !v.gradientPreset &&
+                  !v.gradient &&
+                  (v.background?.startsWith('#') ?? false)
+                }
                 onClick={() => {
                   update({
                     ...v,
+                    gradientPreset: undefined,
+                    gradient: undefined,
                     background: colorFor(v.background) ?? '#32264f',
                   })
                   w.setMode('design')
@@ -484,11 +566,122 @@ export function Tools({
                 aria-label={l`Solid background color`}
                 value={colorFor(v.background) ?? '#32264f'}
                 onChange={e => {
-                  update({...v, background: e.currentTarget.value})
+                  update({
+                    ...v,
+                    gradientPreset: undefined,
+                    gradient: undefined,
+                    background: e.currentTarget.value,
+                  })
                   w.setMode('design')
                 }}
               />
             </div>
+          </div>
+          <div className="ce-options" role="group" aria-label={l`Gradients`}>
+            {(
+              [
+                ['aurora', l`Aurora`],
+                ['sunset', l`Sunset`],
+                ['chrome', l`Chrome`],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={v.gradientPreset === key}
+                onClick={() =>
+                  styleChange({
+                    background: undefined,
+                    gradient: undefined,
+                    gradientPreset: key,
+                  })
+                }>
+                <i style={{backgroundImage: gradients[key].image}} />
+                {label}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-pressed={typeof v.gradient === 'object'}
+              onClick={() =>
+                styleChange({
+                  background: undefined,
+                  gradientPreset: undefined,
+                  gradient: customGradient,
+                })
+              }>{l`Custom gradient`}</button>
+          </div>
+          {typeof v.gradient === 'object' && (
+            <div className="ce-options">
+              {(
+                [
+                  ['from', l`Start color`],
+                  ['to', l`End color`],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    type="color"
+                    value={customGradient[key]}
+                    onChange={e =>
+                      styleChange({
+                        gradient: {
+                          ...customGradient,
+                          [key]: e.currentTarget.value,
+                        },
+                      })
+                    }
+                  />
+                </label>
+              ))}
+              <label>
+                {l`Angle`}{' '}
+                <input
+                  type="range"
+                  min={0}
+                  max={360}
+                  value={customGradient.angle}
+                  onChange={e =>
+                    styleChange({
+                      gradient: {
+                        ...customGradient,
+                        angle: e.currentTarget.valueAsNumber,
+                      },
+                    })
+                  }
+                />{' '}
+                {customGradient.angle}°
+              </label>
+            </div>
+          )}
+          <div className="ce-options ce-colors">
+            {(
+              [
+                ['textColor', l`Text color`, '#ffffff'],
+                ['iconColor', l`Icon color`, '#9db4c7'],
+                ['borderColor', l`Border color`, '#7098a2'],
+              ] as const
+            ).map(([key, label, fallback]) => (
+              <div key={key}>
+                <label>
+                  {label}
+                  <input
+                    type="color"
+                    value={v[key] ?? fallback}
+                    onChange={e => styleChange({[key]: e.currentTarget.value})}
+                  />
+                </label>
+                {v[key] && (
+                  <button
+                    type="button"
+                    aria-label={l`Reset ${label}`}
+                    onClick={() => styleChange({[key]: undefined})}>
+                    ×
+                  </button>
+                )}
+              </div>
+            ))}
           </div>
           <label>
             {l`Typeface`}{' '}

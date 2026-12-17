@@ -40,28 +40,30 @@ function PostReactionRow({
   const mediaBlurred = Item.usePostMediaBlurred(post)
 
   return (
-    <Item.GroupRoot
-      notification={notification}
-      href={makePostLink(post)}
-      label={label}
-      testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Icon glyph={glyph} />
-      <Item.Content>
-        <Item.AvatarRow />
-        {children}
-        <Item.PostPreview post={post} />
-        <Item.Timestamp date={notification.indexedAt} />
-      </Item.Content>
-      {hasThumbnails && (
-        <Item.Trailing>
-          <Item.InlineImages
-            embed={post.embed}
-            size={60}
-            blurred={mediaBlurred}
-          />
-        </Item.Trailing>
-      )}
-    </Item.GroupRoot>
+    <Item.NotificationPostSkin post={post}>
+      <Item.GroupRoot
+        notification={notification}
+        href={makePostLink(post)}
+        label={label}
+        testID={`notification-${notification.type}-${notification.id}`}>
+        <Item.Icon glyph={glyph} />
+        <Item.Content>
+          <Item.AvatarRow />
+          {children}
+          <Item.PostPreview post={post} />
+          <Item.Timestamp date={notification.indexedAt} />
+        </Item.Content>
+        {hasThumbnails && (
+          <Item.Trailing>
+            <Item.InlineImages
+              embed={post.embed}
+              size={60}
+              blurred={mediaBlurred}
+            />
+          </Item.Trailing>
+        )}
+      </Item.GroupRoot>
+    </Item.NotificationPostSkin>
   )
 }
 
@@ -307,29 +309,31 @@ function MultiPostRow({
   const mediaBlurred = Item.usePostMediaBlurred(post)
 
   return (
-    <Item.Root
-      href={href}
-      isRead={notification.isRead}
-      label={label}
-      testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Icon glyph={glyph} />
-      <Item.Content>
-        <Item.AvatarRow actor={actor} />
-        {children}
-        <Item.PostPreview post={post} />
-        <Item.Timestamp date={notification.indexedAt} />
-        <Item.ViewAllLink href={href} label={viewAllLabel} />
-      </Item.Content>
-      {hasThumbnails && (
-        <Item.Trailing>
-          <Item.InlineImages
-            embed={post.embed}
-            size={60}
-            blurred={mediaBlurred}
-          />
-        </Item.Trailing>
-      )}
-    </Item.Root>
+    <Item.NotificationPostSkin post={post}>
+      <Item.Root
+        href={href}
+        isRead={notification.isRead}
+        label={label}
+        testID={`notification-${notification.type}-${notification.id}`}>
+        <Item.Icon glyph={glyph} />
+        <Item.Content>
+          <Item.AvatarRow actor={actor} />
+          {children}
+          <Item.PostPreview post={post} />
+          <Item.Timestamp date={notification.indexedAt} />
+          <Item.ViewAllLink href={href} label={viewAllLabel} />
+        </Item.Content>
+        {hasThumbnails && (
+          <Item.Trailing>
+            <Item.InlineImages
+              embed={post.embed}
+              size={60}
+              blurred={mediaBlurred}
+            />
+          </Item.Trailing>
+        )}
+      </Item.Root>
+    </Item.NotificationPostSkin>
   )
 }
 
@@ -549,76 +553,78 @@ export function SubscribedPostNotification({
   const mediaBlurred = Item.usePostMediaBlurred(post)
 
   return (
-    <Item.GroupRoot
-      notification={notification}
-      href={href}
-      label={
-        second
-          ? l`New posts from ${name} and ${secondName}`
-          : others > 0
-            ? l`New posts from ${name} and ${plural(others, {
-                one: '# other',
-                other: '# others',
-              })}`
-            : replyParent
-              ? l`New reply from ${name}`
-              : l`New ${plural(count, {one: 'post', other: 'posts'})} from ${name}`
-      }
-      testID={`notification-${notification.type}-${notification.id}`}>
-      {isOneAuthor ? (
-        <Item.Avatar profile={actor} icon={ActivityIcon} tone="activity" />
-      ) : (
-        <Item.Icon glyph="activity" />
-      )}
-      <Item.Content>
-        {!isOneAuthor && <Item.AvatarRow />}
-        <Item.PrimaryText>
-          {second ? (
-            <Trans>
-              New posts from <Item.Name profile={actor} /> and{' '}
-              <Item.Name profile={second} />
-            </Trans>
-          ) : others > 0 ? (
-            <Trans>
-              New posts from <Item.Name profile={actor} /> and{' '}
-              <Item.Strong>
-                <Plural value={others} one="# other" other="# others" />
-              </Item.Strong>
-            </Trans>
-          ) : replyParent ? (
-            <Trans>
-              New reply from <Item.Name profile={actor} />
-            </Trans>
-          ) : (
-            <Trans>
-              New <Plural value={count} one="post" other="posts" /> from{' '}
-              <Item.Name profile={actor} />
-            </Trans>
-          )}
-        </Item.PrimaryText>
-        {replyParent && <Item.ReplyContext parent={replyParent} />}
-        <Item.PostPreview post={post} />
-        <Item.Timestamp date={notification.indexedAt} />
-        {!isOnePost && (
-          <Item.ViewAllLink
-            href={href}
-            label={
-              others > 0
-                ? l`View all new posts`
-                : l`View all new posts from ${name}`
-            }
-          />
+    <Item.NotificationPostSkin post={post}>
+      <Item.GroupRoot
+        notification={notification}
+        href={href}
+        label={
+          second
+            ? l`New posts from ${name} and ${secondName}`
+            : others > 0
+              ? l`New posts from ${name} and ${plural(others, {
+                  one: '# other',
+                  other: '# others',
+                })}`
+              : replyParent
+                ? l`New reply from ${name}`
+                : l`New ${plural(count, {one: 'post', other: 'posts'})} from ${name}`
+        }
+        testID={`notification-${notification.type}-${notification.id}`}>
+        {isOneAuthor ? (
+          <Item.Avatar profile={actor} icon={ActivityIcon} tone="activity" />
+        ) : (
+          <Item.Icon glyph="activity" />
         )}
-      </Item.Content>
-      {hasThumbnails && (
-        <Item.Trailing>
-          <Item.InlineImages
-            embed={post.embed}
-            size={60}
-            blurred={mediaBlurred}
-          />
-        </Item.Trailing>
-      )}
-    </Item.GroupRoot>
+        <Item.Content>
+          {!isOneAuthor && <Item.AvatarRow />}
+          <Item.PrimaryText>
+            {second ? (
+              <Trans>
+                New posts from <Item.Name profile={actor} /> and{' '}
+                <Item.Name profile={second} />
+              </Trans>
+            ) : others > 0 ? (
+              <Trans>
+                New posts from <Item.Name profile={actor} /> and{' '}
+                <Item.Strong>
+                  <Plural value={others} one="# other" other="# others" />
+                </Item.Strong>
+              </Trans>
+            ) : replyParent ? (
+              <Trans>
+                New reply from <Item.Name profile={actor} />
+              </Trans>
+            ) : (
+              <Trans>
+                New <Plural value={count} one="post" other="posts" /> from{' '}
+                <Item.Name profile={actor} />
+              </Trans>
+            )}
+          </Item.PrimaryText>
+          {replyParent && <Item.ReplyContext parent={replyParent} />}
+          <Item.PostPreview post={post} />
+          <Item.Timestamp date={notification.indexedAt} />
+          {!isOnePost && (
+            <Item.ViewAllLink
+              href={href}
+              label={
+                others > 0
+                  ? l`View all new posts`
+                  : l`View all new posts from ${name}`
+              }
+            />
+          )}
+        </Item.Content>
+        {hasThumbnails && (
+          <Item.Trailing>
+            <Item.InlineImages
+              embed={post.embed}
+              size={60}
+              blurred={mediaBlurred}
+            />
+          </Item.Trailing>
+        )}
+      </Item.GroupRoot>
+    </Item.NotificationPostSkin>
   )
 }

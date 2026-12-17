@@ -19,6 +19,7 @@ import {Repost_Stroke2_Corner2_Rounded as Repost} from '#/components/icons/Repos
 import {Link} from '#/components/Link'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import * as Hider from '#/components/moderation/Hider'
+import {PostSkin} from '#/features/decoration/ui'
 import {Text} from '#/components/Typography'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -113,6 +114,10 @@ export function VideoPostCard({
   )
 
   return (
+    <PostSkin
+      key={post.uri}
+      record={post.record}
+      moderation={mergedModui.blur ? undefined : moderation}>
     <Link
       accessibilityHint={l`Views video in immersive mode`}
       label={l`Video from ${author.handle}: ${text}`}
@@ -244,6 +249,7 @@ export function VideoPostCard({
         </Hider.Content>
       </Hider.Outer>
     </Link>
+    </PostSkin>
   )
 }
 
@@ -391,6 +397,10 @@ export function CompactVideoPostCard({
   const black = getBlackColor(t)
 
   return (
+    <PostSkin
+      key={post.uri}
+      record={post.record}
+      moderation={mergedModui.blur ? undefined : moderation}>
     <Link
       label={l`View video`}
       to={{
@@ -540,6 +550,7 @@ export function CompactVideoPostCard({
         </Hider.Content>
       </Hider.Outer>
     </Link>
+    </PostSkin>
   )
 }
 

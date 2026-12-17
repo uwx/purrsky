@@ -132,12 +132,7 @@ export function ThreadItemAnchor({
 
   return (
     <ReportDialogMetadataContext.Provider key={postShadow.uri}>
-      <PostSkin
-        record={item.value.post.record}
-        hidden={
-          !!item.moderation.ui('contentList').blurs.length ||
-          !!item.moderation.ui('contentView').blurs.length
-        }>
+      <PostSkin record={item.value.post.record} moderation={item.moderation}>
         <ThreadItemAnchorInner
           item={item}
           showViewCount={showViewCount}
@@ -367,6 +362,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
       replyTo: {
         uri: post.uri,
         cid: post.cid,
+        record,
         text: record.text,
         author: post.author,
         embed: post.embed,

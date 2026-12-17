@@ -44,6 +44,7 @@ function cancelPurge(id: number) {
 }
 
 export interface ComposerOptsPostRef {
+  record?: app.bsky.feed.post.Main
   uri: string
   cid: string
   text: string

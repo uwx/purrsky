@@ -1,6 +1,7 @@
 import {Fragment, useCallback, useMemo} from 'react'
 import {View} from 'react-native'
 import {type $Typed} from '@atproto/lex'
+import {PostSkin} from '#/features/decoration/ui'
 import {AtUri} from '@atproto/syntax'
 import {
   mergeModUIResults,
@@ -743,6 +744,7 @@ export function QuoteEmbed({
       ) : null}
       {htmlSegments?.length || richText?.text ? (
         <RichText
+          decoratedBody
           value={richText ?? ''}
           htmlSegments={htmlSegments}
           style={a.text_md}
@@ -809,7 +811,10 @@ export function QuoteEmbed({
           activeStyle={[a.p_md, a.pt_sm]}
           childContainerStyle={[a.pt_sm]}>
           {({active}) => (
-            <>
+            <PostSkin
+              key={quote.uri}
+              record={quote.record}
+              moderation={moderation}>
               {!active && !linkDisabled && (
                 <SubtleHover
                   native
@@ -846,7 +851,7 @@ export function QuoteEmbed({
                   {contents}
                 </Link>
               )}
-            </>
+            </PostSkin>
           )}
         </ContentHider>
       </View>

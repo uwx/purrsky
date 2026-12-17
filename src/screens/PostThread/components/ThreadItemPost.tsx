@@ -93,12 +93,7 @@ export function ThreadItemPost({
 
   return (
     <ReportDialogMetadataContext.Provider key={postShadow.uri}>
-      <PostSkin
-        record={item.value.post.record}
-        hidden={
-          !!item.moderation.ui('contentList').blurs.length ||
-          !!item.moderation.ui('contentView').blurs.length
-        }>
+      <PostSkin record={item.value.post.record} moderation={item.moderation}>
         <ThreadItemPostInner
           item={item}
           postShadow={postShadow}
@@ -308,6 +303,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
       replyTo: {
         uri: post.uri,
         cid: post.cid,
+        record,
         text: record.text,
         author: post.author,
         embed: post.embed,

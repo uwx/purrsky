@@ -422,6 +422,7 @@ module.exports = function (_config) {
         'expo-background-task',
         // edits expo-widgets' output, and mods run in reverse order
         './plugins/withTrendingWidget.js',
+        './plugins/withOnnxruntimePodMirror.js',
         [
           'expo-widgets',
           {

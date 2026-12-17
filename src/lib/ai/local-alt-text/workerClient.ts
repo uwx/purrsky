@@ -79,7 +79,17 @@ export function requestWorker(
   } = {},
 ): Promise<string> {
   const id = nextId++
-  const {promise, resolve, reject} = Promise.withResolvers<string>()
+  /*
+   * `Promise.withResolvers` is not available to this app's browser targets
+   * (Chrome 97, Safari 15.4), so the executor form is used and the resolvers
+   * are captured for the worker reply handlers.
+   */
+  let resolve: (text: string) => void = () => {}
+  let reject: (error: Error) => void = () => {}
+  const promise = new Promise<string>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
   pending.set(id, {resolve, reject, onProgress: options.onProgress})
   getWorker().postMessage({...request, id}, {transfer: options.transfer})
   return promise

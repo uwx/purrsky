@@ -746,6 +746,10 @@ button.ce-stamp[aria-pressed='true'] {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
+  max-height: min(210px, 28dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
 }
 .ce-sheet button {
   padding: 2px;

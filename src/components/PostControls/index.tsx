@@ -65,6 +65,11 @@ import {RepostButton} from './RepostButton'
 import {ShareMenuButton} from './ShareMenu'
 import {useAutoLikeAfterRepost} from './useAutoLikeAfterRepost'
 
+// Let the stat group wrap when long counts would overlap the next control.
+const statControlFlex = IS_WEB
+  ? ({flexGrow: 1, flexShrink: 0, flexBasis: 'auto'} as const)
+  : a.flex_1
+
 function PostControlsInner({
   big,
   post,
@@ -456,6 +461,7 @@ function PostControlsInner({
           a.align_center,
           !big && a.pt_2xs,
           a.gap_md,
+          IS_WEB && {flexWrap: 'wrap', rowGap: 2},
           style,
         ]}>
         {/*
@@ -463,10 +469,10 @@ function PostControlsInner({
           after them in the same capped row rather than becoming a fourth
           flex_1, which would squeeze all four.
         */}
-        <View style={[a.flex_row, a.flex_1, a.align_center, {maxWidth: 420}]}>
+        <View style={[a.flex_row, statControlFlex, a.align_center, {maxWidth: 420}]}>
           <View
             style={[
-              a.flex_1,
+              statControlFlex,
               a.align_start,
               {marginLeft: big ? -2 : -6},
               replyDisabled ? {opacity: 0.6} : undefined,
@@ -487,7 +493,7 @@ function PostControlsInner({
               renderReplyButton()
             )}
           </View>
-          <View style={[a.flex_1, a.align_start]}>
+          <View style={[statControlFlex, a.align_start]}>
             {hasAlternateAccounts && currentAccount ? (
               <EphemeralAccountSwitcherFromScope
                 selectedDid={currentAccount.did}
@@ -504,7 +510,7 @@ function PostControlsInner({
               renderRepostButton()
             )}
           </View>
-          <View style={[a.flex_1, a.align_start]}>
+          <View style={[statControlFlex, a.align_start]}>
             {hasAlternateAccounts && currentAccount ? (
               <EphemeralAccountSwitcherFromScope
                 selectedDid={currentAccount.did}
@@ -528,7 +534,12 @@ function PostControlsInner({
           />
         </View>
         <View
-          style={[a.flex_row, a.justify_end, secondaryControlSpacingStyles]}>
+          style={[
+            a.flex_row,
+            a.justify_end,
+            IS_WEB && a.ml_auto,
+            secondaryControlSpacingStyles,
+          ]}>
           {hasAlternateAccounts && currentAccount ? (
             <EphemeralAccountSwitcherFromScope
               selectedDid={currentAccount.did}

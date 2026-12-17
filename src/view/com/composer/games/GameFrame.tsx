@@ -1,10 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 
-import {
-  type GameEmbed as Game,
-  type GameKind,
-  getGameNativeSize,
-} from './utils'
+import {type GameKind} from '#/lib/games/kind'
+import {getGameNativeSize} from '#/lib/games/player'
 
 /**
  * The box a game plays in.
@@ -12,7 +9,7 @@ import {
  * Every kind gets the game's aspect ratio. Only VNDS runs at native size: its
  * engine does its own layout math against the game's resolution and goes wrong
  * if the window is larger, so the frame is scaled up around it. Ruffle and
- * CheerpJ lay out at whatever size they are given, so they fill the frame at
+ * TIC-80 lay out at whatever size they are given, so they fill the frame at
  * real pixels.
  */
 export function GameFrame({
@@ -24,7 +21,7 @@ export function GameFrame({
 }: {
   src: string
   title: string
-  game: Pick<Game, 'kind' | 'width' | 'height'>
+  game: {kind: GameKind; width?: number; height?: number}
   onLoad?: () => void
   iframeRef?: React.RefObject<HTMLIFrameElement | null>
 }) {

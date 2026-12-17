@@ -16,8 +16,8 @@ import {type LinkResolvers} from '#/lib/api/resolve'
 import {retry} from '#/lib/async/retry'
 import {withCreator} from '#/lib/at-card'
 import {IMAGE_SIZE_CONFIG_POSTS, MAX_TAGS} from '#/lib/constants'
+import {createGameDescription} from '#/lib/games/kind'
 import {makeProfileLink} from '#/lib/routes/links'
-import {IFRAME_HOST} from '#/lib/strings/embed-player'
 import {isNetworkError} from '#/lib/strings/errors'
 import {
   applyFacetSyntax,
@@ -43,19 +43,19 @@ import {
   type PostDraft,
   type ThreadDraft,
 } from '#/view/com/composer/state/composer'
-import {
-  createGameDescription,
-  GAME_FIELD,
-  getGameMimeType,
-  getGameUrl,
-} from '#/components/Post/Embed/GameEmbed/utils'
 import {APP_NAME, IS_IOS, IS_WEB} from '#/env'
 import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
 import {detectBluemojiFacets} from '#/features/bluemoji/util'
 import {makeEventUrl} from '#/features/events/url'
+import {buildGameTile} from '#/features/games/tile'
+import {
+  TILES_AVAILABLE,
+  TilesUnavailableError,
+} from '#/features/tiles/availability'
 import {tileCardLink} from '#/features/tiles/links'
 import {fetchTilesPaused, TilesPausedError} from '#/features/tiles/policy'
-import {type TileExternal} from '#/features/tiles/record'
+import {deleteTile, publishTile} from '#/features/tiles/publish'
+import {type TileExternal, type TileRef} from '#/features/tiles/record'
 import {topicTagOf} from '#/features/topics/tag'
 import {app, chat, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -183,6 +183,8 @@ type PostContext = {
    * can change, which would leave the link dead.
    */
   postUrl: string
+  /** A tile written for this post, to delete if the post write fails. */
+  onTileCreated?: (ref: TileRef) => void
 }
 
 export async function post(queryClient: QueryClient, opts: PostOpts) {
@@ -280,6 +282,7 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
   let eventPostRef: {uri: string; cid: string} | undefined
   let pollPostRef: {uri: string; cid: string} | undefined
   let createdPoll = false
+  const createdTiles: TileRef[] = []
 
   for (let i = 0; i < thread.posts.length; i++) {
     const draft = thread.posts[i]
@@ -299,6 +302,7 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
      */
     const postContext: PostContext = {
       postUrl: toShareUrl(makeProfileLink({did, handle: ''}, 'post', rkey)),
+      onTileCreated: ref => createdTiles.push(ref),
     }
 
     // Not awaited to avoid waterfalls.
@@ -484,6 +488,12 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
     // that did land still has its record.
     if (createdPoll && pollToWrite?.rkey && !isNetworkError(e)) {
       await deletePoll(opts.pdsClient, pollToWrite.rkey)
+    }
+    // And for a game's tile.
+    if (!isNetworkError(e)) {
+      for (const tile of createdTiles) {
+        await deleteTile(opts.pdsClient, tile)
+      }
     }
     if (isNetworkError(e)) {
       throw new Error(
@@ -913,13 +923,23 @@ async function resolveMedia(
   }
   if (embedDraft.media?.type === 'game') {
     const game = embedDraft.media
-    onStateChange?.(t`Uploading game...`)
-    const uploaded = await uploadBlob(
+    if (!TILES_AVAILABLE) throw new TilesUnavailableError()
+    if (await fetchTilesPaused(queryClient)) throw new TilesPausedError()
+    onStateChange?.(t`Publishing game...`)
+    const {ref} = await publishTile(
       pdsClient,
-      game.file,
-      getGameMimeType(game.kind),
+      await buildGameTile({
+        kind: game.kind,
+        file: game.file,
+        thumb: game.thumb,
+        title: game.title,
+        alt: game.alt,
+        width: game.width,
+        height: game.height,
+      }),
     )
-    /* Other clients show this on the link card; ours plays the game instead. */
+    postContext.onTileCreated?.(ref)
+    /* Other clients show this on the link card; ours runs the tile instead. */
     let thumb: app.bsky.embed.external.External['thumb']
     if (game.thumb) {
       try {
@@ -931,26 +951,12 @@ async function resolveMedia(
         })
       }
     }
-    const external = {
-      uri: getGameUrl(
-        IFRAME_HOST,
-        pdsClient.assertDid,
-        uploaded.blob,
-      ) as UriString,
+    const external: TileExternal = {
+      uri: tileCardLink(postContext.postUrl) as UriString,
       title: game.title,
       description: createGameDescription(game.kind, game.alt),
       thumb,
-      /*
-       * Extra field on `external`. The AppView keeps unknown fields here, so
-       * both our renderer and the player page can read the attachment.
-       */
-      [GAME_FIELD]: {
-        kind: game.kind,
-        file: uploaded.blob,
-        width: game.width,
-        height: game.height,
-        alt: game.alt || undefined,
-      },
+      tile: ref,
     }
     return {
       $type: 'app.bsky.embed.external',

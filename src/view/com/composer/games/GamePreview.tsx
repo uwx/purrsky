@@ -2,16 +2,14 @@ import {useEffect, useState} from 'react'
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {GAME_KIND_LABEL} from '#/lib/games/kind'
+import {getGamePlayerUrl} from '#/lib/games/player'
 import {SHARP_CORNERS} from '#/lib/shapes'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {ExternalEmbedRemoveBtn} from '#/view/com/composer/ExternalEmbedRemoveBtn'
+import {GameFrame} from '#/view/com/composer/games/GameFrame'
 import {type GameMedia} from '#/view/com/composer/state/composer'
 import {atoms as a, useTheme} from '#/alf'
-import {GameFrame} from '#/components/Post/Embed/GameEmbed/GameFrame'
-import {
-  GAME_KIND_LABEL,
-  getGamePlayerUrl,
-} from '#/components/Post/Embed/GameEmbed/utils'
 import {Text} from '#/components/Typography'
 
 /**

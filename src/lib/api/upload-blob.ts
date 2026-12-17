@@ -9,7 +9,7 @@ import {safeDelete} from '#/lib/media/manip'
  * The blob-upload response body: `{blob}`. lex `Client.uploadBlob` returns the
  * full XRPC response, so this helper unwraps `res.body` for callers.
  */
-type UploadBlobResult = {blob: BlobRef}
+export type UploadBlobResult = {blob: BlobRef}
 
 /**
  * @param encoding Allows overriding the blob's type. Passed as the lex upload

@@ -148,8 +148,9 @@ function waitForActiveWorker(registration) {
  * @param onStatus progress callback
  * @param width    recorded player width, for the engine's own layout math
  * @param height   recorded player height
+ * @param tile     whether this runs inside a DASL tile
  */
-export async function play({blobUrl, onStatus, width, height}) {
+export async function play({blobUrl, onStatus, width, height, tile = false}) {
   const {readArchive} = await import('./game-vnds-archive.js')
 
   onStatus('Downloading game…')
@@ -176,10 +177,6 @@ export async function play({blobUrl, onStatus, width, height}) {
   )
   /* The engine's autostart matches the hash against this, and it also namespaces saves. */
   const shortName = dir.split('/').filter(Boolean).pop()
-  await installWorker(
-    files,
-    JSON.stringify(buildGameList(files, dir, shortName, width, height)),
-  )
 
   /*
    * The engine is only correct at the game's own resolution: its CSS, its
@@ -187,11 +184,97 @@ export async function play({blobUrl, onStatus, width, height}) {
    * native size and let the embed scale the whole iframe up to fit.
    */
   const native = readNativeSize(files, width, height)
+
+  if (tile) {
+    /*
+     * A tile already has a loading service worker at the root, and a service
+     * worker script is never fetched through another service worker, so a
+     * nested worker cannot be installed here. The engine's files are ordinary
+     * tile resources instead, and its game assets are blob URLs handed to the
+     * shell through `window.name` and mapped by tile-shim.js.
+     */
+    mountShell(files, native, shortName, width, height)
+    return
+  }
+
+  await installWorker(
+    files,
+    JSON.stringify(buildGameList(files, dir, shortName, width, height)),
+  )
   const shell = new URL('./vnds/shell.html', window.location.href)
   shell.searchParams.set('w', String(native.width))
   shell.searchParams.set('h', String(native.height))
   shell.hash = shortName
   window.location.replace(shell.toString())
+}
+
+/**
+ * Runs the engine's shell in a native-size iframe scaled to fill the tile.
+ * The engine does its layout math against the game's resolution, so the
+ * document has to stay that size and the frame is what grows.
+ *
+ * The shell is a real tile resource, so its own scripts load normally. The
+ * game's files are not resources - they are inside the archive - so each is a
+ * blob URL, passed with the game list in `window.name` (synchronous, no size
+ * limit in practice, unlike a query string).
+ */
+function mountShell(files, native, shortName, width, height) {
+  const urls = {}
+  for (const [path, bytes] of files) {
+    urls[`/vnds/game/${path}`] = URL.createObjectURL(
+      new Blob([bytes], {type: mimeFor(path)}),
+    )
+  }
+  const gameList = buildGameList(files, '/vnds/game', shortName, width, height)
+  if (gameList[0] && typeof gameList[0].font === 'string') {
+    gameList[0].font = urls[gameList[0].font] || gameList[0].font
+  }
+
+  const frame = document.createElement('iframe')
+  frame.title = 'Visual novel'
+  frame.allow = 'autoplay'
+  frame.name = JSON.stringify({tile: true, files: urls, gameList})
+  frame.style.cssText =
+    'position:fixed;border:0;transform-origin:top left;background:#000;max-width:none;max-height:none'
+  frame.style.width = `${native.width}px`
+  frame.style.height = `${native.height}px`
+  frame.src = `/vnds/shell.html?w=${native.width}&h=${native.height}#${shortName}`
+  document.body.appendChild(frame)
+
+  function fit() {
+    const scale = Math.min(
+      window.innerWidth / native.width,
+      window.innerHeight / native.height,
+    )
+    frame.style.transform = `scale(${scale})`
+    frame.style.left = `${Math.max(0, (window.innerWidth - native.width * scale) / 2)}px`
+    frame.style.top = `${Math.max(0, (window.innerHeight - native.height * scale) / 2)}px`
+  }
+  fit()
+  window.addEventListener('resize', fit)
+}
+
+/**
+ * The content type of an archive file, for its blob URL. Scripts and text must
+ * stay textual for jQuery to hand them to the engine as strings; images, sound
+ * and fonts only need their media type.
+ */
+function mimeFor(path) {
+  const ext = path.toLowerCase().split('.').pop()
+  if (/^(png|jpe?g|gif|bmp|webp|avif)$/.test(ext)) {
+    return `image/${ext === 'jpg' ? 'jpeg' : ext}`
+  }
+  if (/^(mp3|ogg|oga|wav|aac|m4a|flac)$/.test(ext)) {
+    const type = {mp3: 'mpeg', m4a: 'mp4'}[ext] || ext
+    return `audio/${type}`
+  }
+  if (/^(mp4|webm)$/.test(ext)) return `video/${ext}`
+  if (/^(ttf|otf)$/.test(ext)) return 'font/ttf'
+  if (/^(css|js|html?|json|scr|txt|dat)$/.test(ext)) {
+    const type = {htm: 'html', scr: 'plain', txt: 'plain', dat: 'plain'}[ext] || ext
+    return `text/${type}; charset=utf-8`
+  }
+  return 'application/octet-stream'
 }
 
 /**

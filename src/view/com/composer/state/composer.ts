@@ -19,6 +19,7 @@ import {
   withSpareOption,
 } from '#/lib/api/poll'
 import {MAX_TAGS} from '#/lib/constants'
+import {type GameKind} from '#/lib/games/kind'
 import {type VideoTelemetry} from '#/lib/media/video/telemetry'
 import {type SelfLabel} from '#/lib/moderation'
 import {MARKDOWN_LINK_PATTERN} from '#/lib/strings/markdown-links'
@@ -44,7 +45,6 @@ import {
   type LinkFacetMatch,
   suggestLinkCardUri,
 } from '#/view/com/composer/text-input/text-input-util'
-import {type GameKind} from '#/components/Post/Embed/GameEmbed/utils'
 import {
   type BluemojiItem,
   type BluemojiRef,

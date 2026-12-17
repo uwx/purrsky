@@ -15,6 +15,8 @@ const domTests = [
   '<rootDir>/src/features/avatarDecorations/editor/DecorationColorField/index.web.test.tsx',
   '<rootDir>/src/features/bluemoji/Picker.web.test.tsx',
   '<rootDir>/src/features/bluemoji/InlineSlot.web.test.tsx',
+  '<rootDir>/src/features/games/tile.test.ts',
+  '<rootDir>/src/features/games/vnds-tile-shim.test.ts',
 ]
 
 function preset(name) {

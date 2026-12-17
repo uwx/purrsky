@@ -12,6 +12,16 @@
   var KINDS = ['flash', 'jar', 'vnds', 'tic80']
   var root = document.getElementById('root')
   var params = new URLSearchParams(window.location.search)
+  /*
+   * A tile has no query string: its shell document sets this instead. The
+   * player is the same file in both places, so read either.
+   */
+  var config = window.__GAME_CONFIG__ || {}
+
+  function setting(name) {
+    var value = params.get(name)
+    return value === null ? config[name] : value
+  }
 
   function fail(message) {
     var el = document.createElement('p')
@@ -89,6 +99,10 @@
      * rejected, not thrown.
      */
     if (/^(blob|data):/.test(gameUrl)) return Promise.resolve(gameUrl)
+    /* A tile serves the game from its own origin, under a path of the manifest. */
+    if (gameUrl.charAt(0) === '/') {
+      return Promise.resolve(new URL(gameUrl, window.location.href).toString())
+    }
 
     var path = getGamePath(gameUrl)
     if (!path) {
@@ -133,7 +147,7 @@
   function playFlash(blobUrl) {
     if (typeof window.RufflePlayer === 'undefined') {
       setStatus('Loading Flash player…')
-      return loadScript('https://unpkg.com/@ruffle-rs/ruffle').then(function () {
+      return loadScript('/static/iframe/ruffle/ruffle.js').then(function () {
         return playFlash(blobUrl)
       })
     }
@@ -196,15 +210,16 @@
       return mod.play({
         blobUrl,
         onStatus: setStatus,
-        width: Number(params.get('w')) || undefined,
-        height: Number(params.get('h')) || undefined,
+        width: Number(setting('w')) || undefined,
+        height: Number(setting('h')) || undefined,
+        tile: !!window.__GAME_CONFIG__,
       })
     })
   }
 
   function main() {
-    var kind = params.get('kind')
-    var gameUrl = params.get('game')
+    var kind = setting('kind')
+    var gameUrl = setting('game')
     if (KINDS.indexOf(kind) === -1) return fail('Unknown game type')
     if (!gameUrl) return fail('Missing game reference')
 

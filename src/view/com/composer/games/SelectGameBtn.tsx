@@ -2,23 +2,24 @@ import {useRef} from 'react'
 import {Keyboard} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
-import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
-import {type GameMedia} from '#/view/com/composer/state/composer'
-import {atoms as a, useTheme} from '#/alf'
-import {Button} from '#/components/Button'
-import {GameController_Stroke2_Corner0_Rounded as GameIcon} from '#/components/icons/GameController'
 import {
   GAME_MAX_SIZE,
   getGameKindFromFilename,
   getUploadedGameSize,
   stripGameExtension,
-} from '#/components/Post/Embed/GameEmbed/utils'
+} from '#/lib/games/kind'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {type GameMedia} from '#/view/com/composer/state/composer'
+import {atoms as a, useTheme} from '#/alf'
+import {Button} from '#/components/Button'
+import {GameController_Stroke2_Corner0_Rounded as GameIcon} from '#/components/icons/GameController'
 import * as toast from '#/components/Toast'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
 
-export const GAME_FILE_ACCEPT = '.swf,.jar,.zip,.tar.gz,.tgz,.tic'
+export const GAME_FILE_ACCEPT = '.swf,.zip,.tar.gz,.tgz,.tic'
 
 /**
- * Web only. Ruffle and CheerpJ can't run natively; the native build resolves
+ * Web only. Ruffle can't run natively; the native build resolves
  * `SelectGameBtn.native.tsx` to a no-op instead.
  */
 export function SelectGameBtn({
@@ -87,7 +88,7 @@ export function SelectGameBtn({
         variant="ghost"
         shape={enableSquareButtons ? 'square' : 'round'}
         color="primary"
-        disabled={disabled}>
+        disabled={disabled || !TILES_AVAILABLE}>
         <GameIcon size="lg" style={disabled && t.atoms.text_contrast_low} />
       </Button>
       <input

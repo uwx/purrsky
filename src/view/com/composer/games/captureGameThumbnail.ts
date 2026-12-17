@@ -1,5 +1,5 @@
+import {type GameKind} from '#/lib/games/kind'
 import {captureArchiveThumbnail} from '#/view/com/composer/games/captureArchiveThumbnail'
-import {type GameKind} from '#/components/Post/Embed/GameEmbed/utils'
 
 /**
  * How long to let a runtime draw before its frame is taken. Carts and movies
@@ -16,7 +16,6 @@ const THUMB_QUALITY = 0.8
  *
  * - VNDS archives ship their own cover art, so that is used directly.
  * - TIC-80 and Flash are emulated in an off-screen frame and the canvas copied.
- * - Java applets are not attempted: CheerpJ gives no handle on its display.
  *
  * The frame is mute: nothing the user did not ask to play should make sound.
  * Flash keeps painting before the first click, so it has to be silenced from

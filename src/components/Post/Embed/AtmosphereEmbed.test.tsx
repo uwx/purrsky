@@ -43,9 +43,6 @@ jest.mock('#/state/queries/see-through-blocks', () => ({
   blockCausesFromViewer: () => [],
   useUnblockedPostQuery: () => ({data: undefined}),
 }))
-jest.mock('#/components/Post/Embed/GameEmbed', () => ({
-  GameEmbed: () => null,
-}))
 jest.mock('#/components/Post/Embed/ThemeEmbed', () => ({
   ThemeEmbed: () => null,
 }))

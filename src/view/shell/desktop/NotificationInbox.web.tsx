@@ -104,7 +104,7 @@ export function NotificationInbox() {
             <Link
               key={item.uri}
               to={sidebarTarget(item)}
-              label={l`${people} Â· ${action}`}
+              label={l`${people} · ${action}`}
               style={[a.flex_col, a.align_start, a.py_sm, a.gap_2xs]}>
               <Text numberOfLines={1} style={[a.font_semi_bold, a.text_sm]}>
                 {people}
@@ -112,7 +112,7 @@ export function NotificationInbox() {
               <TimeElapsed timestamp={item.indexedAt}>
                 {({timeElapsed}) => (
                   <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-                    {action} Â· {timeElapsed}
+                    {action} · {timeElapsed}
                   </Text>
                 )}
               </TimeElapsed>

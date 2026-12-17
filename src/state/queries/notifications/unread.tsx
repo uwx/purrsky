@@ -18,6 +18,7 @@ import BroadcastChannel from '#/lib/broadcast'
 import {resetBadgeCount} from '#/lib/notifications/notifications'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useAppviewClient, useSession} from '#/state/session'
+import {IS_WEB} from '#/env'
 import {app} from '#/lexicons'
 import {type Notification, type UnreadCheck} from './types'
 import {
@@ -25,6 +26,7 @@ import {
   markUnreadCheckSeen,
   summarizeUnreadCheck,
 } from './util'
+import {startWebNotificationPolling} from './webPolling'
 
 const UPDATE_INTERVAL = 30 * 1e3 // 30sec
 
@@ -32,7 +34,10 @@ const broadcast = new BroadcastChannel('NOTIFS_BROADCAST_CHANNEL')
 
 type StateContext = string
 
-type CheckUnread = (opts?: {isPoll?: boolean}) => Promise<void>
+type CheckUnread = (opts?: {
+  isPoll?: boolean
+  signal?: AbortSignal
+}) => Promise<void>
 
 interface ApiContext {
   /**
@@ -53,7 +58,8 @@ const apiContext = createContext<ApiContext>({
 apiContext.displayName = 'NotificationsUnreadApiContext'
 
 export function Provider({children}: React.PropsWithChildren<{}>) {
-  const {hasSession} = useSession()
+  const {hasSession, currentAccount} = useSession()
+  const accountDid = currentAccount?.did
   const client = useAppviewClient()
   const moderationOpts = useModerationOpts()
 
@@ -72,17 +78,23 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     if (!hasSession || !checkUnreadRef.current) {
       return
     }
-    void checkUnreadRef.current() // fire on init
-    const interval = setInterval(
-      () => checkUnreadRef.current?.({isPoll: true}),
-      UPDATE_INTERVAL,
-    )
+    if (IS_WEB) {
+      return startWebNotificationPolling(async signal => {
+        await checkUnreadRef.current?.({signal})
+      })
+    }
+    const checkNative = (isPoll = false) => {
+      void checkUnreadRef.current?.({isPoll}).catch(() => {})
+    }
+    checkNative()
+    const interval = setInterval(() => checkNative(true), UPDATE_INTERVAL)
     return () => clearInterval(interval)
-  }, [hasSession])
+  }, [accountDid, hasSession])
 
   // listen for broadcasts
   useEffect(() => {
     const listener = ({data}: MessageEvent) => {
+      if (!accountDid || data.accountDid !== accountDid) return
       unreadCountRef.current =
         data.event === '30+'
           ? 30
@@ -95,7 +107,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     return () => {
       broadcast.removeEventListener('message', listener)
     }
-  }, [setNumUnread])
+  }, [accountDid])
 
   const isFetchingRef = useRef(false)
   /**
@@ -104,39 +116,30 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
    */
   const lastMarkedReadAt = useRef(0)
 
-  const checkUnread: CheckUnread = async ({isPoll} = {}) => {
+  const checkUnread: CheckUnread = async ({isPoll, signal} = {}) => {
+    if (!hasSession || (!IS_WEB && AppState.currentState !== 'active')) return
+
+    // Native reduces polling while there are already unread notifications.
+    if (isPoll && unreadCountRef.current !== 0) {
+      if (unreadCountRef.current >= 30 || Math.random() >= 0.5) return
+    }
+
+    if (isFetchingRef.current) return
+    isFetchingRef.current = true
     try {
-      if (!hasSession) return
-      if (AppState.currentState !== 'active') {
-        return
-      }
-
-      // reduce polling if unread count is set
-      if (isPoll && unreadCountRef.current !== 0) {
-        // if hit 30+ then don't poll, otherwise reduce polling by 50%
-        if (unreadCountRef.current >= 30 || Math.random() >= 0.5) {
-          return
-        }
-      }
-
-      if (isFetchingRef.current) {
-        return
-      }
-      // Do not move this without ensuring it gets a symmetrical reset in the finally block.
-      isFetchingRef.current = true
-
       // count
       const requestedAt = Date.now()
       const {notifications} = await fetchUnreadCheckPage({
         client,
         limit: 40,
         moderationOpts,
+        signal,
       })
       /*
        * Marked read while this was in flight, so the count may be stale.
        * The next check will catch up.
        */
-      if (requestedAt < lastMarkedReadAt.current) {
+      if (signal?.aborted || requestedAt < lastMarkedReadAt.current) {
         return
       }
       const unreadCount = countUnread(notifications)
@@ -146,7 +149,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       // update & broadcast
       setNumUnread(unreadCountStr)
       setLastCheck(summarizeUnreadCheck(notifications, requestedAt))
-      broadcast.postMessage({event: unreadCountStr})
+      broadcast.postMessage({accountDid, event: unreadCountStr})
     } finally {
       isFetchingRef.current = false
     }
@@ -170,11 +173,11 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         // update & broadcast
         setNumUnread('')
         setLastCheck(check => markUnreadCheckSeen(check, seenAt.getTime()))
-        broadcast.postMessage({event: ''})
+        broadcast.postMessage({accountDid, event: ''})
         void resetBadgeCount()
       },
     }
-  }, [client])
+  }, [accountDid, client])
 
   return (
     <stateContext.Provider value={numUnread}>

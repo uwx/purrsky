@@ -20,14 +20,18 @@ export async function fetchUnreadCheckPage({
   client,
   limit,
   moderationOpts,
+  signal,
 }: {
   client: Client
   limit: number
   moderationOpts: ModerationOpts | undefined
+  signal?: AbortSignal
 }): Promise<{notifications: Notification[]}> {
-  const data = await client.call(app.bsky.notification.listNotifications, {
-    limit,
-  })
+  const data = await client.call(
+    app.bsky.notification.listNotifications,
+    {limit},
+    {signal},
+  )
   return {
     notifications: data.notifications.filter(
       notif => !shouldFilterNotif(notif, moderationOpts),

@@ -237,7 +237,13 @@ function NotificationsScreenInner() {
    */
   const refreshTab = async (
     feed: GroupedNotificationsFeed,
-    {everyTab = false}: {everyTab?: boolean} = {},
+    {
+      everyTab = false,
+      isAutomatic = false,
+    }: {
+      everyTab?: boolean
+      isAutomatic?: boolean
+    } = {},
   ) => {
     /*
      * One after the other: if "All" marked what it loads as seen first,
@@ -246,8 +252,8 @@ function NotificationsScreenInner() {
      */
     staleFeeds.current.delete(feed)
     // One that failed, or was overtaken, leaves the others to the next
-    if (await refresh(feed)) {
-      bringAlong(feed, {everyTab, markRead: true})
+    if (await refresh(feed, {isBehind: isAutomatic})) {
+      bringAlong(feed, {everyTab, markRead: !isAutomatic})
     }
   }
   /**
@@ -414,6 +420,9 @@ function NotificationsScreenInner() {
             seenAt={seenAt}
             onFirstLoad={onFirstLoad}
             refresh={feed => refreshTab(feed)}
+            onAutomaticRefresh={feed =>
+              void refreshTab(feed, {isAutomatic: true})
+            }
             peek={peeks[tab.key]}
             onLoadingLatestChange={isLoading => {
               setLoadingLatestPages(pages => {

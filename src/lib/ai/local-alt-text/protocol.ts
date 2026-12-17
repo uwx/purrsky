@@ -1,13 +1,11 @@
 /** Protocol shared by the web worker and its client. No runtime imports. */
 
-/** What the on-device engine is doing right now. */
-export type LocalAltTextStage = 'download' | 'load' | 'generate'
+import {type OnDeviceProgress, type OnDeviceStage} from '../onDeviceProgress'
 
-export type LocalAltTextProgress = {
-  stage: LocalAltTextStage
-  /** Download progress in `[0, 1]`. Only meaningful while `stage` is `download`. */
-  progress?: number
-}
+/** What an on-device engine is doing right now. */
+export type LocalAltTextStage = OnDeviceStage
+
+export type LocalAltTextProgress = OnDeviceProgress
 
 export type WorkerGenerateRequest = {
   id: number
@@ -18,6 +16,21 @@ export type WorkerGenerateRequest = {
   /** RGBA pixels, transferred. */
   data: Uint8Array
 }
+
+export type WorkerOcrRequest = {
+  id: number
+  type: 'ocr'
+  width: number
+  height: number
+  /** RGBA pixels, transferred. */
+  data: Uint8Array
+}
+
+export type WorkerRequest = WorkerGenerateRequest | WorkerOcrRequest
+
+/** A request before the client assigns it an id. */
+export type WorkerRequestPayload =
+  Omit<WorkerGenerateRequest, 'id'> | Omit<WorkerOcrRequest, 'id'>
 
 export type WorkerResponse =
   | {id: number; type: 'progress'; stage: LocalAltTextStage; progress?: number}

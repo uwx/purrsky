@@ -11,6 +11,7 @@ import {Plural, Trans} from '@lingui/react/macro'
 import {generateAltText} from '#/lib/ai/generateAltText'
 import {generateLocalAltText} from '#/lib/ai/local-alt-text/localAltText'
 import {type LocalAltTextProgress} from '#/lib/ai/local-alt-text/shared'
+import {ocrAltText} from '#/lib/ai/ocr/altTextOcr'
 import {MAX_ALT_TEXT} from '#/lib/constants'
 import {getShapeRadius, getShapeStyle} from '#/lib/shapes'
 import {isIMEComposing} from '#/lib/ime'
@@ -29,6 +30,7 @@ import * as Dialog from '#/components/Dialog'
 import {type DialogControlProps} from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
 import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfo} from '#/components/icons/CircleInfo'
+import {PageText_Stroke2_Corner0_Rounded as PageTextIcon} from '#/components/icons/Page'
 import {Sparkle_Stroke2_Corner0_Rounded as SparkleIcon} from '#/components/icons/Sparkle'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
@@ -102,11 +104,16 @@ const ImageAltTextInner = ({
   const [localProgress, setLocalProgress] =
     useState<LocalAltTextProgress | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
+  const [ocrProgress, setOcrProgress] = useState<LocalAltTextProgress | null>(
+    null,
+  )
+  const [ocrError, setOcrError] = useState<string | null>(null)
 
   const aiConfigured = useAltTextAiConfigured()
   const aiConfig = useAltTextAiConfig()
   const localEnabled = useLocalAltTextEnabled()
   const isGeneratingLocal = localProgress !== null
+  const isReadingText = ocrProgress !== null
 
   const source = image.transformed ?? image.source
   const imageStyle: ImageStyle = {
@@ -195,6 +202,33 @@ const ImageAltTextInner = ({
     onChangeText,
   ])
 
+  const handleOcr = useCallback(async () => {
+    setOcrError(null)
+    setOcrProgress({stage: 'load'})
+
+    try {
+      const text = await ocrAltText({
+        uri: source.path,
+        width: source.width,
+        height: source.height,
+        onProgress: setOcrProgress,
+      })
+
+      if (!text.trim()) {
+        setOcrError(_(msg`No text was found in this image`))
+        return
+      }
+
+      const limited = enforceLen(text, MAX_ALT_TEXT, true)
+      setAltText(limited)
+      onChangeText(limited)
+    } catch (err) {
+      setOcrError(err instanceof Error ? err.message : 'Failed to read text')
+    } finally {
+      setOcrProgress(null)
+    }
+  }, [source.path, source.width, source.height, setAltText, onChangeText, _])
+
   let statusText: string | null = null
   if (localProgress?.stage === 'download') {
     statusText = _(
@@ -206,6 +240,19 @@ const ImageAltTextInner = ({
     statusText = _(msg`Loading model…`)
   } else if (localProgress) {
     statusText = _(msg`Generating alt text…`)
+  }
+
+  let ocrStatusText: string | null = null
+  if (ocrProgress?.stage === 'download') {
+    ocrStatusText = _(
+      msg`Downloading OCR model… ${i18n.number(
+        Math.round((ocrProgress.progress ?? 0) * 100),
+      )}%`,
+    )
+  } else if (ocrProgress?.stage === 'load') {
+    ocrStatusText = _(msg`Loading OCR model…`)
+  } else if (ocrProgress) {
+    ocrStatusText = _(msg`Reading text…`)
   }
 
   return (
@@ -326,23 +373,43 @@ const ImageAltTextInner = ({
         )}
 
         {localEnabled && (
-          <Button
-            label={_(msg`Generate alt text on this device`)}
-            size="large"
-            color="secondary"
-            variant="solid"
-            onPress={() => void handleGenerateLocalAltText()}
-            disabled={isGenerating || isGeneratingLocal}
-            style={[a.flex_grow]}>
-            {isGeneratingLocal ? (
-              <ActivityIndicator color={t.palette.primary_500} />
-            ) : (
-              <SparkleIcon size="sm" />
-            )}
-            <ButtonText>
-              <Trans>Generate on this device</Trans>
-            </ButtonText>
-          </Button>
+          <View style={[a.flex_row, a.gap_sm]}>
+            <Button
+              label={_(msg`Extract text from this image`)}
+              size="large"
+              color="secondary"
+              variant="solid"
+              onPress={() => void handleOcr()}
+              disabled={isGenerating || isGeneratingLocal || isReadingText}
+              style={[a.flex_grow]}>
+              {isReadingText ? (
+                <ActivityIndicator color={t.palette.primary_500} />
+              ) : (
+                <PageTextIcon size="sm" />
+              )}
+              <ButtonText>
+                <Trans>Extract text</Trans>
+              </ButtonText>
+            </Button>
+
+            <Button
+              label={_(msg`Generate alt text on this device`)}
+              size="large"
+              color="secondary"
+              variant="solid"
+              onPress={() => void handleGenerateLocalAltText()}
+              disabled={isGenerating || isGeneratingLocal || isReadingText}
+              style={[a.flex_grow]}>
+              {isGeneratingLocal ? (
+                <ActivityIndicator color={t.palette.primary_500} />
+              ) : (
+                <SparkleIcon size="sm" />
+              )}
+              <ButtonText>
+                <Trans>Generate on this device</Trans>
+              </ButtonText>
+            </Button>
+          </View>
         )}
 
         {statusText && (
@@ -351,11 +418,26 @@ const ImageAltTextInner = ({
           </Text>
         )}
 
+        {ocrStatusText && (
+          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+            {ocrStatusText}
+          </Text>
+        )}
+
         {localError && (
           <View style={[a.pb_sm, a.flex_row, a.gap_xs]}>
             <CircleInfo fill={t.palette.negative_500} />
             <Text style={[a.flex_1, t.atoms.text_contrast_medium]}>
               {localError}
+            </Text>
+          </View>
+        )}
+
+        {ocrError && (
+          <View style={[a.pb_sm, a.flex_row, a.gap_xs]}>
+            <CircleInfo fill={t.palette.negative_500} />
+            <Text style={[a.flex_1, t.atoms.text_contrast_medium]}>
+              {ocrError}
             </Text>
           </View>
         )}

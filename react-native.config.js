@@ -11,10 +11,23 @@
  * this file can never change an Android build.
  */
 module.exports = {
-  dependencies:
-    process.env.EXPO_PUBLIC_LEGACY_IOS === '1'
+  dependencies: {
+    ...(process.env.EXPO_PUBLIC_LEGACY_IOS === '1'
       ? {
           'react-native-executorch': {platforms: {ios: null}},
         }
-      : {},
+      : {}),
+    // onnxruntime-react-native ships no react-native.config.js, so the
+    // autolinker does not find it on its own; these are the entries it would
+    // have generated. It backs OCR of images (src/lib/ai/ocr).
+    'onnxruntime-react-native': {
+      platforms: {
+        android: {
+          packageImportPath:
+            'import ai.onnxruntime.reactnative.OnnxruntimePackage;',
+          packageInstance: 'new OnnxruntimePackage()',
+        },
+      },
+    },
+  },
 }

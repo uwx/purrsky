@@ -6,9 +6,11 @@ import {
   type Tensor,
 } from '@huggingface/transformers'
 
+import {readImageText} from '../ocr/webEngine'
 import {
   type LocalAltTextStage,
   type WorkerGenerateRequest,
+  type WorkerRequest,
   type WorkerResponse,
 } from './protocol'
 
@@ -42,7 +44,7 @@ type ProcessorResult = {
 
 type WorkerScope = {
   postMessage: (message: WorkerResponse) => void
-  onmessage: ((event: {data: WorkerGenerateRequest}) => void) | null
+  onmessage: ((event: {data: WorkerRequest}) => void) | null
 }
 
 const scope = globalThis as unknown as WorkerScope
@@ -183,12 +185,21 @@ let queue: Promise<unknown> = Promise.resolve()
 
 scope.onmessage = event => {
   const request = event.data
-  if (request?.type !== 'generate') return
+  if (request?.type !== 'generate' && request?.type !== 'ocr') return
 
   waiting.add(request.id)
   queue = queue.then(async () => {
     try {
-      const text = await generate(request)
+      const text =
+        request.type === 'ocr'
+          ? await readImageText(
+              request.data,
+              request.width,
+              request.height,
+              progress =>
+                postProgress(request.id, progress.stage, progress.progress),
+            )
+          : await generate(request)
       scope.postMessage({id: request.id, type: 'result', text})
     } catch (error) {
       scope.postMessage({

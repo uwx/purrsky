@@ -3,6 +3,7 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react-native'
 const mockGenerateLocal = jest.fn(() =>
   Promise.resolve('A red square on black.'),
 )
+const mockOcr = jest.fn(() => Promise.resolve('Read from the image.'))
 
 jest.mock('@lingui/react', () => {
   const format = (
@@ -35,6 +36,9 @@ jest.mock('@lingui/react', () => {
 })
 jest.mock('#/lib/ai/local-alt-text/localAltText', () => ({
   generateLocalAltText: () => mockGenerateLocal(),
+}))
+jest.mock('#/lib/ai/ocr/altTextOcr', () => ({
+  ocrAltText: () => mockOcr(),
 }))
 jest.mock('#/lib/ai/generateAltText', () => ({
   generateAltText: jest.fn(),
@@ -97,5 +101,24 @@ it('offers on-device generation on a fresh install with no provider', async () =
 
   await waitFor(() => {
     expect(screen.getByDisplayValue('A red square on black.')).toBeTruthy()
+  })
+})
+
+it('offers OCR next to on-device generation and fills the alt text', async () => {
+  render(
+    <Provider>
+      <ImageAltTextDialog
+        control={{open: jest.fn(), close: jest.fn()} as never}
+        image={image}
+        languages={['de']}
+        onChange={() => {}}
+      />
+    </Provider>,
+  )
+
+  fireEvent.press(screen.getByText('Extract text'))
+
+  await waitFor(() => {
+    expect(screen.getByDisplayValue('Read from the image.')).toBeTruthy()
   })
 })

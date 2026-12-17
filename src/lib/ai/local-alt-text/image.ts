@@ -47,15 +47,17 @@ export function base64ToBytes(base64: string): Uint8Array {
 
 /**
  * Renders the composer image down to at most {@link MAX_EDGE} on its long edge
- * and decodes it to RGBA for the model. JPEG rather than PNG because the
- * intermediate is throwaway and PNG encoding of a photo is far slower.
+ * (or `maxEdge`) and decodes it to RGBA for the model. JPEG rather than PNG
+ * because the intermediate is throwaway and PNG encoding of a photo is far
+ * slower.
  */
 export async function loadModelImage(
   uri: string,
   width: number,
   height: number,
+  maxEdge = MAX_EDGE,
 ): Promise<ModelImage> {
-  const scale = Math.min(1, MAX_EDGE / Math.max(width, height, 1))
+  const scale = Math.min(1, maxEdge / Math.max(width, height, 1))
   const targetWidth = Math.max(1, Math.round(width * scale))
   const targetHeight = Math.max(1, Math.round(height * scale))
 

@@ -26,7 +26,7 @@ import {
   type PostAction,
 } from '#/view/com/composer/state/composer'
 import {
-  animatedStickers,
+  stickerCatalog,
   colorFor,
   darkInk,
   effects,
@@ -43,54 +43,6 @@ import {useStickerPack} from './stickerPack.web'
 import {placeNearText, rowPosition} from './stickerPlacement'
 
 const fonts = {storybook: 'Georgia, serif', terminal: 'ui-monospace, monospace'}
-const labels = {
-  orbit: 'Saturn',
-  disc: 'CD-ROM',
-  cursor: 'Cursor',
-  spark: 'Glint',
-  flame: 'Flame',
-  disk: 'Floppy',
-  possum: 'Possum',
-  frog: 'Pond Pal',
-  jelly: 'Moon Jelly',
-  pigeon: 'City Pigeon',
-  moth: 'Luna Moth',
-  shrimp: 'Shrimp',
-  boxcat: 'Box Cat',
-  kickflip: 'Kickflip',
-  highfive: 'High Five',
-  micdrop: 'Mic Drop',
-  yoyo: 'Yo-Yo',
-  airmail: 'Air Mail',
-  sleepycrt: 'Sleepy CRT',
-  dialup: 'Dial-Up',
-  hourglass: 'Hourglass',
-  zipfile: 'Zip It',
-  trackball: 'Trackball',
-  popup: 'Error!',
-  potion: 'Mana Potion',
-  lavalamp: 'Lava Lamp',
-  shredbones: 'Shred Bones',
-  flagger: 'Flag Duty',
-  poptoast: 'Pop Toast',
-  discobones: 'Disco Bones',
-  jackhammer: 'Jackhammer',
-  saucer: 'Close Encounter',
-}
-const keywords: Partial<Record<keyof typeof labels, string>> = {
-  orbit: 'planet space',
-  disc: 'computer compact disc',
-  disk: 'computer floppy disk save',
-  sleepycrt: 'computer monitor',
-  dialup: 'computer modem internet',
-  popup: 'computer window',
-  trackball: 'computer mouse',
-  shredbones: 'skeleton guitar rock',
-  discobones: 'skeleton dance disco',
-  flagger: 'construction worker road flag',
-  jackhammer: 'construction worker drill',
-  saucer: 'ufo alien space',
-}
 type Mode = 'design' | 'plain' | 'write'
 type Tab = 'stickers' | 'style' | 'tags'
 type StickerId = (typeof stickerIds)[number]
@@ -218,7 +170,7 @@ function StickerImage({
   const art = !defaultArt ? pack?.stickers[id] : undefined
   const gif = art
     ? art.gif
-    : animatedStickers.has(id)
+    : stickerCatalog[id].animated
       ? path + '.gif'
       : undefined
   const poster = (
@@ -277,7 +229,7 @@ function StickerLayer({
             key={i}
             style={style}
             className="ce-stamp"
-            aria-label={l`Move ${labels[s.id]} sticker`}
+            aria-label={l`Move ${stickerCatalog[s.id].label} sticker`}
             aria-pressed={i === selected}
             onFocus={() => select?.(i)}
             onPointerDown={e => {
@@ -615,9 +567,9 @@ export function Tools({
   const matches = stickerIds.filter(id => {
     const words = [
       id,
-      labels[id].toLowerCase(),
-      keywords[id] ?? '',
-      animatedStickers.has(id) ? 'animated gif' : '',
+      stickerCatalog[id].label.toLowerCase(),
+      stickerCatalog[id].keywords,
+      stickerCatalog[id].animated ? 'animated gif' : '',
     ].join(' ')
     return terms.every(term => words.includes(term))
   })
@@ -691,7 +643,7 @@ export function Tools({
                 type="button"
                 key={id}
                 disabled={v.stickers.length >= 12}
-                aria-label={l`Add ${labels[id]}`}
+                aria-label={l`Add ${stickerCatalog[id].label}`}
                 draggable={v.stickers.length < 12}
                 onDragStart={e => {
                   if (w.mode !== 'design') w.setMode('design')
@@ -710,7 +662,7 @@ export function Tools({
                   w.placement.current?.add(id)
                 }}>
                 <StickerImage id={id} />
-                {labels[id]}
+                {stickerCatalog[id].label}
               </button>
             ))}
           </div>

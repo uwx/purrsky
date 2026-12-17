@@ -1,38 +1,10 @@
 import {z} from 'zod'
+import catalog from '../../../public/ceesky-stickers/v1/catalog.json'
 
 export const collection = 'wtf.cee.sky.decoration'
-const relics = [
-  'orbit',
-  'disc',
-  'cursor',
-  'spark',
-  'flame',
-  'disk',
-  'possum',
-  'frog',
-  'jelly',
-  'pigeon',
-  'moth',
-  'shrimp',
-  'boxcat',
-  'kickflip',
-  'highfive',
-  'micdrop',
-  'yoyo',
-  'airmail',
-  'sleepycrt',
-  'dialup',
-  'hourglass',
-  'zipfile',
-  'trackball',
-  'popup',
-  'potion',
-  'lavalamp',
-] as const
-const pixelLoops = ['shredbones', 'flagger', 'poptoast'] as const
-const studioLoops = ['discobones', 'jackhammer', 'saucer'] as const
-export const animatedStickers = new Set<string>([...pixelLoops, ...studioLoops])
-export const stickerIds = [...relics, ...pixelLoops, ...studioLoops] as const
+export const stickerCatalog = catalog
+type StickerId = keyof typeof catalog
+export const stickerIds = Object.keys(catalog) as [StickerId, ...StickerId[]]
 export const presetColors = {
   nebula: '#32264f',
   mint: '#c6f1d2',

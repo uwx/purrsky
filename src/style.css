@@ -624,6 +624,7 @@ input[type='range'][orient='vertical']::-moz-range-thumb {
   position: absolute;
   transform: translate(-50%, -50%);
   width: clamp(32px, 10%, 64px);
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: transparent;
@@ -868,6 +869,13 @@ button.ce-stamp[aria-pressed='true'] {
 .ce-sheet img {
   margin: auto;
   width: min(100%, 47px);
+  height: 47px;
+  object-fit: contain;
+}
+.ce-stamp picture,
+.ce-stamp img {
+  height: 100%;
+  object-fit: contain;
 }
 .ce-sheet button:disabled {
   opacity: 0.45;

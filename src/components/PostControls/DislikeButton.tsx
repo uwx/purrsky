@@ -6,7 +6,15 @@ import {
 } from '@tanstack/react-query'
 import {useLingui} from '@lingui/react/macro'
 
-import {usePdsClient, useRequireAuth, useSession} from '#/state/session'
+import {XrpcResponseError} from '@atproto/lex'
+import {hasDislikeGrant} from '#/state/session/dislike-grant'
+import {startOAuthSignIn} from '#/state/session/oauth'
+import {
+  useOAuthSession,
+  usePdsClient,
+  useRequireAuth,
+  useSession,
+} from '#/state/session'
 import {useTheme} from '#/alf'
 import * as Toast from '#/components/Toast'
 import {com} from '#/lexicons'
@@ -94,6 +102,7 @@ export function DislikeButton({
   const {currentAccount} = useSession()
   const requireAuth = useRequireAuth()
   const pds = usePdsClient()
+  const oauth = useOAuthSession()
   const client = useQueryClient()
   const theme = useTheme()
   const {t} = useLingui()
@@ -167,15 +176,49 @@ export function DislikeButton({
       if (client.getQueryData(countKey) === undefined)
         void client.invalidateQueries({queryKey: countKey})
     },
-    onError(error) {
+    async onError(error, remove) {
       void client.invalidateQueries({queryKey: viewerKey})
       void client.invalidateQueries({queryKey: countKey})
-      Toast.show(
-        /scope|permission|authorization required/i.test(error.message)
-          ? t`Sign out and sign back in to allow Ceesky to manage your dislikes.`
-          : t`Couldn’t update your dislike. Try again.`,
-        {type: 'error'},
-      )
+      if (
+        did &&
+        error instanceof XrpcResponseError &&
+        ((error.error === 'InsufficientScope' &&
+          !error.message.includes('rpc:')) ||
+          /missing required scope.*repo:net\.bisks\.dislike\b/i.test(
+            error.message,
+          ))
+      ) {
+        const action = remove ? 'delete' : 'create'
+        const info = await oauth?.getTokenInfo(false).catch(() => undefined)
+        if (info && hasDislikeGrant(info.scope, action)) {
+          Toast.show(
+            t`Your provider rejected the dislike even though your session has the permission. ${error.message}`,
+            {type: 'error'},
+          )
+          return
+        }
+        Toast.show(
+          <Toast.Outer>
+            <Toast.Icon />
+            <Toast.Text>{t`Allow Ceesky to create and delete public dislike records on your account.`}</Toast.Text>
+            <Toast.Action
+              label={t`Review access`}
+              onPress={() => {
+                void startOAuthSignIn(did, undefined, action).catch(() => {
+                  Toast.show(
+                    t`Couldn’t open your provider’s permission screen. Try again.`,
+                    {type: 'error'},
+                  )
+                })
+              }}>{t`Review access`}</Toast.Action>
+          </Toast.Outer>,
+          {type: 'warning', duration: 20000},
+        )
+        return
+      }
+      Toast.show(t`Couldn’t update your dislike. ${error.message}`, {
+        type: 'error',
+      })
     },
   })
   const label = selected ? t`Remove dislike` : t`Dislike post`

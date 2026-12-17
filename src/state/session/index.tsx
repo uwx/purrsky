@@ -1310,6 +1310,10 @@ export function useSession() {
   return useContext(StateContext)
 }
 
+export function useOAuthSession() {
+  return useContext(BundleContext)?.oauth
+}
+
 export function useSessionApi() {
   return useContext(ApiContext)
 }

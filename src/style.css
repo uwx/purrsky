@@ -943,21 +943,15 @@ button.ce-stamp[aria-pressed='true'] {
   width: 100%;
 }
 .ce-actions {
-  color: var(--ce-icons, inherit);
   margin: 5px 16px 0 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 18px system-ui;
-  opacity: 0.8;
 }
 .ce-actions span {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.ce-actions svg path {
-  fill: currentColor;
 }
 .ce-draft[data-design='true']:has(.ce-stamp) .ce-body {
   padding-right: 10%;

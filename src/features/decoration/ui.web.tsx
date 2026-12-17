@@ -3,6 +3,7 @@ import {ChainLink_Stroke2_Corner0_Rounded as Chain} from '#/components/icons/Cha
 import {Repost_Stroke2_Corner2_Rounded as Repost} from '#/components/icons/Repost'
 import {Bookmark_Stroke2_Corner0_Rounded as Bookmark} from '#/components/icons/Bookmark'
 import {Heart2_Stroke2_Corner0_Rounded as Heart} from '#/components/icons/Heart2'
+import {DotGrid3x1_Stroke2_Corner0_Rounded as More} from '#/components/icons/DotGrid'
 import {Reply_Stroke2_Corner0_Rounded as Reply} from '#/components/icons/Reply'
 import {
   createContext,
@@ -14,7 +15,7 @@ import {
 } from 'react'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
-import {Context as AlfContext} from '#/alf'
+import {type Alf, Context as AlfContext} from '#/alf'
 import {useAutoplayDisabled} from '#/state/preferences/autoplay'
 import {
   type PostDraft,
@@ -289,7 +290,6 @@ function surface(value: Decoration): CSSProperties {
   return {
     ...background,
     border: value.borderColor ? `2px solid ${value.borderColor}` : undefined,
-    '--ce-icons': value.iconColor,
     '--ce-ink':
       value.textColor ??
       (color ? (darkInk(color) ? '#10151b' : '#fff') : undefined),
@@ -304,6 +304,13 @@ function patterned(d: Decoration) {
     Object.hasOwn(presetColors, d.background)
   )
 }
+function rowTheme(alf: Alf, design?: Decoration): Alf {
+  const background = design && backgroundStyle(design).backgroundColor
+  if (!background) return alf
+  const themeName = darkInk(background) ? 'light' : 'dark'
+  return {...alf, themeName, theme: alf.themes[themeName]}
+}
+
 export function PostSkin({
   record,
   moderation,
@@ -332,19 +339,12 @@ export function PostSkin({
     ) : (
       children
     )
-  const color = backgroundStyle(value).backgroundColor,
-    theme = color && darkInk(color) ? 'light' : 'dark'
   return (
     <div
       className="ce-feed-skin"
       data-pattern={!plain && patterned(value)}
       style={plain ? undefined : surface(value)}>
-      <AlfContext.Provider
-        value={
-          !plain && color
-            ? {...alf, themeName: theme, theme: alf.themes[theme]}
-            : alf
-        }>
+      <AlfContext.Provider value={rowTheme(alf, plain ? undefined : value)}>
         <DecorationContext.Provider value={plain ? undefined : value}>
           {children}
         </DecorationContext.Provider>
@@ -391,6 +391,12 @@ export function DraftCanvas({
   const designing = active && w.open && w.mode !== 'write'
   const plain = w.mode === 'plain',
     value = post.decoration ?? empty
+  const alf = useContext(AlfContext)
+  const design = designing && !plain ? value : undefined
+  const iconProps = {
+    width: 18,
+    fill: design?.iconColor ?? rowTheme(alf, design).theme.palette.contrast_500,
+  }
   const {text, ranges} = value.tags
     ? parseTags(post.richtext.text)
     : {text: post.richtext.text, ranges: []}
@@ -418,14 +424,14 @@ export function DraftCanvas({
       {children}
       {designing && (
         <div className="ce-actions" aria-hidden="true">
-          <Reply width={17} />
-          <Repost width={17} />
-          <Heart width={17} />
+          <Reply {...iconProps} />
+          <Repost {...iconProps} />
+          <Heart {...iconProps} />
           <span>
-            <Bookmark width={17} />
-            <Chain width={17} />
-            <Share width={17} />
-            &hellip;
+            <Bookmark {...iconProps} />
+            <Chain {...iconProps} />
+            <Share {...iconProps} />
+            <More {...iconProps} />
           </span>
         </div>
       )}

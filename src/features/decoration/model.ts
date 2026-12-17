@@ -42,7 +42,17 @@ const gradient = z.object({
 })
 const background = z.union([z.enum(['nebula', 'mint', 'apricot']), hex])
 const coordinate = z.number().int().min(0).max(100)
-const effect = z.enum(['wiggle', 'sparkle'])
+export const effects = [
+  'wave',
+  'blink',
+  'rainbow',
+  'marquee',
+  'wiggle',
+  'sparkle',
+] as const
+export type Effect = (typeof effects)[number]
+const effect = z.enum(effects)
+const tagPattern = new RegExp(`<(/?)(${effects.join('|')})>`, 'g')
 const range = z.object({
   start: z.number().int().min(0).max(12000),
   end: z.number().int().positive().max(12000),
@@ -99,20 +109,34 @@ export function hasDecoration(d: Decoration | undefined) {
 
 /** Only balanced, explicitly enabled authoring tags are interpreted. */
 export function parseTags(source: string) {
+  const tokens = Array.from(source.matchAll(tagPattern))
+  const stack: number[] = []
+  const paired = new Set<number>()
+  for (const [i, token] of tokens.entries()) {
+    if (!token[1]) {
+      stack.push(i)
+    } else if (
+      stack.length &&
+      tokens[stack[stack.length - 1]][2] === token[2]
+    ) {
+      paired.add(stack.pop()!)
+      paired.add(i)
+    }
+  }
   let text = '',
     cursor = 0
   const ranges: Range[] = []
-  for (const match of source.matchAll(/<(wiggle|sparkle)>([\s\S]*?)<\/\1>/g)) {
-    text += source.slice(cursor, match.index)
+  const active: Effect[] = []
+  for (const i of [...paired].sort((a, b) => a - b)) {
+    const token = tokens[i]
     const start = text.length
-    text += match[2]
-    if (text.length > start)
-      ranges.push({
-        start,
-        end: text.length,
-        effect: match[1] as Range['effect'],
-      })
-    cursor = match.index + match[0].length
+    text += source.slice(cursor, token.index)
+    const current = active[active.length - 1]
+    if (current && text.length > start && ranges.length < 100)
+      ranges.push({start, end: text.length, effect: current})
+    if (token[1]) active.pop()
+    else active.push(token[2] as Effect)
+    cursor = token.index + token[0].length
   }
   return {text: text + source.slice(cursor), ranges}
 }

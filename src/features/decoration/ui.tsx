@@ -4,7 +4,7 @@ import {
   type PostDraft,
   type PostAction,
 } from '#/view/com/composer/state/composer'
-import {type Decoration} from './model'
+import {type Decoration, type Effect} from './model'
 
 export type DraftProps = {
   post: PostDraft
@@ -17,7 +17,7 @@ export type DraftProps = {
 export type ToolsProps = {
   post: PostDraft
   dispatch: (action: PostAction) => void
-  wrap: (tag: 'sparkle' | 'wiggle') => void
+  wrap: (tag: Effect) => void
 }
 export function Workbench({children}: PropsWithChildren) {
   return children

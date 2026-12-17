@@ -190,7 +190,11 @@
           "type": "string",
           "enum": [
             "wiggle",
-            "sparkle"
+            "sparkle",
+            "wave",
+            "blink",
+            "rainbow",
+            "marquee"
           ]
         },
         "start": {

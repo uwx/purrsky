@@ -22,6 +22,7 @@ import {
 import {
   colorFor,
   darkInk,
+  effects,
   empty,
   hasDecoration,
   parseTags,
@@ -29,6 +30,7 @@ import {
   readDecoration,
   stickerIds,
   type Decoration,
+  type Effect,
 } from './model'
 
 const fonts = {storybook: 'Georgia, serif', terminal: 'ui-monospace, monospace'}
@@ -117,7 +119,11 @@ export function effectText(
     pieces.push(
       text.slice(cursor, start),
       <span className={'ce-' + r.effect} key={start}>
-        {text.slice(start, end)}
+        {r.effect === 'marquee' ? (
+          <span>{text.slice(start, end)}</span>
+        ) : (
+          text.slice(start, end)
+        )}
       </span>,
     )
     cursor = end
@@ -418,10 +424,13 @@ export function Tools({
 }: {
   post: PostDraft
   dispatch: (a: PostAction) => void
-  wrap: (tag: 'sparkle' | 'wiggle') => void
+  wrap: (tag: Effect) => void
 }) {
   const w = useContext(Work)!,
     {t: l} = useLingui()
+  const [colorField, setColorField] = useState<
+    'textColor' | 'iconColor' | 'borderColor'
+  >('textColor')
   if (!w.open) return null
   const v = post.decoration ?? empty
   function update(value: Decoration) {
@@ -435,7 +444,22 @@ export function Tools({
     w.setMode('design')
   }
   const customGradient = v.gradient ?? firstGradient
-  const tabs = {stickers: l`Stickers`, style: l`Style`, tags: l`Tags`}
+  const tabs = {stickers: l`Stickers`, style: l`Style`, tags: l`Text effects`}
+  const effectNames = {
+    wave: l`Wave`,
+    blink: l`Blink`,
+    rainbow: l`Rainbow`,
+    marquee: l`Marquee`,
+    wiggle: l`Wiggle`,
+    sparkle: l`Sparkle`,
+  }
+  const colors = [
+    ['textColor', l`Text color`, '#ffffff'],
+    ['iconColor', l`Icon color`, '#9db4c7'],
+    ['borderColor', l`Border color`, '#7098a2'],
+  ] as const
+  const [, currentLabel, fallback] = colors.find(([key]) => key === colorField)!
+  const currentColor = v[colorField]
   const modes = {write: l`Write`, design: l`Ceesky`, plain: l`Other clients`}
   return (
     <section aria-label={l`Post decorations`} className="ce-tray">
@@ -675,33 +699,72 @@ export function Tools({
               </label>
             </div>
           )}
-          <div className="ce-options ce-colors">
-            {(
-              [
-                ['textColor', l`Text color`, '#ffffff'],
-                ['iconColor', l`Icon color`, '#9db4c7'],
-                ['borderColor', l`Border color`, '#7098a2'],
-              ] as const
-            ).map(([key, label, fallback]) => (
-              <div key={key}>
-                <label>
-                  {label}
-                  <input
-                    type="color"
-                    value={v[key] ?? fallback}
-                    onChange={e => styleChange({[key]: e.currentTarget.value})}
-                  />
-                </label>
-                {v[key] && (
-                  <button
-                    type="button"
-                    aria-label={l`Reset ${label}`}
-                    onClick={() => styleChange({[key]: undefined})}>
-                    ×
-                  </button>
-                )}
-              </div>
-            ))}
+          <div className="ce-colors">
+            <div
+              className="ce-color-fields"
+              role="group"
+              aria-label={l`Post colors`}>
+              {colors.map(([key, label]) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-label={label}
+                  aria-pressed={colorField === key}
+                  onClick={() => setColorField(key)}>
+                  <i aria-hidden="true" style={{backgroundColor: v[key]}} />
+                  <span>
+                    {label}
+                    <small>{v[key]?.toUpperCase() ?? l`Auto`}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="ce-palette" role="group" aria-label={currentLabel}>
+              {(
+                [
+                  ['#fff5db', l`Cream`],
+                  ['#ff9cac', l`Rose`],
+                  ['#e7bdff', l`Lilac`],
+                  ['#80dcff', l`Sky`],
+                  ['#8be6bc', l`Seafoam`],
+                  ['#243147', l`Midnight`],
+                ] as const
+              ).map(([hex, name]) => (
+                <button
+                  type="button"
+                  key={hex}
+                  className="ce-swatch"
+                  aria-label={name}
+                  title={name}
+                  aria-pressed={currentColor?.toLowerCase() === hex}
+                  onClick={() => styleChange({[colorField]: hex})}>
+                  <i
+                    style={{
+                      backgroundColor: hex,
+                      color: darkInk(hex) ? '#182028' : '#fff',
+                    }}>
+                    {currentColor?.toLowerCase() === hex ? '✓' : ''}
+                  </i>
+                </button>
+              ))}
+              <label className="ce-pick-color">
+                {l`Custom…`}
+                <input
+                  aria-label={l`Custom ${currentLabel}`}
+                  type="color"
+                  value={currentColor ?? fallback}
+                  onChange={e =>
+                    styleChange({[colorField]: e.currentTarget.value})
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                disabled={!currentColor}
+                onClick={() =>
+                  styleChange({[colorField]: undefined})
+                }>{l`Reset`}</button>
+            </div>
           </div>
           <label>
             {l`Typeface`}{' '}
@@ -724,15 +787,8 @@ export function Tools({
       )}
       {w.tab === 'tags' && (
         <div className="ce-tagtools">
-          <label>
-            <input
-              type="checkbox"
-              checked={!!v.tags}
-              onChange={e => update({...v, tags: e.target.checked})}
-            />{' '}
-            {l`Interpret decoration tags`}
-          </label>
-          {(['sparkle', 'wiggle'] as const).map(k => (
+          <p>{l`Select words and choose an effect, or choose one and type between its tags. Choose Ceesky to preview.`}</p>
+          {effects.map(k => (
             <button
               key={k}
               type="button"
@@ -742,10 +798,23 @@ export function Tools({
                 w.setMode('write')
                 requestAnimationFrame(() => wrap(k))
               }}>
-              {'<' + k + '>'}
+              <span className={'ce-' + k}>
+                {k === 'marquee' ? (
+                  <span>{effectNames[k]}</span>
+                ) : (
+                  effectNames[k]
+                )}
+              </span>
             </button>
           ))}
-          <small>{l`Wrap selected words, then choose Ceesky to preview.`}</small>
+          {!v.tags && parseTags(post.richtext.text).ranges.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                update({...v, tags: true})
+                w.setMode('design')
+              }}>{l`Apply typed tags`}</button>
+          )}
         </div>
       )}
     </section>

@@ -782,6 +782,65 @@ button.ce-stamp[aria-pressed='true'] {
 .ce-sticker-search input::placeholder {
   color: #acbac8;
 }
+.ce-default-art,
+.ce-installed-pack,
+.ce-pack-settings form > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ce-default-art {
+  margin: 8px 0;
+}
+.ce-pack-settings {
+  padding: 16px;
+  border-top: 1px solid;
+  font: 14px/1.45 system-ui;
+}
+.ce-pack-settings h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.ce-pack-settings p {
+  margin: 5px 0 12px;
+}
+.ce-pack-settings p:empty {
+  display: none;
+}
+.ce-pack-settings label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+.ce-pack-settings form {
+  margin-bottom: 10px;
+}
+.ce-pack-settings input,
+.ce-pack-settings button {
+  padding: 8px 10px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+.ce-pack-settings input {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.ce-pack-settings button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ce-pack-settings button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ce-pack-settings a {
+  color: inherit;
+  text-decoration: underline;
+}
 .ce-sheet [role='status'] {
   grid-column: 1 / -1;
   padding: 8px 0;

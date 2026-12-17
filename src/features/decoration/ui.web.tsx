@@ -37,6 +37,7 @@ import {
   type Decoration,
   type Effect,
 } from './model'
+import {useStickerPack} from './stickerPack.web'
 
 const fonts = {storybook: 'Georgia, serif', terminal: 'ui-monospace, monospace'}
 const labels = {
@@ -94,6 +95,8 @@ const Work = createContext<{
   setOpen: (v: boolean) => void
   mode: Mode
   setMode: (v: Mode) => void
+  defaultArt: boolean
+  setDefaultArt: (value: boolean) => void
   tab: Tab
   setTab: (v: Tab) => void
   selected: number | null
@@ -109,6 +112,7 @@ export function Workbench({children}: PropsWithChildren) {
     [tab, setTab] = useState<Tab>('stickers'),
     [selected, select] = useState<number | null>(null)
   const wide = useWindowDimensions().width >= 1000
+  const [defaultArt, setDefaultArt] = useState(false)
   const [split, setSplit] = useState(false)
   const [sidePane, setSidePane] = useState<HTMLDivElement | null>(null)
   const showSidePane = open && wide && split
@@ -119,6 +123,8 @@ export function Workbench({children}: PropsWithChildren) {
         setOpen,
         mode,
         setMode,
+        defaultArt,
+        setDefaultArt,
         tab,
         setTab,
         selected,
@@ -190,16 +196,31 @@ export function effectText(
   pieces.push(text.slice(cursor))
   return pieces
 }
-function StickerImage({id}: {id: (typeof stickerIds)[number]}) {
+function StickerImage({
+  id,
+  defaultArt = false,
+}: {
+  id: (typeof stickerIds)[number]
+  defaultArt?: boolean
+}) {
   const autoplayDisabled = useAutoplayDisabled()
+  const {data: pack} = useStickerPack()
   const path = '/ceesky-stickers/v1/' + id
-  const poster = <img src={path + '.png'} alt="" draggable={false} />
-  if (!animatedStickers.has(id) || autoplayDisabled) return poster
+  const art = !defaultArt ? pack?.stickers[id] : undefined
+  const gif = art
+    ? art.gif
+    : animatedStickers.has(id)
+      ? path + '.gif'
+      : undefined
+  const poster = (
+    <img src={art?.poster ?? path + '.png'} alt="" draggable={false} />
+  )
+  if (!gif || autoplayDisabled) return poster
   return (
     <picture>
       <source
         media="(prefers-reduced-motion: no-preference)"
-        srcSet={path + '.gif'}
+        srcSet={gif}
         type="image/gif"
       />
       {poster}
@@ -211,11 +232,13 @@ function StickerLayer({
   change,
   selected,
   select,
+  defaultArt,
 }: {
   value: Decoration
   change?: (v: Decoration) => void
   selected?: number | null
   select?: (i: number) => void
+  defaultArt?: boolean
 }) {
   const drag = useRef<{index: number; dx: number; dy: number} | null>(null)
   const {t: l} = useLingui()
@@ -232,7 +255,7 @@ function StickerLayer({
     <div className="ce-layer" aria-hidden={!change || undefined}>
       {value.stickers.map((s, i) => {
         const style = {left: s.x + '%', top: s.y + '%'}
-        const image = <StickerImage id={s.id} />
+        const image = <StickerImage id={s.id} defaultArt={defaultArt} />
         if (!change)
           return (
             <span className="ce-stamp" style={style} key={i}>
@@ -480,6 +503,7 @@ export function DraftCanvas({
           value={value}
           change={change}
           selected={w.selected}
+          defaultArt={w.defaultArt}
           select={w.select}
         />
       )}
@@ -501,6 +525,7 @@ export function Tools({
     'textColor' | 'iconColor' | 'borderColor'
   >('textColor')
   const [query, setQuery] = useState('')
+  const {data: pack} = useStickerPack()
   if (!w.open) return null
   const v = post.decoration ?? empty
   function update(value: Decoration) {
@@ -570,6 +595,16 @@ export function Tools({
           ))}
         </div>
       </div>
+      {pack && w.mode === 'design' && (
+        <label className="ce-default-art">
+          <input
+            type="checkbox"
+            checked={w.defaultArt}
+            onChange={e => w.setDefaultArt(e.currentTarget.checked)}
+          />
+          {l`Preview default stickers`}
+        </label>
+      )}
       {w.tab === 'stickers' && (
         <>
           <div className="ce-sticker-search">

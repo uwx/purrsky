@@ -4,7 +4,8 @@ import {type RichText} from '@bsky/sdk/richtext'
 import {type BluemojiItem, type BluemojiRef} from '#/features/bluemoji/util'
 
 export type TextInputRef = {
-  insertText: (text: string) => void
+  insertText: (text: string) => void;
+  wrapTag?: (tag: 'sparkle' | 'wiggle') => void
   focus: () => void
   blur: () => void
   /**

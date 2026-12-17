@@ -68,7 +68,7 @@ html.theme--dim {
   padding: 6px;
 }
 .ceesky-inbox-clear:disabled {
-  opacity: .45;
+  opacity: 0.45;
   cursor: default;
 }
 .ceesky-inbox-rows {
@@ -592,5 +592,280 @@ input[type='range'][orient='vertical']::-moz-range-thumb {
   }
   to {
     opacity: 0;
+  }
+}
+/* The decoration surface owns the full row. Controls keep their normal hit targets. */
+.ce-feed-skin,
+.ce-draft {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+.ce-feed-skin[data-pattern='true'],
+.ce-draft[data-pattern='true'] {
+  background-image:
+    radial-gradient(circle, #ffffff70 0.8px, transparent 1.3px),
+    radial-gradient(circle, #ffffff60 0.8px, transparent 1.3px);
+  background-position:
+    11px 7px,
+    24px 19px;
+  background-size:
+    47px 37px,
+    73px 59px;
+}
+.ce-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+.ce-stamp {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(32px, 10%, 64px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.ce-stamp img,
+.ce-sheet img {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+button.ce-stamp {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+button.ce-stamp[aria-pressed='true'] {
+  outline: 1px dashed currentColor;
+}
+.ce-reader-toggle {
+  position: absolute;
+  z-index: 3;
+  right: 4px;
+  top: 2px;
+  opacity: 0;
+  font: 11px system-ui;
+  color: #fff;
+  border: 1px solid #718991;
+  background: #182631;
+  border-radius: 12px;
+  cursor: pointer;
+  padding: 3px 7px;
+}
+.ce-feed-skin:hover > .ce-reader-toggle,
+.ce-reader-toggle:focus-visible,
+.ce-reader-toggle[aria-pressed='true'] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .ce-reader-toggle {
+    opacity: 0.85;
+  }
+}
+.ce-decorate,
+.ce-tray button,
+.ce-tray select,
+.ce-custom {
+  border: 1px solid #53677a;
+  background: #263343;
+  color: #ebf2f8;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 5px 8px;
+  font: 600 12px/1.4 system-ui;
+}
+.ce-decorate {
+  background: #1a3435;
+  color: #ade8d8;
+  border-color: #467269;
+  border-radius: 18px;
+  white-space: nowrap;
+}
+.ce-tray {
+  box-sizing: border-box;
+  max-height: 36dvh;
+  overflow: auto;
+  background: #1b2633;
+  color: #e7edf4;
+  padding: 8px 12px 12px;
+  font: 13px/1.4 system-ui;
+  flex-shrink: 1;
+}
+.ce-strip,
+.ce-options,
+.ce-tagtools,
+.ce-styles {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ce-strip {
+  justify-content: space-between;
+  gap: 5px;
+}
+.ce-strip > div {
+  display: flex;
+  gap: 2px;
+}
+.ce-strip button {
+  border-color: transparent;
+  background: transparent;
+}
+.ce-tray [aria-pressed='true'] {
+  color: #adf3dc;
+  border-color: #6fae9a;
+  background: #26433e;
+}
+.ce-modes {
+  border-radius: 8px;
+  background: #101a26;
+}
+.ce-pack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 5px;
+  font:
+    600 11px/1.4 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #c6d1dc;
+}
+.ce-pack button {
+  padding: 0 4px;
+  font-size: 11px;
+}
+.ce-sheet {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.ce-sheet button {
+  padding: 2px;
+  min-width: 0;
+  font-size: 10px;
+}
+.ce-sheet img {
+  margin: auto;
+  width: min(100%, 47px);
+}
+.ce-sheet button:disabled {
+  opacity: 0.45;
+}
+.ce-styles,
+.ce-tagtools {
+  margin-top: 9px;
+}
+.ce-options button,
+.ce-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ce-options i {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  border: 1px solid #7e909b;
+  border-radius: 50%;
+}
+.ce-custom input {
+  cursor: pointer;
+  width: 27px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.ce-tagtools small {
+  width: 100%;
+}
+.ce-draft[data-design='true'] {
+  border-block: 1px solid #70808b55;
+  padding-block: 8px;
+  color: var(--ce-ink, var(--text));
+}
+.ce-draft[data-design='true'] [data-testid='ceesky-composer-input'] {
+  display: none;
+}
+.ce-preview {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 2px 16px;
+  font: 15px/1.4 system-ui;
+}
+.ce-avatar {
+  grid-row: span 2;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #80988a55;
+}
+.ce-body {
+  grid-column: 2;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  line-height: 1.4;
+  font-family: var(--ce-font, inherit);
+}
+.ce-preview small {
+  opacity: 0.77;
+}
+.ce-actions {
+  margin: 5px 16px 0 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 18px system-ui;
+  opacity: 0.8;
+}
+.ce-actions span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ce-actions svg path {
+  fill: currentColor;
+}
+.ce-draft[data-design='true']:has(.ce-stamp) .ce-body {
+  padding-right: 10%;
+}
+.ce-feed-skin[style*='--ce-font'] [data-ce-body],
+.ce-feed-skin[style*='--ce-font'] [data-ce-body] * {
+  font-family: var(--ce-font) !important;
+}
+.ce-feed-skin[style*='--ce-ink'] [data-ce-body] {
+  color: var(--ce-ink) !important;
+}
+.ce-sparkle {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  text-shadow: 0 0 3px currentColor;
+}
+.ce-wiggle {
+  display: inline-block;
+  animation: ce-wiggle 1.25s ease-in-out infinite alternate;
+}
+@keyframes ce-wiggle {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-wiggle {
+    animation: none;
   }
 }

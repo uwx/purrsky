@@ -1,0 +1,115 @@
+import {z} from 'zod'
+
+export const collection = 'wtf.cee.sky.decoration'
+export const stickerIds = [
+  'orbit',
+  'disc',
+  'cursor',
+  'spark',
+  'flame',
+  'disk',
+] as const
+export const presetColors = {
+  nebula: '#32264f',
+  mint: '#c6f1d2',
+  apricot: '#ffd3ad',
+}
+const background = z.union([
+  z.enum(['nebula', 'mint', 'apricot']),
+  z.string().regex(/^#[0-9a-f]{6}$/i),
+])
+const coordinate = z.number().int().min(0).max(100)
+const effect = z.enum(['wiggle', 'sparkle'])
+const range = z.object({
+  start: z.number().int().min(0).max(12000),
+  end: z.number().int().positive().max(12000),
+  effect,
+})
+const schema = z.object({
+  version: z.literal(1),
+  background: background.optional(),
+  font: z.enum(['storybook', 'terminal']).optional(),
+  stickers: z
+    .array(z.object({id: z.enum(stickerIds), x: coordinate, y: coordinate}))
+    .max(12),
+  tags: z.boolean().optional(),
+  ranges: z.array(range).max(100).optional(),
+})
+export type Decoration = z.infer<typeof schema>
+export type Range = z.infer<typeof range>
+export const empty: Decoration = {version: 1, stickers: []}
+
+export function readDecoration(record: unknown) {
+  if (!record || typeof record !== 'object' || !(collection in record))
+    return undefined
+  const result = schema.safeParse(record[collection])
+  return result.success ? result.data : undefined
+}
+
+export function hasDecoration(d: Decoration | undefined) {
+  return !!(
+    d &&
+    (d.background || d.font || d.stickers.length || d.tags || d.ranges?.length)
+  )
+}
+
+/** Only balanced, explicitly enabled authoring tags are interpreted. */
+export function parseTags(source: string) {
+  let text = '',
+    cursor = 0
+  const ranges: Range[] = []
+  for (const match of source.matchAll(/<(wiggle|sparkle)>([\s\S]*?)<\/\1>/g)) {
+    text += source.slice(cursor, match.index)
+    const start = text.length
+    text += match[2]
+    if (text.length > start)
+      ranges.push({
+        start,
+        end: text.length,
+        effect: match[1] as Range['effect'],
+      })
+    cursor = match.index + match[0].length
+  }
+  return {text: text + source.slice(cursor), ranges}
+}
+
+/** Match effect runs after the normal post pipeline trims and shortens links. */
+export function snapshot(
+  d: Decoration,
+  source: string,
+  finalText: string,
+): Decoration | undefined {
+  const {tags, ranges: _old, ...style} = d
+  if (!tags) return hasDecoration(style) ? style : undefined
+  const parsed = parseTags(source)
+  const ranges: Range[] = []
+  let cursor = 0,
+    prior = 0
+  for (const run of parsed.ranges) {
+    const prefix = parsed.text.slice(prior, run.start)
+    if (finalText.startsWith(prefix, cursor)) cursor += prefix.length
+    const phrase = parsed.text.slice(run.start, run.end)
+    const start = finalText.indexOf(phrase, cursor)
+    prior = run.end
+    if (start < 0) continue
+    cursor = start + phrase.length
+    ranges.push({effect: run.effect, start, end: cursor})
+  }
+  const result = ranges.length ? {...style, ranges} : style
+  return hasDecoration(result) ? result : undefined
+}
+
+export function colorFor(background: Decoration['background']) {
+  if (!background) return undefined
+  return background in presetColors
+    ? presetColors[background as keyof typeof presetColors]
+    : background
+}
+
+export function darkInk(color: string) {
+  const [r, g, b] = [1, 3, 5].map(i => {
+    const v = parseInt(color.slice(i, i + 2), 16) / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179
+}

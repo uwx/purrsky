@@ -12,6 +12,7 @@ import {type QueryClient} from '@tanstack/react-query'
 
 import {type PollDraft} from '#/lib/api/poll'
 import {createPoll, deletePoll, tokimekiPollUrl} from '#/lib/api/poll-publish'
+import {collection, parseTags, snapshot} from '#/features/decoration/model'
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {retry} from '#/lib/async/retry'
 import {withCreator} from '#/lib/at-card'
@@ -306,7 +307,11 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
     }
 
     // Not awaited to avoid waterfalls.
-    const rtPromise = resolveRT(opts.appviewClient, draft.richtext, name =>
+    const source = draft.richtext.text
+    const publicText = draft.decoration?.tags
+      ? new RichText({text: parseTags(source).text})
+      : draft.richtext
+    const rtPromise = resolveRT(opts.appviewClient, publicText, name =>
       fetchBluemojiItemQuery(
         queryClient,
         draft.bluemoji?.[name] ?? {did, name},
@@ -339,12 +344,15 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
       i === 0 && !opts.replyTo && opts.topic
         ? topicTagOf(opts.topic)
         : undefined
+    const design =
+      draft.decoration && snapshot(draft.decoration, source, rt.text)
     const record: app.bsky.feed.post.Main = {
       // IMPORTANT: $type has to exist, CID is calculated with the `$type` field
       // present and will produce the wrong CID if you omit it.
       $type: 'app.bsky.feed.post',
       createdAt: toDatetimeString(now),
       text: rt.text,
+      ...(design ? {[collection]: design} : {}),
       facets: rt.facets,
       reply,
       embed,
@@ -411,6 +419,20 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
       value: record,
     })
 
+    if (design) {
+      writes.push({
+        $type: 'com.atproto.repo.applyWrites#create',
+        collection,
+        rkey,
+        value: {
+          $type: collection,
+          subject: uri,
+          design,
+          createdAt: record.createdAt,
+        },
+      })
+    }
+
     if (i === 0 && thread.threadgate.some(tg => tg.type !== 'everybody')) {
       writes.push({
         $type: 'com.atproto.repo.applyWrites#create',
@@ -469,7 +491,10 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
     await opts.pdsClient.call(com.atproto.repo.applyWrites, {
       repo: did,
       writes: writes,
-      validate: true,
+      // With an unpublished custom lexicon, validate known collections and accept unknown ones.
+      validate: writes.some(write => write.collection === collection)
+        ? undefined
+        : true,
     })
   } catch (err) {
     const e = err as Error
@@ -495,13 +520,21 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
         await deleteTile(opts.pdsClient, tile)
       }
     }
-    if (isNetworkError(e)) {
+    if (
+      writes.some(w => w.collection === collection) &&
+      /scope|permission|authorization required/i.test(e.message)
+    ) {
       throw new Error(
-        t`Post failed to upload. Please check your Internet connection and try again.`,
+        t`Save your draft and sign in again to authorize decorations.`,
       )
-    } else {
-      throw e
     }
+    if (isNetworkError(e)) {
+    throw new Error(
+      t`Post failed to upload. Please check your Internet connection and try again.`,
+    )
+  } else {
+    throw e
+  }
   }
 
   // Attach the post to the event and RSVP the author. Both are best effort;

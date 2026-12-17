@@ -1,6 +1,7 @@
 import {memo, useCallback, useMemo} from 'react'
 import {View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
+import {PostSkin} from '#/features/decoration/ui'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans} from '@lingui/react/macro'
 
@@ -83,13 +84,20 @@ export function ThreadItemTreePost({
 
   return (
     <ReportDialogMetadataContext.Provider key={postShadow.uri}>
-      <ThreadItemTreePostInner
-        item={item}
-        postShadow={postShadow}
-        threadgateRecord={threadgateRecord}
-        overrides={overrides}
-        onPostSuccess={onPostSuccess}
-      />
+      <PostSkin
+        record={item.value.post.record}
+        hidden={
+          !!item.moderation.ui('contentList').blurs.length ||
+          !!item.moderation.ui('contentView').blurs.length
+        }>
+        <ThreadItemTreePostInner
+          item={item}
+          postShadow={postShadow}
+          threadgateRecord={threadgateRecord}
+          overrides={overrides}
+          onPostSuccess={onPostSuccess}
+        />
+      </PostSkin>
     </ReportDialogMetadataContext.Provider>
   )
 }
@@ -390,6 +398,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
                   {htmlSegments?.length || richText?.text ? (
                     <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
                       <RichText
+                        decoratedBody
                         enableTags
                         value={richText}
                         htmlSegments={htmlSegments}

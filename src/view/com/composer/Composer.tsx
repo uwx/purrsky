@@ -55,6 +55,13 @@ import {BottomSheetPortalProvider} from '@bsky.app/bottom-sheet'
 import {type RichText} from '@bsky/sdk/richtext'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {parseTags} from '#/features/decoration/model'
+import {
+  DecorateButton,
+  DraftCanvas,
+  Tools,
+  Workbench,
+} from '#/features/decoration/ui'
 import {useNavigation} from '@react-navigation/native'
 import {useQueries, useQuery, useQueryClient} from '@tanstack/react-query'
 
@@ -504,7 +511,7 @@ export const ComposePost = ({
    * Timestamp (ms) of the last honored nudge from language detection.
    * Used to rate-limit the pulse animation: we ignore back-to-back
    * nudges that arrive within NUDGE_COOLDOWN_MS. Consumers key an effect
-   * on this value — it only changes when we actually want to re-pulse.
+   * on this value â€” it only changes when we actually want to re-pulse.
    */
   const [languageNudgeAt, setLanguageNudgeAt] = useState(0)
   const onLanguageNudge = () => {
@@ -636,7 +643,7 @@ export const ComposePost = ({
               message: l`This post's author has disabled quote posts.`,
               type: 'warning',
             }
-          : {message: l`Couldn’t load the post to quote`, type: 'error'}
+          : {message: l`Couldnâ€™t load the post to quote`, type: 'error'}
     } else if (
       uncheckedQuote?.type === 'record' &&
       uncheckedQuote.kind === 'post'
@@ -2164,6 +2171,7 @@ function ComposerLayout({children}: {children: React.ReactNode}) {
   const keyboardVerticalOffset = useKeyboardVerticalOffset()
 
   return (
+    <Workbench>
     <KeyboardAvoidingView
       testID="composePostView"
       behavior={IS_IOS ? 'padding' : 'height'}
@@ -2183,6 +2191,7 @@ function ComposerLayout({children}: {children: React.ReactNode}) {
         {children}
       </View>
     </KeyboardAvoidingView>
+    </Workbench>
   )
 }
 
@@ -2407,6 +2416,10 @@ let ComposerPost = memo(function ComposerPost({
   )
 
   return (
+    <DraftCanvas
+      active={isActive}
+      post={post}
+      change={value => dispatchPost({type: 'decorate', value})}>
     <View
       // Keep focused inputs attached while active-state opacity changes.
       collapsable={false}
@@ -2547,6 +2560,7 @@ let ComposerPost = memo(function ComposerPost({
         languages={languages}
       />
     </View>
+    </DraftCanvas>
   )
 })
 
@@ -3290,6 +3304,7 @@ function ComposerFooter({
                 />
               )}
               {IS_WEB ? (
+                <>
                 <EmojiPicker.Root nextFocusRef={textInputRef}>
                   <EmojiPicker.Trigger label={l`Open emoji picker`}>
                     {({props}) => (
@@ -3324,6 +3339,8 @@ function ComposerFooter({
                     }}
                   />
                 </EmojiPicker.Root>
+                <DecorateButton />
+                </>
               ) : (
                 <BluemojiPickerButton
                   onInsert={item => {
@@ -3356,6 +3373,11 @@ function ComposerFooter({
           )}
         </LayoutAnimationConfig>
       </View>
+      <Tools
+        post={post}
+        dispatch={dispatch}
+        wrap={tag => textInputRef.current?.wrapTag?.(tag)}
+      />
       <View
         onLayout={e => setTrailingWidth(e.nativeEvent.layout.width)}
         style={[a.flex_row, a.align_center, a.justify_between]}>
@@ -3588,7 +3610,10 @@ function hasKeepableEmbed(post: PostDraft) {
 }
 
 function isEmptyPost(post: PostDraft) {
-  return post.richtext.text.trim().length === 0 && !postHasAttachment(post)
+  const text = post.decoration?.tags
+    ? parseTags(post.richtext.text).text
+    : post.richtext.text
+  return text.trim().length === 0 && !postHasAttachment(post)
 }
 
 function useHideKeyboardOnBackground() {

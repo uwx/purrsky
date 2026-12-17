@@ -1,0 +1,504 @@
+import {ArrowShareRight_Stroke2_Corner2_Rounded as Share} from '#/components/icons/ArrowShareRight'
+import {ChainLink_Stroke2_Corner0_Rounded as Chain} from '#/components/icons/ChainLink'
+import {Repost_Stroke2_Corner2_Rounded as Repost} from '#/components/icons/Repost'
+import {Bookmark_Stroke2_Corner0_Rounded as Bookmark} from '#/components/icons/Bookmark'
+import {Heart2_Stroke2_Corner0_Rounded as Heart} from '#/components/icons/Heart2'
+import {Reply_Stroke2_Corner0_Rounded as Reply} from '#/components/icons/Reply'
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PropsWithChildren,
+} from 'react'
+import {useLingui} from '@lingui/react/macro'
+import {Context as AlfContext} from '#/alf'
+import {
+  type PostDraft,
+  type PostAction,
+} from '#/view/com/composer/state/composer'
+import {
+  colorFor,
+  darkInk,
+  empty,
+  hasDecoration,
+  parseTags,
+  presetColors,
+  readDecoration,
+  stickerIds,
+  type Decoration,
+} from './model'
+
+const fonts = {storybook: 'Georgia, serif', terminal: 'ui-monospace, monospace'}
+const labels = {
+  orbit: 'Saturn',
+  disc: 'CD-ROM',
+  cursor: 'Cursor',
+  spark: 'Glint',
+  flame: 'Flame',
+  disk: 'Floppy',
+}
+type Mode = 'design' | 'plain' | 'write'
+type Tab = 'stickers' | 'style' | 'tags'
+const Work = createContext<{
+  open: boolean
+  setOpen: (v: boolean) => void
+  mode: Mode
+  setMode: (v: Mode) => void
+  tab: Tab
+  setTab: (v: Tab) => void
+  selected: number | null
+  select: (v: number | null) => void
+} | null>(null)
+export function Workbench({children}: PropsWithChildren) {
+  const [open, setOpen] = useState(false),
+    [mode, setMode] = useState<Mode>('design'),
+    [tab, setTab] = useState<Tab>('stickers'),
+    [selected, select] = useState<number | null>(null)
+  return (
+    <Work.Provider
+      value={{open, setOpen, mode, setMode, tab, setTab, selected, select}}>
+      {children}
+    </Work.Provider>
+  )
+}
+export function DecorateButton() {
+  const w = useContext(Work)!,
+    {t: l} = useLingui()
+  return (
+    <button
+      type="button"
+      className="ce-decorate"
+      aria-expanded={w.open}
+      onClick={() => {
+        w.setOpen(!w.open)
+        w.setMode('design')
+        w.select(null)
+      }}>
+      <span aria-hidden="true">✦ </span>
+      {l`Decorate`}
+    </button>
+  )
+}
+export function effectText(
+  text: string,
+  offset: number,
+  ranges: Decoration['ranges'],
+) {
+  if (!ranges?.length || !text) return text
+  const pieces: React.ReactNode[] = []
+  let cursor = 0
+  for (const r of ranges) {
+    const start = Math.max(cursor, 0, r.start - offset),
+      end = Math.min(text.length, r.end - offset)
+    if (end <= start) continue
+    pieces.push(
+      text.slice(cursor, start),
+      <span className={'ce-' + r.effect} key={start}>
+        {text.slice(start, end)}
+      </span>,
+    )
+    cursor = end
+  }
+  if (!pieces.length) return text
+  pieces.push(text.slice(cursor))
+  return pieces
+}
+function imageUrl(id: (typeof stickerIds)[number]) {
+  return '/ceesky-stickers/v1/' + id + '.png'
+}
+function StickerLayer({
+  value,
+  change,
+  selected,
+  select,
+}: {
+  value: Decoration
+  change?: (v: Decoration) => void
+  selected?: number | null
+  select?: (i: number) => void
+}) {
+  const drag = useRef<{index: number; dx: number; dy: number} | null>(null)
+  const {t: l} = useLingui()
+  function move(i: number, x: number, y: number) {
+    const bound = (v: number) => Math.max(0, Math.min(100, Math.round(v)))
+    change?.({
+      ...value,
+      stickers: value.stickers.map((s, n) =>
+        n === i ? {...s, x: bound(x), y: bound(y)} : s,
+      ),
+    })
+  }
+  return (
+    <div className="ce-layer" aria-hidden={!change || undefined}>
+      {value.stickers.map((s, i) => {
+        const style = {left: s.x + '%', top: s.y + '%'}
+        const image = <img src={imageUrl(s.id)} alt="" draggable={false} />
+        if (!change)
+          return (
+            <span className="ce-stamp" style={style} key={i}>
+              {image}
+            </span>
+          )
+        return (
+          <button
+            type="button"
+            key={i}
+            style={style}
+            className="ce-stamp"
+            aria-label={l`Move ${labels[s.id]} sticker`}
+            aria-pressed={i === selected}
+            onFocus={() => select?.(i)}
+            onPointerDown={e => {
+              if (e.button !== 0) return
+              const el = e.currentTarget,
+                r = el.getBoundingClientRect()
+              drag.current = {
+                index: i,
+                dx: e.clientX - r.left - r.width / 2,
+                dy: e.clientY - r.top - r.height / 2,
+              }
+              select?.(i)
+              el.setPointerCapture(e.pointerId)
+            }}
+            onPointerMove={e => {
+              const d = drag.current
+              if (!d || d.index !== i) return
+              const r = e.currentTarget.parentElement!.getBoundingClientRect()
+              move(
+                i,
+                ((e.clientX - d.dx - r.left) * 100) / r.width,
+                ((e.clientY - d.dy - r.top) * 100) / r.height,
+              )
+            }}
+            onPointerUp={() => {
+              drag.current = null
+            }}
+            onPointerCancel={() => {
+              drag.current = null
+            }}
+            onKeyDown={e => {
+              const delta: Record<string, [number, number]> = {
+                ArrowLeft: [-2, 0],
+                ArrowRight: [2, 0],
+                ArrowUp: [0, -2],
+                ArrowDown: [0, 2],
+              }
+              if (delta[e.key]) {
+                e.preventDefault()
+                move(i, s.x + delta[e.key][0], s.y + delta[e.key][1])
+              }
+            }}>
+            {image}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+function surface(value: Decoration): CSSProperties {
+  const color = colorFor(value.background)
+  return {
+    backgroundColor: color,
+    '--ce-ink': color ? (darkInk(color) ? '#10151b' : '#fff') : undefined,
+    '--ce-font': value.font ? fonts[value.font] : undefined,
+  } as CSSProperties
+}
+function patterned(d: Decoration) {
+  return !!d.background && Object.hasOwn(presetColors, d.background)
+}
+export function PostSkin({
+  record,
+  hidden,
+  children,
+}: PropsWithChildren<{record: unknown; hidden: boolean}>) {
+  const [plain, setPlain] = useState(false),
+    alf = useContext(AlfContext),
+    {t: l} = useLingui()
+  const value = !hidden ? readDecoration(record) : undefined
+  if (!value) return children
+  const color = colorFor(value.background),
+    theme = color && darkInk(color) ? 'light' : 'dark'
+  return (
+    <div
+      className="ce-feed-skin"
+      data-pattern={!plain && patterned(value)}
+      style={plain ? undefined : surface(value)}>
+      <AlfContext.Provider
+        value={
+          !plain && color
+            ? {...alf, themeName: theme, theme: alf.themes[theme]}
+            : alf
+        }>
+        <DecorationContext.Provider value={plain ? undefined : value}>
+          {children}
+        </DecorationContext.Provider>
+      </AlfContext.Provider>
+      {!plain && <StickerLayer value={value} />}
+      <button
+        className="ce-reader-toggle"
+        type="button"
+        aria-pressed={plain}
+        onClick={() => setPlain(!plain)}>
+        {plain ? l`Show decorations` : l`Show plain post`}
+      </button>
+    </div>
+  )
+}
+export const DecorationContext = createContext<Decoration | undefined>(
+  undefined,
+)
+export function useEffects() {
+  return useContext(DecorationContext)?.ranges
+}
+export function DraftCanvas({
+  post,
+  active,
+  handle,
+  name,
+  avatar,
+  change,
+  children,
+}: PropsWithChildren<{
+  post: PostDraft
+  active: boolean
+  handle?: string
+  name?: string
+  avatar?: string
+  change: (v: Decoration) => void
+}>) {
+  const w = useContext(Work)!,
+    {t: l} = useLingui()
+  const designing = active && w.open && w.mode !== 'write'
+  const plain = w.mode === 'plain',
+    value = post.decoration ?? empty
+  const {text, ranges} = value.tags
+    ? parseTags(post.richtext.text)
+    : {text: post.richtext.text, ranges: []}
+  return (
+    <div
+      className="ce-draft"
+      data-design={designing}
+      data-pattern={designing && !plain && patterned(value)}
+      style={designing && !plain ? surface(value) : undefined}>
+      {designing && (
+        <div className="ce-preview">
+          {avatar ? (
+            <img className="ce-avatar" src={avatar} alt="" />
+          ) : (
+            <span className="ce-avatar" />
+          )}
+          <div>
+            <strong>{name || handle}</strong> <small>@{handle}</small>
+          </div>
+          <div className="ce-body">
+            {(plain ? text : effectText(text, 0, ranges)) || l`What's up?`}
+          </div>
+        </div>
+      )}
+      {children}
+      {designing && (
+        <div className="ce-actions" aria-hidden="true">
+          <Reply width={17} />
+          <Repost width={17} />
+          <Heart width={17} />
+          <span>
+            <Bookmark width={17} />
+            <Chain width={17} />
+            <Share width={17} />
+            &hellip;
+          </span>
+        </div>
+      )}
+      {designing && !plain && (
+        <StickerLayer
+          value={value}
+          change={change}
+          selected={w.selected}
+          select={w.select}
+        />
+      )}
+    </div>
+  )
+}
+export function Tools({
+  post,
+  dispatch,
+  wrap,
+}: {
+  post: PostDraft
+  dispatch: (a: PostAction) => void
+  wrap: (tag: 'sparkle' | 'wiggle') => void
+}) {
+  const w = useContext(Work)!,
+    {t: l} = useLingui()
+  if (!w.open) return null
+  const v = post.decoration ?? empty
+  function update(value: Decoration) {
+    dispatch({
+      type: 'decorate',
+      value: hasDecoration(value) ? value : undefined,
+    })
+  }
+  const tabs = {stickers: l`Stickers`, style: l`Style`, tags: l`Tags`}
+  const modes = {write: l`Write`, design: l`Ceesky`, plain: l`Other clients`}
+  return (
+    <section aria-label={l`Post decorations`} className="ce-tray">
+      <div className="ce-strip">
+        <div>
+          {(Object.keys(tabs) as Tab[]).map(k => (
+            <button
+              type="button"
+              key={k}
+              aria-pressed={w.tab === k}
+              onClick={() => {
+                w.setTab(k)
+                w.setMode(k === 'tags' ? 'write' : 'design')
+              }}>
+              {tabs[k]}
+            </button>
+          ))}
+        </div>
+        <div className="ce-modes">
+          {(Object.keys(modes) as Mode[]).map(k => (
+            <button
+              type="button"
+              key={k}
+              aria-pressed={w.mode === k}
+              onClick={() => w.setMode(k)}>
+              {modes[k]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {w.tab === 'stickers' && (
+        <>
+          <div className="ce-pack">
+            {l`Web relics`}
+            {w.selected !== null && v.stickers[w.selected] && (
+              <button
+                type="button"
+                onClick={() => {
+                  update({
+                    ...v,
+                    stickers: v.stickers.filter((_, i) => i !== w.selected),
+                  })
+                  w.select(null)
+                }}>{l`Remove selected`}</button>
+            )}
+          </div>
+          <div className="ce-sheet">
+            {stickerIds.map(id => (
+              <button
+                type="button"
+                key={id}
+                disabled={v.stickers.length >= 12}
+                aria-label={l`Add ${labels[id]}`}
+                onClick={() => {
+                  const n = v.stickers.length
+                  update({
+                    ...v,
+                    stickers: [
+                      ...v.stickers,
+                      {
+                        id,
+                        x: [92, 7, 76, 35][n % 4],
+                        y: [24, 76, 76, 20][n % 4],
+                      },
+                    ],
+                  })
+                  w.setMode('design')
+                  w.select(n)
+                }}>
+                <img src={imageUrl(id)} alt="" />
+                {labels[id]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {w.tab === 'style' && (
+        <div className="ce-styles">
+          <div className="ce-options" aria-label={l`Background`}>
+            {(
+              [
+                ['', l`Default`],
+                ['nebula', l`Nebula`],
+                ['mint', l`Mint`],
+                ['apricot', l`Apricot`],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={(v.background ?? '') === key}
+                onClick={() => {
+                  update({...v, background: key || undefined})
+                  w.setMode('design')
+                }}>
+                <i style={{background: key ? presetColors[key] : undefined}} />
+                {label}
+              </button>
+            ))}
+            <label className="ce-custom">
+              {l`Solid color`}{' '}
+              <input
+                type="color"
+                aria-label={l`Solid background color`}
+                value={colorFor(v.background) ?? '#32264f'}
+                onChange={e => {
+                  update({...v, background: e.currentTarget.value})
+                  w.setMode('design')
+                }}
+              />
+            </label>
+          </div>
+          <label>
+            {l`Typeface`}{' '}
+            <select
+              value={v.font ?? ''}
+              onChange={e => {
+                update({
+                  ...v,
+                  font:
+                    (e.currentTarget.value as Decoration['font']) || undefined,
+                })
+                w.setMode('design')
+              }}>
+              <option value="">{l`System`}</option>
+              <option value="storybook">{l`Storybook`}</option>
+              <option value="terminal">{l`Terminal`}</option>
+            </select>
+          </label>
+        </div>
+      )}
+      {w.tab === 'tags' && (
+        <div className="ce-tagtools">
+          <label>
+            <input
+              type="checkbox"
+              checked={!!v.tags}
+              onChange={e => update({...v, tags: e.target.checked})}
+            />{' '}
+            {l`Interpret decoration tags`}
+          </label>
+          {(['sparkle', 'wiggle'] as const).map(k => (
+            <button
+              key={k}
+              type="button"
+              onMouseDown={e => e.preventDefault()}
+              onClick={() => {
+                update({...v, tags: true})
+                w.setMode('write')
+                requestAnimationFrame(() => wrap(k))
+              }}>
+              {'<' + k + '>'}
+            </button>
+          ))}
+          <small>{l`Wrap selected words, then choose Ceesky to preview.`}</small>
+        </div>
+      )}
+    </section>
+  )
+}

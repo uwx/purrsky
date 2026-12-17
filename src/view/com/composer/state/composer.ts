@@ -20,6 +20,7 @@ import {
 } from '#/lib/api/poll'
 import {MAX_TAGS} from '#/lib/constants'
 import {type GameKind} from '#/lib/games/kind'
+import {type Decoration, parseTags} from '#/features/decoration/model'
 import {type VideoTelemetry} from '#/lib/media/video/telemetry'
 import {type SelfLabel} from '#/lib/moderation'
 import {MARKDOWN_LINK_PATTERN} from '#/lib/strings/markdown-links'
@@ -132,7 +133,8 @@ export type EmbedDraft = {
 }
 
 export type PostDraft = {
-  bluemoji?: Record<string, BluemojiRef>
+  bluemoji?: Record<string, BluemojiRef>;
+  decoration?: Decoration
   id: string
   richtext: RichText
   labels: SelfLabel[]
@@ -145,7 +147,7 @@ export type PostDraft = {
 }
 
 export type PostAction =
-  | {type: 'register_bluemoji'; item: BluemojiItem}
+  | {type: 'register_bluemoji'; item: BluemojiItem}| {type: 'decorate'; value: Decoration | undefined}
   | {type: 'update_richtext'; richtext: RichText}
   | {type: 'update_labels'; labels: SelfLabel[]}
   | {type: 'update_tags'; tags: string[]}
@@ -629,11 +631,24 @@ const pad2 = (n: number) => String(n).padStart(2, '0')
 
 function postReducer(state: PostDraft, action: PostAction): PostDraft {
   switch (action.type) {
+    case 'decorate': {
+      return {
+        ...state,
+        decoration: action.value,
+        shortenedGraphemeLength: getShortenedLength(
+          state.richtext,
+          action.value,
+        ),
+      }
+    }
     case 'update_richtext': {
       return {
         ...state,
         richtext: action.richtext,
-        shortenedGraphemeLength: getShortenedLength(action.richtext),
+        shortenedGraphemeLength: getShortenedLength(
+          action.richtext,
+          state.decoration,
+        ),
       }
     }
     case 'update_labels': {
@@ -1321,10 +1336,15 @@ const MARKDOWN_LINK_RE = new RegExp(MARKDOWN_LINK_PATTERN.source)
 /**
  * Grapheme length for the char counter. TextInput already ran
  * detectFacetsWithoutResolution (and merged markdown facets) on `rt`, so we
- * only re-parse when markdown link syntax is present — that path rewrites
- * `[text](url)` to display text before measuring.
+ * only re-parse when markdown link syntax is present - that path rewrites
+ * `[text](url)` to display text before measuring. Decoration effect tags are
+ * stripped first so they never count against the limit.
  */
-export function getShortenedLength(rt: RichText) {
+export function getShortenedLength(rt: RichText, decoration?: Decoration) {
+  if (decoration?.tags) {
+    rt = new RichText({text: parseTags(rt.text).text})
+    rt.detectFacetsWithoutResolution()
+  }
   const parsed = MARKDOWN_LINK_RE.test(rt.text)
     ? parseMarkdownLinks(rt.text)
     : {text: rt.text, facets: []}

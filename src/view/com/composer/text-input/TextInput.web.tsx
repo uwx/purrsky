@@ -537,6 +537,21 @@ export function TextInput({
     insertText: text => {
       editor?.chain().focus().insertContent({type: 'text', text}).run()
     },
+    wrapTag: tag => {
+      if (!editor) return
+      const {from, to} = editor.state.selection
+      const open = '<' + tag + '>',
+        close = '</' + tag + '>'
+      const transaction = editor.state.tr
+        .insertText(close, to)
+        .insertText(open, from)
+      editor.view.dispatch(transaction)
+      editor.commands.setTextSelection({
+        from: from + open.length,
+        to: to + open.length,
+      })
+      editor.commands.focus()
+    },
     focus: () => {
       editor?.chain().focus().run()
     },

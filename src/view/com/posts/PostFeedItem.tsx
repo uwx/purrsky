@@ -11,6 +11,7 @@ import {type FeedPostNumbering} from '#/lib/api/feed-manip'
 import {MAX_POST_LINES} from '#/lib/constants'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {usePalette} from '#/lib/hooks/usePalette'
+import {PostSkin} from '#/features/decoration/ui'
 import {makeProfileLink} from '#/lib/routes/links'
 import {userStyle} from '#/lib/userstyles'
 import {
@@ -186,29 +187,33 @@ export function PostFeedItem({
     return (
       <ReportDialogMetadataContext.Provider key={postShadowed.uri}>
         <FeedItemProvider value={feedItem}>
-          <FeedItemInner
-            post={postShadowed}
-            record={displayRecord}
-            seeThrough={Boolean(anonPost)}
-            seeThroughCauses={anonPost ? blockCauses(moderation) : undefined}
-            postNumbering={postNumbering}
-            reason={reason}
-            feedContext={feedContext}
-            reqId={reqId}
-            richText={richText}
-            parentAuthor={parentAuthor}
-            showReplyTo={showReplyTo}
-            moderation={displayModeration}
-            isThreadChild={isThreadChild}
-            isThreadLastChild={isThreadLastChild}
-            isThreadParent={isThreadParent}
-            hideTopBorder={hideTopBorder}
-            isParentBlocked={isParentBlocked}
-            isParentNotFound={isParentNotFound}
-            isCarouselItem={isCarouselItem}
-            rootPost={rootPost}
-            onShowLess={onShowLess}
-          />
+          <PostSkin
+            record={post.record}
+            hidden={!!moderation.ui('contentList').blurs.length}>
+            <FeedItemInner
+              post={postShadowed}
+              record={displayRecord}
+              seeThrough={Boolean(anonPost)}
+              seeThroughCauses={anonPost ? blockCauses(moderation) : undefined}
+              postNumbering={postNumbering}
+              reason={reason}
+              feedContext={feedContext}
+              reqId={reqId}
+              richText={richText}
+              parentAuthor={parentAuthor}
+              showReplyTo={showReplyTo}
+              moderation={displayModeration}
+              isThreadChild={isThreadChild}
+              isThreadLastChild={isThreadLastChild}
+              isThreadParent={isThreadParent}
+              hideTopBorder={hideTopBorder}
+              isParentBlocked={isParentBlocked}
+              isParentNotFound={isParentNotFound}
+              isCarouselItem={isCarouselItem}
+              rootPost={rootPost}
+              onShowLess={onShowLess}
+            />
+          </PostSkin>
         </FeedItemProvider>
       </ReportDialogMetadataContext.Provider>
     )
@@ -655,6 +660,7 @@ let PostContent = ({
         <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
           <RichText
             enableTags
+            decoratedBody
             testID="postText"
             value={richText}
             htmlSegments={htmlSegments}

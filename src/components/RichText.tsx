@@ -12,6 +12,7 @@ import {
   type Piece,
   piecesOf,
 } from '#/lib/strings/formatting'
+import {effectText, useEffects} from '#/features/decoration/ui'
 import {isRTLText} from '#/lib/strings/text-direction'
 import {parseLinkableUrl, toShortUrl} from '#/lib/strings/url-helpers'
 import {
@@ -42,6 +43,7 @@ const WORD_WRAP = {wordWrap: 1}
 
 export type RichTextProps = TextStyleProp &
   Pick<TextProps, 'selectable' | 'onLayout' | 'onTextLayout'> & {
+    decoratedBody?: boolean
     value: RichTextAPI | string
     testID?: string
     numberOfLines?: number
@@ -90,6 +92,7 @@ export type RichTextProps = TextStyleProp &
   }
 
 export function RichText({
+  decoratedBody,
   testID,
   value,
   style,
@@ -146,6 +149,9 @@ export function RichText({
   }>()
   const {facets} = richText
   const text = htmlSegments ? segmentsToText(htmlSegments) : richText.text
+  const effects = useEffects()
+  const ranges = decoratedBody ? effects : undefined
+  const dataset = decoratedBody ? {...WORD_WRAP, ceBody: 1} : WORD_WRAP
   const blocks = htmlSegments ? [] : codeBlocksIn(text)
   const emojiOnly = !htmlSegments && isOnlyEmojiRichText(richText)
   const fontSize =
@@ -179,8 +185,8 @@ export function RichText({
         numberOfLines={emojiOnly ? undefined : numberOfLines}
         onLayout={onLayout}
         onTextLayout={onTextLayout}
-        dataSet={WORD_WRAP}>
-        {text}
+        dataSet={dataset}>
+        {effectText(text, 0, ranges)}
         {suffix ? ' ' : null}
         {suffix}
       </Text>
@@ -211,8 +217,13 @@ export function RichText({
         mentionDids.set(segment.text, segment.mention.did)
       }
     }
+    let effectOffset = 0
     for (const segment of htmlSegments) {
-      let content: React.ReactNode = segment.text
+      let content: React.ReactNode = effectText(
+        segment.text,
+        effectOffset,
+        ranges,
+      )
       if (!segment.link && !segment.mention && !segment.tag && !segment.code && bridgedEmoji.size) {
         const matches = [...segment.text.matchAll(/:[a-zA-Z0-9_+-]+:/g)]
         const children: React.ReactNode[] = []
@@ -315,6 +326,7 @@ export function RichText({
       } else {
         els.push(content)
       }
+      effectOffset += segment.text.length
       key++
     }
     if (htmlSegments.some(segment => segment.quote)) {
@@ -576,6 +588,7 @@ export function RichText({
           />,
         )
       } else {
+        const effected = effectText(segment.text, segment.start, ranges)
         els.push(
           segment.kinds.length ? (
             <Text
@@ -583,10 +596,10 @@ export function RichText({
               emoji
               selectable={selectable}
               style={[plainStyles, formatting]}>
-              {segment.text}
+              {effected}
             </Text>
           ) : (
-            segment.text
+            effected
           ),
         )
       }
@@ -661,7 +674,7 @@ export function RichText({
       numberOfLines={emojiOnly ? undefined : numberOfLines}
       onLayout={onLayout}
       onTextLayout={onTextLayout}
-      dataSet={WORD_WRAP}>
+      dataSet={dataset}>
       {els}
       {suffix ? ' ' : null}
       {suffix}

@@ -114,6 +114,7 @@ import {
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
+import {readDecoration} from '#/features/decoration/model'
 import {IS_INTERNAL, IS_NATIVE} from '#/env'
 import {type BluemojiRef} from '#/features/bluemoji/util'
 import {
@@ -243,7 +244,7 @@ let PostMenuItems = ({
   const queryClient = useQueryClient()
 
   const onDeletePost = () => {
-    deletePostMutate({uri: postUri}).then(
+    deletePostMutate({uri: postUri, decorated: !!readDecoration(record)}).then(
       () => {
         Toast.show(l({message: 'Post deleted', context: 'toast'}))
 

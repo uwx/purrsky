@@ -1,0 +1,132 @@
+{
+  "lexicon": 1,
+  "id": "wtf.cee.sky.decoration",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "description": "Uses the same record key and repository as its subject. The post carries an identical rendering snapshot under this NSID.",
+      "record": {
+        "type": "object",
+        "required": [
+          "subject",
+          "createdAt",
+          "design"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "design": {
+            "type": "ref",
+            "ref": "#design"
+          }
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "required": [
+        "version",
+        "stickers"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "nebula, mint, apricot, or a solid #RRGGBB color."
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "storybook",
+            "terminal"
+          ]
+        },
+        "stickers": {
+          "type": "array",
+          "maxLength": 12,
+          "items": {
+            "type": "ref",
+            "ref": "#sticker"
+          }
+        },
+        "ranges": {
+          "type": "array",
+          "maxLength": 100,
+          "items": {
+            "type": "ref",
+            "ref": "#range"
+          }
+        }
+      }
+    },
+    "sticker": {
+      "type": "object",
+      "required": [
+        "id",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "orbit",
+            "disc",
+            "cursor",
+            "spark",
+            "flame",
+            "disk"
+          ]
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "required": [
+        "effect",
+        "start",
+        "end"
+      ],
+      "properties": {
+        "effect": {
+          "type": "string",
+          "enum": [
+            "wiggle",
+            "sparkle"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12000
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12000
+        }
+      }
+    }
+  }
+}

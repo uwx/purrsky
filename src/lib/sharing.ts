@@ -20,9 +20,11 @@ export async function copyUrl(url: string) {
       copied = true
     } catch {}
   } else if (IS_IOS) {
-    copied = await setUrlAsync(url)
+    await setUrlAsync(url)
+    copied = true
   } else {
-    copied = await setStringAsync(url)
+    await setStringAsync(url)
+    copied = true
   }
   Toast.show(copied ? t`Copied to clipboard` : t`Failed to copy link`, {
     type: copied ? 'success' : 'error',

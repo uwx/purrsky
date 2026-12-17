@@ -8,6 +8,7 @@ import {useLingui} from '@lingui/react/macro'
 import {CountWheel} from '#/lib/custom-animations/CountWheel'
 import {AnimatedLikeIcon} from '#/lib/custom-animations/LikeIcon'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
+import {copyUrl} from '#/lib/sharing'
 import {
   shouldShowCountsMetricLabelOnly,
   shouldShowCountsMetricRow,
@@ -578,6 +579,23 @@ function PostControlsInner({
               right: secondaryControlSpacingStyles.gap / 2,
             }}
           />
+          {IS_WEB && (
+            <PostControlButton
+              testID="postCopyLinkBtn"
+              label={l`Copy link to post`}
+              big={big}
+              hitSlop={{
+                left: secondaryControlSpacingStyles.gap / 2,
+                right: secondaryControlSpacingStyles.gap / 2,
+              }}
+              onPress={evt => {
+                evt.preventDefault()
+                evt.stopPropagation()
+                void copyPostLink()
+              }}>
+              <PostControlButtonIcon icon={ChainLinkIcon} />
+            </PostControlButton>
+          )}
           <ShareMenuButton
             testID="postShareBtn"
             post={post}

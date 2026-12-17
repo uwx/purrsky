@@ -1,5 +1,6 @@
 import {memo, useMemo, useRef, useState} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {AtUri} from '@atproto/syntax'
 import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
@@ -43,6 +44,10 @@ import * as Skele from '#/components/Skeleton'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {ReactionBar} from '#/features/bluemoji/reactions/ReactionBar'
+import {makeProfileLink} from '#/lib/routes/links'
+import {toShareUrl} from '#/lib/strings/url-helpers'
+import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
+import {IS_WEB} from '#/env'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
 import {TileInstallButton} from '#/features/tiles/components/TileInstallButton'
 import {type app} from '#/lexicons'
@@ -259,12 +264,27 @@ function PostControlsInner({
       })
     }, 0)
   }
+  const copyPostLink = async () => {
+    const href = makeProfileLink(post.author, 'post', new AtUri(post.uri).rkey)
+    if (!(await copyUrl(toShareUrl(href)))) return
+
+    const loginRequired = post.author.labels?.some(
+      label => label.val === '!no-unauthenticated',
+    )
+    if (loginRequired) {
+      Toast.show(l`Note: This post is only visible to logged-in users.`, {
+        type: 'success',
+      })
+    }
+    ax.metric('share:press:copyLink', {uri: post.uri})
+    onShare()
+  }
 
   const secondaryControlSpacingStyles = useSecondaryControlSpacingStyles({
-    variant,
-    big,
-    gtPhone,
-  })
+  variant,
+  big,
+  gtPhone,
+})
   const hasAlternateAccounts = accounts.length > 1 && Boolean(currentAccount)
   const onSelectReplyAccount = async (account: (typeof accounts)[number]) => {
     try {
@@ -631,6 +651,11 @@ export function PostControlsSkeleton({
         </View>
       </View>
       <View style={[a.flex_row, a.justify_end, secondaryControlSpacingStyles]}>
+        {IS_WEB && (
+          <View style={itemStyles}>
+            <Skele.Circle blend size={size} />
+          </View>
+        )}
         <View style={itemStyles}>
           <Skele.Circle blend size={size} />
         </View>

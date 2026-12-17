@@ -81,7 +81,7 @@ export function StickerPackSettings() {
         </div>
       </form>
       <p role="status">{busy ? l`Updating stickers…` : message}</p>
-      <a href="/developers/decorations">{l`Make a sticker pack or support Ceesky decorations`}</a>
+      <a href="/developers/decorations">{l`Make a sticker pack or support Witchsky decorations`}</a>
     </section>
   )
 }

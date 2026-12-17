@@ -562,7 +562,7 @@ export function Tools({
   ] as const
   const [, currentLabel, fallback] = colors.find(([key]) => key === colorField)!
   const currentColor = v[colorField]
-  const modes = {write: l`Write`, design: l`Ceesky`, plain: l`Other clients`}
+  const modes = {write: l`Write`, design: l`Witchsky`, plain: l`Other clients`}
   const terms = query.toLowerCase().trim().split(/\s+/)
   const matches = stickerIds.filter(id => {
     const words = [
@@ -899,7 +899,7 @@ export function Tools({
       )}
       {w.tab === 'tags' && (
         <div className="ce-tagtools">
-          <p>{l`Select words and choose an effect, or choose one and type between its tags. Choose Ceesky to preview.`}</p>
+          <p>{l`Select words and choose an effect, or choose one and type between its tags. Choose Witchsky to preview.`}</p>
           {effects.map(k => (
             <button
               key={k}

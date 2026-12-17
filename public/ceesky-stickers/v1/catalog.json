@@ -238,5 +238,75 @@
     "label": "UFO Abduction",
     "keywords": "geocities pixel ufo alien flying saucer abduction cow space beam me up x-files weird sci-fi",
     "animated": true
+  },
+  "ai-chip": {
+    "label": "AI Chip",
+    "keywords": "geocities 3d ai chip cpu gpu processor compute silicon tech hardware nvidia",
+    "animated": false
+  },
+  "ai-sparkles": {
+    "label": "AI Sparkles",
+    "keywords": "geocities 3d ai sparkles magic generate new shiny holographic enhance gen ai wow",
+    "animated": true
+  },
+  "slay": {
+    "label": "SLAY",
+    "keywords": "geocities 3d slay iconic queen yas pink chrome fabulous serve ate spinning",
+    "animated": true
+  },
+  "human-made": {
+    "label": "100% Human Made",
+    "keywords": "geocities button human made no ai handmade artist 88x31 button badge authentic not ai",
+    "animated": false
+  },
+  "made-with-claude": {
+    "label": "Made with Claude",
+    "keywords": "geocities button claude ai made with 88x31 button badge llm assistant built with ai",
+    "animated": false
+  },
+  "powered-by-chatgpt": {
+    "label": "Powered by ChatGPT",
+    "keywords": "geocities button chatgpt ai powered by 88x31 button badge llm chatbot gpt",
+    "animated": false
+  },
+  "doomscrolling": {
+    "label": "Doomscrolling",
+    "keywords": "geocities flat doomscrolling phone scrolling feed timeline addicted screen time social media",
+    "animated": true
+  },
+  "not-a-robot": {
+    "label": "I'm Not a Robot",
+    "keywords": "geocities flat not a robot captcha verified human bot checkbox ai suspicious beep boop",
+    "animated": false
+  },
+  "line-go-up": {
+    "label": "Line Go Up",
+    "keywords": "geocities flat stonks line go up chart stocks money gains profit number go up bullish growth",
+    "animated": true
+  },
+  "typing-dots": {
+    "label": "Typing...",
+    "keywords": "geocities flat typing thinking loading chat dm reply waiting dots ai thinking brb",
+    "animated": true
+  },
+  "absolutely-right": {
+    "label": "You're Absolutely Right!",
+    "keywords": "geocities glitter you're absolutely right agree correct ai claude llm sycophant yes valid meme",
+    "animated": true
+  },
+  "vibe-coding": {
+    "label": "Vibe Coding",
+    "keywords": "geocities led vibe coding coding programming dev ai in progress busy do not disturb hacker",
+    "animated": true
+  },
+  "low-battery": {
+    "label": "1% Battery",
+    "keywords": "geocities pixel low battery 1% tired exhausted social battery drained dead need sleep phone",
+    "animated": true
+  },
+  "touch-grass": {
+    "label": "Touch Grass",
+    "keywords": "geocities pixel touch grass go outside offline log off nature grass chronically online meme",
+    "animated": true
   }
 }

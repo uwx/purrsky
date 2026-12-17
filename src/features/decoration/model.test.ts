@@ -76,3 +76,8 @@ test('nested effects use the innermost style and incomplete tags remain visible'
   })
   expect(parseTags('<wave>x</wave>'.repeat(101)).ranges).toHaveLength(100)
 })
+test('an effect survives trimming at the edges of the published post', () => {
+  expect(
+    snapshot({...empty, tags: true}, '<wave>\nhello  </wave>', 'hello')?.ranges,
+  ).toEqual([{effect: 'wave', start: 0, end: 5}])
+})

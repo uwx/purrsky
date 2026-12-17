@@ -25,6 +25,7 @@ import {
   Node,
   Slice,
 } from '@tiptap/pm/model'
+import {TextSelection} from '@tiptap/pm/state'
 import {EditorContent, type JSONContent, useEditor} from '@tiptap/react'
 import {splitGraphemes} from 'unicode-segmenter/grapheme'
 
@@ -539,18 +540,24 @@ export function TextInput({
     },
     wrapTag: tag => {
       if (!editor) return
-      const {from, to} = editor.state.selection
+      // Select All includes the document boundaries. Place tags inside the
+      // first and last paragraphs so the operation cannot add blank lines.
+      const {$from, $to} = editor.state.selection
+      const {from, to} = TextSelection.between($from, $to)
       const open = '<' + tag + '>',
         close = '</' + tag + '>'
       const transaction = editor.state.tr
         .insertText(close, to)
         .insertText(open, from)
+      transaction.setSelection(
+        TextSelection.create(
+          transaction.doc,
+          from + open.length,
+          to + open.length,
+        ),
+      )
       editor.view.dispatch(transaction)
-      editor.commands.setTextSelection({
-        from: from + open.length,
-        to: to + open.length,
-      })
-      editor.commands.focus()
+      editor.view.focus()
     },
     focus: () => {
       editor?.chain().focus().run()

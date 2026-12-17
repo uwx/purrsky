@@ -150,6 +150,24 @@ export function snapshot(
   const {tags, ranges: _old, ...style} = d
   if (!tags) return hasDecoration(style) ? style : undefined
   const parsed = parseTags(source)
+  // The post pipeline can trim leading blank lines or trailing whitespace
+  // inside an effect. Clip ranges to the surviving text in that case.
+  const offset = parsed.text.indexOf(finalText)
+  if (
+    offset >= 0 &&
+    !parsed.text.slice(0, offset).trim() &&
+    !parsed.text.slice(offset + finalText.length).trim()
+  ) {
+    const ranges = parsed.ranges
+      .map(r => ({
+        effect: r.effect,
+        start: Math.max(0, r.start - offset),
+        end: Math.min(finalText.length, r.end - offset),
+      }))
+      .filter(r => r.start < r.end)
+    const result = ranges.length ? {...style, ranges} : style
+    return hasDecoration(result) ? result : undefined
+  }
   const ranges: Range[] = []
   let cursor = 0,
     prior = 0

@@ -55,6 +55,7 @@ import {type app} from '#/lexicons'
 import {useRunWithEphemeralAgent} from '../hooks/useRunWithEphemeralAgent'
 import {BookmarkButton} from './BookmarkButton'
 import {MetricCountLabel} from './MetricCountLabel'
+import {DislikeButton} from './DislikeButton'
 import {
   PostControlButton,
   PostControlButtonIcon,
@@ -533,6 +534,16 @@ function PostControlsInner({
             big={big}
             hitSlop={{left: a.gap_xs.gap, right: a.gap_xs.gap}}
           />
+          {IS_WEB && (
+            <View style={[statControlFlex, a.align_start]}>
+              <DislikeButton
+                uri={post.uri}
+                cid={post.cid}
+                big={big}
+                blocked={isBlocked}
+              />
+            </View>
+          )}
         </View>
         <View
           style={[

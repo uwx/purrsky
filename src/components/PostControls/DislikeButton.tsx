@@ -1,0 +1,218 @@
+import {
+  useMutation,
+  useIsMutating,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import {useLingui} from '@lingui/react/macro'
+
+import {usePdsClient, useRequireAuth, useSession} from '#/state/session'
+import {useTheme} from '#/alf'
+import * as Toast from '#/components/Toast'
+import {com} from '#/lexicons'
+import {DislikeFilled, DislikeOutline} from './DislikeIcon'
+import {
+  PostControlButton,
+  PostControlButtonIcon,
+  PostControlButtonText,
+} from './PostControlButton'
+import {useFormatPostStatCount} from './util'
+
+const collection = 'net.bisks.dislike'
+const staleTime = 60_000
+type ViewerRecords = Record<string, string[]>
+
+async function publicRead(url: URL, signal: AbortSignal) {
+  const response = await fetch(url, {
+    signal,
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+  })
+  if (!response.ok) throw new Error('Dislike lookup failed')
+  return response.json()
+}
+
+async function countDislikes(
+  uri: string,
+  signal: AbortSignal,
+): Promise<number> {
+  const url = new URL(
+    'https://constellation.microcosm.blue/xrpc/blue.microcosm.links.getBacklinks',
+  )
+  url.search = new URLSearchParams({
+    subject: uri,
+    source: collection + ':subject.uri',
+    limit: '1',
+  }).toString()
+  const {total} = await publicRead(url, signal)
+  if (!Number.isSafeInteger(total) || total < 0)
+    throw new Error('Invalid dislike count')
+  return total
+}
+
+async function listDislikes(did: string, service: string, signal: AbortSignal) {
+  const url = new URL('/xrpc/com.atproto.repo.listRecords', service)
+  url.search = new URLSearchParams({
+    repo: did,
+    collection,
+    limit: '100',
+  }).toString()
+  const mine: ViewerRecords = {}
+  const prefix = `at://${did}/${collection}/`
+  const cursors = new Set<string>()
+  while (true) {
+    const {records, cursor} = await publicRead(url, signal)
+    for (const record of records) {
+      const subject = record.value?.subject?.uri
+      if (
+        typeof subject !== 'string' ||
+        !subject.startsWith('at://') ||
+        !record.uri?.startsWith(prefix)
+      )
+        continue
+      const rkey = record.uri.slice(prefix.length)
+      if (rkey && !rkey.includes('/')) (mine[subject] ??= []).push(rkey)
+    }
+    if (!cursor) return mine
+    if (cursors.has(cursor)) throw new Error('Repeated dislike cursor')
+    cursors.add(cursor)
+    url.searchParams.set('cursor', cursor)
+  }
+}
+
+export function DislikeButton({
+  uri,
+  cid,
+  big,
+  blocked,
+}: {
+  uri: string
+  cid: string
+  big?: boolean
+  blocked: boolean
+}) {
+  const {currentAccount} = useSession()
+  const requireAuth = useRequireAuth()
+  const pds = usePdsClient()
+  const client = useQueryClient()
+  const theme = useTheme()
+  const {t} = useLingui()
+  const format = useFormatPostStatCount()
+  const did = currentAccount?.did
+  const service = currentAccount?.pdsUrl ?? currentAccount?.service
+  const viewerKey = ['ceesky-dislikes', 'viewer', did] as const
+  const countKey = ['ceesky-dislikes', 'count', uri] as const
+  const mutationKey = ['ceesky-dislikes', 'toggle', did, uri] as const
+  const viewerOptions = {
+    queryKey: viewerKey,
+    queryFn: ({signal}: {signal: AbortSignal}) => {
+      if (!did || !service) throw new Error('Missing account')
+      return listDislikes(did, service, signal)
+    },
+    staleTime,
+    retry: false,
+  }
+  const viewer = useQuery({...viewerOptions, enabled: Boolean(did && service)})
+  const count = useQuery({
+    queryKey: countKey,
+    queryFn: ({signal}) => countDislikes(uri, signal),
+    staleTime,
+    retry: false,
+  })
+  const selected = Boolean(viewer.data?.[uri]?.length)
+  const mutating = useIsMutating({mutationKey}) > 0
+  const busy = mutating || (viewer.isPending && viewer.isFetching)
+  const toggle = useMutation({
+    mutationKey,
+    retry: false,
+    mutationFn: async (remove: boolean) => {
+      if (!did) throw new Error('Missing account')
+      const records = await client.fetchQuery(viewerOptions)
+      const keys = records[uri] ?? []
+      if (remove !== Boolean(keys.length)) return
+      let next: string[] = []
+      if (remove) {
+        for (const rkey of keys) {
+          await pds.call(com.atproto.repo.deleteRecord, {
+            repo: did,
+            collection,
+            rkey,
+          })
+        }
+      } else {
+        const result = await pds.call(com.atproto.repo.createRecord, {
+          repo: did,
+          collection,
+          record: {
+            $type: collection,
+            subject: {uri, cid},
+            createdAt: new Date().toISOString(),
+          },
+        })
+        next = [result.uri.slice(result.uri.lastIndexOf('/') + 1)]
+      }
+      await Promise.all([
+        client.cancelQueries({queryKey: viewerKey}),
+        client.cancelQueries({queryKey: countKey}),
+      ])
+      client.setQueryData<ViewerRecords>(viewerKey, old => ({
+        ...old,
+        [uri]: next,
+      }))
+      client.setQueryData<number>(countKey, old =>
+        old === undefined
+          ? undefined
+          : Math.max(0, old + next.length - keys.length),
+      )
+      if (client.getQueryData(countKey) === undefined)
+        void client.invalidateQueries({queryKey: countKey})
+    },
+    onError(error) {
+      void client.invalidateQueries({queryKey: viewerKey})
+      void client.invalidateQueries({queryKey: countKey})
+      Toast.show(
+        /scope|permission|authorization required/i.test(error.message)
+          ? t`Sign out and sign back in to allow Ceesky to manage your dislikes.`
+          : t`Couldn’t update your dislike. Try again.`,
+        {type: 'error'},
+      )
+    },
+  })
+  const label = selected ? t`Remove dislike` : t`Dislike post`
+  const total =
+    count.data === undefined
+      ? undefined
+      : Math.max(count.data, viewer.data?.[uri]?.length ?? 0)
+  return (
+    <PostControlButton
+      testID="dislikeBtn"
+      label={
+        total === undefined
+          ? label
+          : total === 1
+            ? t`${label} (1 dislike)`
+            : t`${label} (${total} dislikes)`
+      }
+      big={big}
+      active={selected}
+      activeColor={theme.palette.primary_500}
+      disabled={busy}
+      accessibilityState={{selected, busy}}
+      onPress={() =>
+        requireAuth(() => {
+          if (blocked)
+            return Toast.show(t`Cannot interact with a blocked user`, {
+              type: 'warning',
+            })
+          if (!client.isMutating({mutationKey})) toggle.mutate(selected)
+        })
+      }>
+      <PostControlButtonIcon icon={selected ? DislikeFilled : DislikeOutline} />
+      {total !== undefined && (
+        <PostControlButtonText testID="dislikeCount">
+          {format(total)}
+        </PostControlButtonText>
+      )}
+    </PostControlButton>
+  )
+}

@@ -156,7 +156,13 @@
             "trackball",
             "popup",
             "potion",
-            "lavalamp"
+            "lavalamp",
+            "shredbones",
+            "flagger",
+            "poptoast",
+            "discobones",
+            "jackhammer",
+            "saucer"
           ]
         },
         "x": {

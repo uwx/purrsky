@@ -15,11 +15,13 @@ import {
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
 import {Context as AlfContext} from '#/alf'
+import {useAutoplayDisabled} from '#/state/preferences/autoplay'
 import {
   type PostDraft,
   type PostAction,
 } from '#/view/com/composer/state/composer'
 import {
+  animatedStickers,
   colorFor,
   darkInk,
   effects,
@@ -29,6 +31,7 @@ import {
   presetColors,
   readDecoration,
   stickerIds,
+  stickerPacks,
   type Decoration,
   type Effect,
 } from './model'
@@ -61,6 +64,12 @@ const labels = {
   popup: 'Error!',
   potion: 'Mana Potion',
   lavalamp: 'Lava Lamp',
+  shredbones: 'Shred Bones',
+  flagger: 'Flag Duty',
+  poptoast: 'Pop Toast',
+  discobones: 'Disco Bones',
+  jackhammer: 'Jackhammer',
+  saucer: 'Close Encounter',
 }
 type Mode = 'design' | 'plain' | 'write'
 type Tab = 'stickers' | 'style' | 'tags'
@@ -132,8 +141,29 @@ export function effectText(
   pieces.push(text.slice(cursor))
   return pieces
 }
-function imageUrl(id: (typeof stickerIds)[number]) {
-  return '/ceesky-stickers/v1/' + id + '.png'
+function StickerImage({
+  id,
+  motion,
+}: {
+  id: (typeof stickerIds)[number]
+  motion?: 'bob' | 'tilt'
+}) {
+  const autoplayDisabled = useAutoplayDisabled()
+  const path = '/ceesky-stickers/v1/' + id
+  const poster = (
+    <img src={path + '.png'} data-motion={motion} alt="" draggable={false} />
+  )
+  if (!animatedStickers.has(id) || autoplayDisabled) return poster
+  return (
+    <picture>
+      <source
+        media="(prefers-reduced-motion: no-preference)"
+        srcSet={path + '.gif'}
+        type="image/gif"
+      />
+      {poster}
+    </picture>
+  )
 }
 function StickerLayer({
   value,
@@ -161,14 +191,7 @@ function StickerLayer({
     <div className="ce-layer" aria-hidden={!change || undefined}>
       {value.stickers.map((s, i) => {
         const style = {left: s.x + '%', top: s.y + '%'}
-        const image = (
-          <img
-            src={imageUrl(s.id)}
-            data-motion={s.motion}
-            alt=""
-            draggable={false}
-          />
-        )
+        const image = <StickerImage id={s.id} motion={s.motion} />
         if (!change)
           return (
             <span className="ce-stamp" style={style} key={i}>
@@ -431,6 +454,7 @@ export function Tools({
   const [colorField, setColorField] = useState<
     'textColor' | 'iconColor' | 'borderColor'
   >('textColor')
+  const [pack, setPack] = useState<keyof typeof stickerPacks>('relics')
   if (!w.open) return null
   const v = post.decoration ?? empty
   function update(value: Decoration) {
@@ -493,7 +517,26 @@ export function Tools({
       {w.tab === 'stickers' && (
         <>
           <div className="ce-pack">
-            {l`Web relics`}
+            <div
+              className="ce-pack-picker"
+              role="group"
+              aria-label={l`Sticker pack`}>
+              {(
+                [
+                  ['relics', l`Web relics`],
+                  ['pixelLoops', l`Pixel GIFs`],
+                  ['studioLoops', l`3D GIFs`],
+                ] as const
+              ).map(([key, title]) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-pressed={key === pack}
+                  onClick={() => setPack(key)}>
+                  {title}
+                </button>
+              ))}
+            </div>
             {w.selected !== null && v.stickers[w.selected] && (
               <div className="ce-selected-tools">
                 <select
@@ -510,7 +553,7 @@ export function Tools({
                       ),
                     })
                   }}>
-                  <option value="">{l`Still`}</option>
+                  <option value="">{l`In place`}</option>
                   <option value="bob">{l`Bob`}</option>
                   <option value="tilt">{l`Tilt`}</option>
                 </select>
@@ -527,7 +570,7 @@ export function Tools({
             )}
           </div>
           <div className="ce-sheet">
-            {stickerIds.map(id => (
+            {stickerPacks[pack].map(id => (
               <button
                 type="button"
                 key={id}
@@ -549,7 +592,7 @@ export function Tools({
                   w.setMode('design')
                   w.select(n)
                 }}>
-                <img src={imageUrl(id)} alt="" />
+                <StickerImage id={id} />
                 {labels[id]}
               </button>
             ))}

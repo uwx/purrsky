@@ -742,6 +742,22 @@ button.ce-stamp[aria-pressed='true'] {
   padding: 0 4px;
   font-size: 11px;
 }
+.ce-pack {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ce-pack-picker {
+  display: flex;
+  gap: 4px;
+}
+.ce-pack-picker button {
+  padding: 5px 9px;
+}
+.ce-stamp picture,
+.ce-sheet picture {
+  display: block;
+  pointer-events: none;
+}
 .ce-sheet {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

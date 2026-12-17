@@ -1,7 +1,7 @@
 import {z} from 'zod'
 
 export const collection = 'wtf.cee.sky.decoration'
-export const stickerIds = [
+const relics = [
   'orbit',
   'disc',
   'cursor',
@@ -29,6 +29,11 @@ export const stickerIds = [
   'potion',
   'lavalamp',
 ] as const
+const pixelLoops = ['shredbones', 'flagger', 'poptoast'] as const
+const studioLoops = ['discobones', 'jackhammer', 'saucer'] as const
+export const stickerPacks = {relics, pixelLoops, studioLoops}
+export const animatedStickers = new Set<string>([...pixelLoops, ...studioLoops])
+export const stickerIds = [...relics, ...pixelLoops, ...studioLoops] as const
 export const presetColors = {
   nebula: '#32264f',
   mint: '#c6f1d2',

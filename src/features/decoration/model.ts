@@ -31,7 +31,6 @@ const relics = [
 ] as const
 const pixelLoops = ['shredbones', 'flagger', 'poptoast'] as const
 const studioLoops = ['discobones', 'jackhammer', 'saucer'] as const
-export const stickerPacks = {relics, pixelLoops, studioLoops}
 export const animatedStickers = new Set<string>([...pixelLoops, ...studioLoops])
 export const stickerIds = [...relics, ...pixelLoops, ...studioLoops] as const
 export const presetColors = {
@@ -78,7 +77,6 @@ const schema = z.object({
         id: z.enum(stickerIds),
         x: coordinate,
         y: coordinate,
-        motion: z.enum(['bob', 'tilt']).optional(),
       }),
     )
     .max(12),
@@ -153,6 +151,8 @@ export function snapshot(
   finalText: string,
 ): Decoration | undefined {
   const {tags, ranges: _old, ...style} = d
+  // Older saved drafts can still carry per-sticker motion.
+  style.stickers = d.stickers.map(({id, x, y}) => ({id, x, y}))
   if (!tags) return hasDecoration(style) ? style : undefined
   const parsed = parseTags(source)
   // The post pipeline can trim leading blank lines or trailing whitespace

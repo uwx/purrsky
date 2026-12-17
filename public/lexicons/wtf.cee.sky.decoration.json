@@ -174,13 +174,6 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
-        },
-        "motion": {
-          "type": "string",
-          "enum": [
-            "bob",
-            "tilt"
-          ]
         }
       }
     },

@@ -13,6 +13,8 @@ import {
   type CSSProperties,
   type PropsWithChildren,
 } from 'react'
+import {createPortal} from 'react-dom'
+import {useWindowDimensions} from 'react-native'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
 import {type Alf, Context as AlfContext} from '#/alf'
@@ -32,7 +34,6 @@ import {
   presetColors,
   readDecoration,
   stickerIds,
-  stickerPacks,
   type Decoration,
   type Effect,
 } from './model'
@@ -72,6 +73,20 @@ const labels = {
   jackhammer: 'Jackhammer',
   saucer: 'Close Encounter',
 }
+const keywords: Partial<Record<keyof typeof labels, string>> = {
+  orbit: 'planet space',
+  disc: 'computer compact disc',
+  disk: 'computer floppy disk save',
+  sleepycrt: 'computer monitor',
+  dialup: 'computer modem internet',
+  popup: 'computer window',
+  trackball: 'computer mouse',
+  shredbones: 'skeleton guitar rock',
+  discobones: 'skeleton dance disco',
+  flagger: 'construction worker road flag',
+  jackhammer: 'construction worker drill',
+  saucer: 'ufo alien space',
+}
 type Mode = 'design' | 'plain' | 'write'
 type Tab = 'stickers' | 'style' | 'tags'
 const Work = createContext<{
@@ -83,16 +98,40 @@ const Work = createContext<{
   setTab: (v: Tab) => void
   selected: number | null
   select: (v: number | null) => void
+  wide: boolean
+  split: boolean
+  setSplit: (v: boolean) => void
+  sidePane: HTMLDivElement | null
 } | null>(null)
 export function Workbench({children}: PropsWithChildren) {
   const [open, setOpen] = useState(false),
     [mode, setMode] = useState<Mode>('design'),
     [tab, setTab] = useState<Tab>('stickers'),
     [selected, select] = useState<number | null>(null)
+  const wide = useWindowDimensions().width >= 1000
+  const [split, setSplit] = useState(false)
+  const [sidePane, setSidePane] = useState<HTMLDivElement | null>(null)
+  const showSidePane = open && wide && split
   return (
     <Work.Provider
-      value={{open, setOpen, mode, setMode, tab, setTab, selected, select}}>
-      {children}
+      value={{
+        open,
+        setOpen,
+        mode,
+        setMode,
+        tab,
+        setTab,
+        selected,
+        select,
+        wide,
+        split,
+        setSplit,
+        sidePane,
+      }}>
+      <div className="ce-workbench" data-split={showSidePane}>
+        {children}
+        {showSidePane && <div className="ce-side-pane" ref={setSidePane} />}
+      </div>
     </Work.Provider>
   )
 }
@@ -100,18 +139,27 @@ export function DecorateButton() {
   const w = useContext(Work)!,
     {t: l} = useLingui()
   return (
-    <button
-      type="button"
-      className="ce-decorate"
-      aria-expanded={w.open}
-      onClick={() => {
-        w.setOpen(!w.open)
-        w.setMode('design')
-        w.select(null)
-      }}>
-      <span aria-hidden="true">✦ </span>
-      {l`Decorate`}
-    </button>
+    <>
+      <button
+        type="button"
+        className="ce-decorate"
+        aria-expanded={w.open}
+        onClick={() => {
+          w.setOpen(!w.open)
+          w.setMode('design')
+          w.select(null)
+        }}>
+        <span aria-hidden="true">✦ </span>
+        {l`Decorate`}
+      </button>
+      {w.open && w.wide && (
+        <button
+          type="button"
+          className="ce-layout-toggle"
+          aria-pressed={w.split}
+          onClick={() => w.setSplit(!w.split)}>{l`Side by side`}</button>
+      )}
+    </>
   )
 }
 export function effectText(
@@ -142,18 +190,10 @@ export function effectText(
   pieces.push(text.slice(cursor))
   return pieces
 }
-function StickerImage({
-  id,
-  motion,
-}: {
-  id: (typeof stickerIds)[number]
-  motion?: 'bob' | 'tilt'
-}) {
+function StickerImage({id}: {id: (typeof stickerIds)[number]}) {
   const autoplayDisabled = useAutoplayDisabled()
   const path = '/ceesky-stickers/v1/' + id
-  const poster = (
-    <img src={path + '.png'} data-motion={motion} alt="" draggable={false} />
-  )
+  const poster = <img src={path + '.png'} alt="" draggable={false} />
   if (!animatedStickers.has(id) || autoplayDisabled) return poster
   return (
     <picture>
@@ -192,7 +232,7 @@ function StickerLayer({
     <div className="ce-layer" aria-hidden={!change || undefined}>
       {value.stickers.map((s, i) => {
         const style = {left: s.x + '%', top: s.y + '%'}
-        const image = <StickerImage id={s.id} motion={s.motion} />
+        const image = <StickerImage id={s.id} />
         if (!change)
           return (
             <span className="ce-stamp" style={style} key={i}>
@@ -460,7 +500,7 @@ export function Tools({
   const [colorField, setColorField] = useState<
     'textColor' | 'iconColor' | 'borderColor'
   >('textColor')
-  const [pack, setPack] = useState<keyof typeof stickerPacks>('relics')
+  const [query, setQuery] = useState('')
   if (!w.open) return null
   const v = post.decoration ?? empty
   function update(value: Decoration) {
@@ -491,7 +531,17 @@ export function Tools({
   const [, currentLabel, fallback] = colors.find(([key]) => key === colorField)!
   const currentColor = v[colorField]
   const modes = {write: l`Write`, design: l`Ceesky`, plain: l`Other clients`}
-  return (
+  const terms = query.toLowerCase().trim().split(/\s+/)
+  const matches = stickerIds.filter(id => {
+    const words = [
+      id,
+      labels[id].toLowerCase(),
+      keywords[id] ?? '',
+      animatedStickers.has(id) ? 'animated gif' : '',
+    ].join(' ')
+    return terms.every(term => words.includes(term))
+  })
+  const tray = (
     <section aria-label={l`Post decorations`} className="ce-tray">
       <div className="ce-strip">
         <div>
@@ -522,61 +572,31 @@ export function Tools({
       </div>
       {w.tab === 'stickers' && (
         <>
-          <div className="ce-pack">
-            <div
-              className="ce-pack-picker"
-              role="group"
-              aria-label={l`Sticker pack`}>
-              {(
-                [
-                  ['relics', l`Web relics`],
-                  ['pixelLoops', l`Pixel GIFs`],
-                  ['studioLoops', l`3D GIFs`],
-                ] as const
-              ).map(([key, title]) => (
-                <button
-                  type="button"
-                  key={key}
-                  aria-pressed={key === pack}
-                  onClick={() => setPack(key)}>
-                  {title}
-                </button>
-              ))}
-            </div>
+          <div className="ce-sticker-search">
+            <input
+              type="search"
+              aria-label={l`Search stickers`}
+              placeholder={l`Search stickers`}
+              value={query}
+              onChange={e => setQuery(e.currentTarget.value)}
+            />
             {w.selected !== null && v.stickers[w.selected] && (
-              <div className="ce-selected-tools">
-                <select
-                  aria-label={l`Sticker motion`}
-                  value={v.stickers[w.selected].motion ?? ''}
-                  onChange={e => {
-                    const motion = e.currentTarget.value as 'bob' | 'tilt' | ''
-                    update({
-                      ...v,
-                      stickers: v.stickers.map((s, i) =>
-                        i === w.selected
-                          ? {...s, motion: motion || undefined}
-                          : s,
-                      ),
-                    })
-                  }}>
-                  <option value="">{l`In place`}</option>
-                  <option value="bob">{l`Bob`}</option>
-                  <option value="tilt">{l`Tilt`}</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={() => {
-                    update({
-                      ...v,
-                      stickers: v.stickers.filter((_, i) => i !== w.selected),
-                    })
-                    w.select(null)
-                  }}>{l`Remove selected`}</button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  update({
+                    ...v,
+                    stickers: v.stickers.filter((_, i) => i !== w.selected),
+                  })
+                  w.select(null)
+                }}>{l`Remove selected`}</button>
             )}
           </div>
           <div className="ce-sheet">
-            {stickerPacks[pack].map(id => (
+            {matches.length === 0 && (
+              <span role="status">{l`No matching stickers`}</span>
+            )}
+            {matches.map(id => (
               <button
                 type="button"
                 key={id}
@@ -868,4 +888,5 @@ export function Tools({
       )}
     </section>
   )
+  return w.sidePane ? createPortal(tray, w.sidePane) : tray
 }

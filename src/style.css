@@ -668,6 +668,7 @@ button.ce-stamp[aria-pressed='true'] {
   }
 }
 .ce-decorate,
+.ce-layout-toggle,
 .ce-tray button,
 .ce-tray select,
 .ce-custom {
@@ -685,6 +686,41 @@ button.ce-stamp[aria-pressed='true'] {
   border-color: #467269;
   border-radius: 18px;
   white-space: nowrap;
+}
+.ce-layout-toggle {
+  white-space: nowrap;
+}
+.ce-layout-toggle[aria-pressed='true'] {
+  color: #adf3dc;
+  border-color: #6fae9a;
+  background: #26433e;
+}
+.ce-workbench {
+  display: contents;
+}
+#ce-composer-dialog:has(.ce-workbench[data-split='true']) {
+  max-width: min(1020px, calc(100vw - 32px));
+}
+.ce-workbench[data-split='true'] {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  min-height: 0;
+  max-height: inherit;
+}
+.ce-side-pane {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid #354857;
+  background: #1b2633;
+}
+.ce-side-pane .ce-tray,
+.ce-side-pane .ce-sheet {
+  max-height: none;
+  overflow: visible;
+}
+.ce-side-pane .ce-sheet {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
 }
 .ce-tray {
   box-sizing: border-box;
@@ -726,32 +762,29 @@ button.ce-stamp[aria-pressed='true'] {
   border-radius: 8px;
   background: #101a26;
 }
-.ce-pack {
+.ce-sticker-search {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin: 8px 0 5px;
-  font:
-    600 11px/1.4 ui-monospace,
-    monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: #c6d1dc;
-}
-.ce-pack button {
-  padding: 0 4px;
-  font-size: 11px;
-}
-.ce-pack {
-  flex-wrap: wrap;
   gap: 6px;
+  margin: 8px 0;
 }
-.ce-pack-picker {
-  display: flex;
-  gap: 4px;
+.ce-sticker-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #53677a;
+  border-radius: 6px;
+  background: #101a26;
+  color: #ebf2f8;
+  font: inherit;
+  color-scheme: dark;
 }
-.ce-pack-picker button {
-  padding: 5px 9px;
+.ce-sticker-search input::placeholder {
+  color: #acbac8;
+}
+.ce-sheet [role='status'] {
+  grid-column: 1 / -1;
+  padding: 8px 0;
 }
 .ce-stamp picture,
 .ce-sheet picture {
@@ -1073,36 +1106,10 @@ button.ce-stamp[aria-pressed='true'] {
   }
 }
 
-.ce-selected-tools {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
 .ce-custom {
   padding: 0 4px 0 0;
   gap: 3px;
 }
 .ce-custom button {
   border: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ce-stamp img[data-motion='bob'] {
-    animation: ce-bob 2s ease-in-out infinite alternate;
-  }
-  .ce-stamp img[data-motion='tilt'] {
-    animation: ce-tilt 2.3s ease-in-out infinite alternate;
-  }
-}
-@keyframes ce-bob {
-  to {
-    transform: translateY(-4px);
-  }
-}
-@keyframes ce-tilt {
-  from {
-    transform: rotate(-5deg);
-  }
-  to {
-    transform: rotate(5deg);
-  }
 }

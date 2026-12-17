@@ -28,6 +28,13 @@ test.each([
     design,
   )
 })
+test('legacy sticker motion is discarded when reading posts and publishing drafts', () => {
+  const sticker = {id: 'discobones', x: 22, y: 68} as const
+  const legacy = {...empty, stickers: [{...sticker, motion: 'tilt'}]}
+  const expected = {...empty, stickers: [sticker]}
+  expect(readDecoration({[collection]: legacy})).toEqual(expected)
+  expect(snapshot(legacy, '', '')).toEqual(expected)
+})
 test('untrusted post metadata cannot supply a URL, arbitrary CSS or unbounded stickers', () => {
   for (const bad of [
     {background: 'url(x)'},

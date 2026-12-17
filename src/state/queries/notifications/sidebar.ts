@@ -3,10 +3,7 @@ import {AtUri} from '@atproto/syntax'
 import {makeProfileLink} from '#/lib/routes/links'
 import {type Notification} from './types'
 
-export type InboxFilter = 'all' | 'conversations' | 'reactions'
-export type InboxOrder = 'conversations' | 'recent'
-
-function category(reason: string): InboxFilter {
+function category(reason: string) {
   switch (reason) {
     case 'mention':
     case 'reply':
@@ -22,15 +19,11 @@ function category(reason: string): InboxFilter {
   }
 }
 
-export function sidebarRows(
-  notifications: Notification[],
-  filter: InboxFilter,
-  order: InboxOrder,
-) {
+export function sidebarRows(notifications: Notification[]) {
   const groups = new Map<string, {item: Notification; actors: Set<string>}>()
   for (const item of notifications) {
     const kind = category(item.reason)
-    if (item.isRead || (filter !== 'all' && filter !== kind)) continue
+    if (item.isRead) continue
     const key =
       kind === 'reactions' && item.reasonSubject
         ? item.reason + ':' + item.reasonSubject
@@ -44,12 +37,10 @@ export function sidebarRows(
     }
   }
   return Array.from(groups.values()).sort((a, b) => {
-    if (order === 'conversations') {
-      const priority =
-        Number(category(b.item.reason) === 'conversations') -
-        Number(category(a.item.reason) === 'conversations')
-      if (priority) return priority
-    }
+    const priority =
+      Number(category(b.item.reason) === 'conversations') -
+      Number(category(a.item.reason) === 'conversations')
+    if (priority) return priority
     return Date.parse(b.item.indexedAt) - Date.parse(a.item.indexedAt)
   })
 }

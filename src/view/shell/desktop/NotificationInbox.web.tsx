@@ -3,8 +3,6 @@ import {useLingui} from '@lingui/react/macro'
 
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {
-  type InboxFilter,
-  type InboxOrder,
   sidebarRows,
   sidebarTarget,
 } from '#/state/queries/notifications/sidebar'
@@ -52,8 +50,6 @@ function useActionLabel() {
   }
 }
 
-const sortKey = 'ceesky.notifications.sidebar.sort'
-
 export function NotificationInbox() {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -61,14 +57,13 @@ export function NotificationInbox() {
   const unread = useUnreadNotifications()
   const check = useLastUnreadCheck()
   const {markAllRead} = useUnreadNotificationsApi()
-  const [filter, setFilter] = useState<InboxFilter>('all')
-  const [order, setOrder] = useState<InboxOrder>(() =>
-    localStorage.getItem(sortKey) === 'recent' ? 'recent' : 'conversations',
-  )
   const [clearing, setClearing] = useState(false)
-  const rows = sidebarRows(unread ? (check?.preview ?? []) : [], filter, order)
+  if (!unread || !check?.preview?.length) return null
+  const rows = sidebarRows(check.preview)
+  if (!rows.length) return null
+
   const clear = async () => {
-    if (!unread || clearing) return
+    if (clearing) return
     setClearing(true)
     try {
       await markAllRead({seenAt: new Date()})
@@ -89,40 +84,15 @@ export function NotificationInbox() {
           label={l`View all notifications`}
           style={[a.flex_row, a.align_center, a.gap_xs]}>
           <Text style={[a.font_bold, a.text_md]}>{l`Notifications`}</Text>
-          {!!unread && (
-            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-              {unread}
-            </Text>
-          )}
+          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>{unread}</Text>
         </Link>
         <button
           type="button"
           className="ceesky-inbox-clear"
           onClick={() => void clear()}
-          disabled={!unread || clearing}>
+          disabled={clearing}>
           {l`Mark all as read`}
         </button>
-      </div>
-      <div className="ceesky-inbox-options">
-        <select
-          aria-label={l`Filter notifications`}
-          value={filter}
-          onChange={e => setFilter(e.target.value as InboxFilter)}>
-          <option value="all">{l`All activity`}</option>
-          <option value="conversations">{l`Conversations`}</option>
-          <option value="reactions">{l`Reactions`}</option>
-        </select>
-        <select
-          aria-label={l`Sort notifications`}
-          value={order}
-          onChange={e => {
-            const value = e.target.value as InboxOrder
-            setOrder(value)
-            localStorage.setItem(sortKey, value)
-          }}>
-          <option value="conversations">{l`Conversations first`}</option>
-          <option value="recent">{l`Newest first`}</option>
-        </select>
       </div>
       <div className="ceesky-inbox-rows">
         {rows.map(({item, actors}) => {
@@ -134,7 +104,7 @@ export function NotificationInbox() {
             <Link
               key={item.uri}
               to={sidebarTarget(item)}
-              label={l`${people} · ${action}`}
+              label={l`${people} Â· ${action}`}
               style={[a.flex_col, a.align_start, a.py_sm, a.gap_2xs]}>
               <Text numberOfLines={1} style={[a.font_semi_bold, a.text_sm]}>
                 {people}
@@ -142,24 +112,13 @@ export function NotificationInbox() {
               <TimeElapsed timestamp={item.indexedAt}>
                 {({timeElapsed}) => (
                   <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-                    {action} · {timeElapsed}
+                    {action} Â· {timeElapsed}
                   </Text>
                 )}
               </TimeElapsed>
             </Link>
           )
         })}
-        {!rows.length && (
-          <Text style={[a.py_sm, a.text_sm, t.atoms.text_contrast_medium]}>
-            {!check?.preview
-              ? l`Checking notifications…`
-              : unread && filter !== 'all'
-                ? l`No new notifications in this filter`
-                : unread
-                  ? l`Updating notifications…`
-                  : l`You're all caught up`}
-          </Text>
-        )}
       </div>
     </section>
   )

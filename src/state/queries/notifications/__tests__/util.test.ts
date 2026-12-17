@@ -51,16 +51,12 @@ describe('desktop notification inbox', () => {
   })
   const items = [like, newerLike, reply]
 
-  it('groups reactions to one post and prioritizes conversations on request', () => {
-    expect(
-      sidebarRows(items, 'all', 'conversations').map(row => row.item),
-    ).toEqual([reply, newerLike])
-    const recent = sidebarRows(items, 'all', 'recent')
-    expect(recent[0].actors.size).toBe(2)
-    expect(sidebarTarget(recent[0].item)).toBe(
-      '/profile/did:plc:owner/post/post1',
-    )
-    expect(sidebarRows(items, 'reactions', 'recent')).toHaveLength(1)
+  it('groups reactions to one post and shows conversations first', () => {
+    const rows = sidebarRows(items)
+    expect(rows.map(row => row.item)).toEqual([reply, newerLike])
+    expect(rows[1].actors.size).toBe(2)
+    expect(sidebarTarget(rows[1].item)).toBe('/profile/did:plc:owner/post/post1')
+    expect(sidebarRows(items.map(item => ({...item, isRead: true})))).toEqual([])
   })
 
   it('clears all categories through the cutoff and keeps later arrivals', () => {

@@ -51,22 +51,18 @@ html.theme--dim {
   color: var(--text);
   min-height: 0;
 }
-.ceesky-inbox-header,
-.ceesky-inbox-options {
+.ceesky-inbox-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
-.ceesky-inbox-clear,
-.ceesky-inbox-options select {
+.ceesky-inbox-clear {
   font: inherit;
   font-size: 12px;
   color: inherit;
   cursor: pointer;
   border-radius: 6px;
-}
-.ceesky-inbox-clear {
   background: transparent;
   border: 0;
   padding: 6px;
@@ -74,16 +70,6 @@ html.theme--dim {
 .ceesky-inbox-clear:disabled {
   opacity: .45;
   cursor: default;
-}
-.ceesky-inbox-options {
-  margin: 8px 0 4px;
-}
-.ceesky-inbox-options select {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid var(--backgroundLight);
-  background-color: var(--background);
-  padding: 4px 2px;
 }
 .ceesky-inbox-rows {
   overflow-y: auto;

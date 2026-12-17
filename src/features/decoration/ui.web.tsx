@@ -8,12 +8,14 @@ import {Reply_Stroke2_Corner0_Rounded as Reply} from '#/components/icons/Reply'
 import {
   createContext,
   useContext,
+  useImperativeHandle,
   useRef,
   useState,
   type CSSProperties,
   type PropsWithChildren,
+  type RefObject,
 } from 'react'
-import {createPortal} from 'react-dom'
+import {createPortal, flushSync} from 'react-dom'
 import {useWindowDimensions} from 'react-native'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
@@ -38,6 +40,7 @@ import {
   type Effect,
 } from './model'
 import {useStickerPack} from './stickerPack.web'
+import {placeNearText, rowPosition} from './stickerPlacement'
 
 const fonts = {storybook: 'Georgia, serif', terminal: 'ui-monospace, monospace'}
 const labels = {
@@ -90,7 +93,11 @@ const keywords: Partial<Record<keyof typeof labels, string>> = {
 }
 type Mode = 'design' | 'plain' | 'write'
 type Tab = 'stickers' | 'style' | 'tags'
+type StickerId = (typeof stickerIds)[number]
+const stickerDragType = 'application/x-ceesky-sticker'
+type Placement = {add: (id: StickerId) => void}
 const Work = createContext<{
+  placement: RefObject<Placement | null>
   open: boolean
   setOpen: (v: boolean) => void
   mode: Mode
@@ -107,6 +114,7 @@ const Work = createContext<{
   sidePane: HTMLDivElement | null
 } | null>(null)
 export function Workbench({children}: PropsWithChildren) {
+  const placement = useRef<Placement | null>(null)
   const [open, setOpen] = useState(false),
     [mode, setMode] = useState<Mode>('design'),
     [tab, setTab] = useState<Tab>('stickers'),
@@ -119,6 +127,7 @@ export function Workbench({children}: PropsWithChildren) {
   return (
     <Work.Provider
       value={{
+        placement,
         open,
         setOpen,
         mode,
@@ -463,10 +472,56 @@ export function DraftCanvas({
   const {text, ranges} = value.tags
     ? parseTags(post.richtext.text)
     : {text: post.richtext.text, ranges: []}
+  const canvas = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
+  function addSticker(
+    id: StickerId,
+    drop?: {clientX: number; clientY: number},
+  ) {
+    const row = canvas.current
+      ?.querySelector(':scope > .ce-layer')
+      ?.getBoundingClientRect()
+    if (
+      !row?.width ||
+      !row.height ||
+      !body.current ||
+      value.stickers.length >= 12
+    )
+      return
+    const range = document.createRange()
+    range.selectNodeContents(body.current)
+    const position = drop
+      ? rowPosition(row, drop.clientX, drop.clientY)
+      : placeNearText(row, range.getBoundingClientRect(), value.stickers)
+    change({...value, stickers: [...value.stickers, {id, ...position}]})
+    w.select(value.stickers.length)
+  }
+  useImperativeHandle(active ? w.placement : null, () => ({add: addSticker}))
   return (
     <div
+      ref={canvas}
       className="ce-draft"
       data-design={designing}
+      onDragOver={e => {
+        if (
+          design &&
+          value.stickers.length < 12 &&
+          e.dataTransfer.types.includes(stickerDragType)
+        ) {
+          e.preventDefault()
+          e.dataTransfer.dropEffect = 'copy'
+        }
+      }}
+      onDropCapture={e => {
+        if (!design || !e.dataTransfer.types.includes(stickerDragType)) return
+        e.preventDefault()
+        e.stopPropagation()
+        const payload = e.dataTransfer.getData(stickerDragType)
+        const id = stickerIds.find(
+          candidate => payload === post.id + '/' + candidate,
+        )
+        if (id) addSticker(id, e)
+      }}
       data-pattern={designing && !plain && patterned(value)}
       style={designing && !plain ? surface(value) : undefined}>
       {designing && (
@@ -479,7 +534,7 @@ export function DraftCanvas({
           <div>
             <strong>{name || handle}</strong> <small>@{handle}</small>
           </div>
-          <div className="ce-body">
+          <div ref={body} className="ce-body">
             {(plain ? text : effectText(text, 0, ranges)) || l`What's up?`}
           </div>
         </div>
@@ -637,21 +692,22 @@ export function Tools({
                 key={id}
                 disabled={v.stickers.length >= 12}
                 aria-label={l`Add ${labels[id]}`}
+                draggable={v.stickers.length < 12}
+                onDragStart={e => {
+                  if (w.mode !== 'design') w.setMode('design')
+                  e.dataTransfer.effectAllowed = 'copy'
+                  e.dataTransfer.setData(stickerDragType, post.id + '/' + id)
+                  const image = e.currentTarget.querySelector('img')
+                  if (image?.complete)
+                    e.dataTransfer.setDragImage(
+                      image,
+                      image.width / 2,
+                      image.height / 2,
+                    )
+                }}
                 onClick={() => {
-                  const n = v.stickers.length
-                  update({
-                    ...v,
-                    stickers: [
-                      ...v.stickers,
-                      {
-                        id,
-                        x: [92, 7, 76, 35][n % 4],
-                        y: [24, 76, 76, 20][n % 4],
-                      },
-                    ],
-                  })
-                  w.setMode('design')
-                  w.select(n)
+                  if (w.mode !== 'design') flushSync(() => w.setMode('design'))
+                  w.placement.current?.add(id)
                 }}>
                 <StickerImage id={id} />
                 {labels[id]}

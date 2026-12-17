@@ -860,6 +860,7 @@ button.ce-stamp[aria-pressed='true'] {
   padding: 2px;
 }
 .ce-sheet button {
+  cursor: grab;
   padding: 2px;
   min-width: 0;
   font-size: 10px;
@@ -1044,9 +1045,6 @@ button.ce-stamp[aria-pressed='true'] {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.ce-draft[data-design='true']:has(.ce-stamp) .ce-body {
-  padding-right: 10%;
 }
 [data-ce-font],
 [data-ce-font] * {

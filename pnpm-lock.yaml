@@ -200,7 +200,7 @@ patchedDependencies:
   expo@58.0.23: 928cb4167c53b38ce825fa72af267d9faa046b83e189c8cbee672a7d45c2f089
   metro-runtime@0.87.1: 4a386cd6f62275a31620c3b0cb489d818359125e5c94f6144933de2dea7e4d98
   metro@0.87.1: 15eec39e654a1ba09b4d6e582cda194f1331621f0f2b7e55db9a3a0364a9ebc3
-  onnxruntime-react-native@1.24.3: 54d78ecd88271fdc44bf740c511fae50ccbf45cc4d603dceb89e90d9e39108a7
+  onnxruntime-react-native@1.24.3: 06eb3ff1b0b1d744afea81a7d3f15d40812168d9de42b60ec39d0ab2768b2bf1
   react-native-nano-icons@1.0.1: 266457e86a516b83c44c4622ad93b034c5694595b7b51bed1e225b9cc22b02d0
   react-native-pager-view@9.0.11: 41db87b051f5bad7b513f0b65af5eeb02a843349e0d02fa11e8be28d1b9a74fd
   react-native-reanimated@4.7.1: 557541b187597797db03adf716a768717a574dbdff8b221683f4b3f7bd912185
@@ -709,7 +709,7 @@ importers:
         version: 8.1.1
       onnxruntime-react-native:
         specifier: ^1.24.3
-        version: 1.24.3(patch_hash=54d78ecd88271fdc44bf740c511fae50ccbf45cc4d603dceb89e90d9e39108a7)(react-native@0.88.1(patch_hash=d1e219e280d375d1259493c21d7161cfc3bda46f90b215f2b193c307c0df83da)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        version: 1.24.3(patch_hash=06eb3ff1b0b1d744afea81a7d3f15d40812168d9de42b60ec39d0ab2768b2bf1)(react-native@0.88.1(patch_hash=d1e219e280d375d1259493c21d7161cfc3bda46f90b215f2b193c307c0df83da)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       pako:
         specifier: ^2.1.0
         version: 2.2.0
@@ -21225,7 +21225,7 @@ snapshots:
       global-agent: 4.1.10
       onnxruntime-common: 1.30.0
 
-  onnxruntime-react-native@1.24.3(patch_hash=54d78ecd88271fdc44bf740c511fae50ccbf45cc4d603dceb89e90d9e39108a7)(react-native@0.88.1(patch_hash=d1e219e280d375d1259493c21d7161cfc3bda46f90b215f2b193c307c0df83da)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
+  onnxruntime-react-native@1.24.3(patch_hash=06eb3ff1b0b1d744afea81a7d3f15d40812168d9de42b60ec39d0ab2768b2bf1)(react-native@0.88.1(patch_hash=d1e219e280d375d1259493c21d7161cfc3bda46f90b215f2b193c307c0df83da)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:
       onnxruntime-common: 1.24.3
       react: 19.3.0

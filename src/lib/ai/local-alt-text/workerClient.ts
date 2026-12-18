@@ -10,8 +10,16 @@ import {
   type WorkerResponse,
 } from './protocol'
 
-/** Built by `scripts/build-local-alt-text.mjs`; see `scripts/README.md`. */
-const WORKER_URL = '/static/local-alt-text/worker.js'
+/**
+ * Built by `scripts/build-local-alt-text.mjs`; see `scripts/README.md`.
+ *
+ * The query parameter versions the worker protocol. A service worker that is
+ * still waiting to activate, and the browser HTTP cache, can otherwise answer a
+ * new app bundle with an older worker.js whose message handler does not know
+ * about newer request types (for example `ocr`). Bump it when the worker
+ * protocol or its bundled code changes.
+ */
+const WORKER_URL = '/static/local-alt-text/worker.js?v=2'
 
 type Pending = {
   resolve: (text: string) => void

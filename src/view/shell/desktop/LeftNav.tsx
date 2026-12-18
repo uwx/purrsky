@@ -74,7 +74,10 @@ import {
   Apps_Filled_Corner0_Rounded as AppsFilledIcon,
   Apps_Stroke2_Corner0_Rounded as AppsIcon,
 } from '#/components/icons/Apps'
-import {Newspaper_Stroke2_Corner2_Rounded as NewspaperIcon} from '#/components/icons/Newspaper'
+import {
+  Newspaper_Filled_Corner2_Rounded as NewspaperFilledIcon,
+  Newspaper_Stroke2_Corner2_Rounded as NewspaperIcon,
+} from '#/components/icons/Newspaper'
 import {ArrowBoxLeft_Stroke2_Corner0_Rounded as LeaveIcon} from '#/components/icons/Arrow'
 import {
   Bell_Filled_Corner0_Rounded as BellFilledIcon,
@@ -930,7 +933,7 @@ export function DesktopLeftNav({
             minimal={leftNavMinimal}
             icons={{
               inactive: NewspaperIcon,
-              active: NewspaperIcon,
+              active: NewspaperFilledIcon,
             }}
           />
           {/* EUROSKY: the tiles the account has installed. */}

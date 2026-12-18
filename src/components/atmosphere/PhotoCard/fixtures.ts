@@ -17,7 +17,7 @@ export const kawaii = asUri(
   Asset.fromModule(require('../../../../assets/kawaii.png')).uri,
 )
 export const welcome = asUri(
-  Asset.fromModule(require('../../../../assets/images/welcome-modal-bg.jpg'))
+  Asset.fromModule(require('../../../../assets/images/welcome-modal-photo.jpg'))
     .uri,
 )
 

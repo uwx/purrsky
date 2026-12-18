@@ -46,7 +46,7 @@ function assetUri(module: number) {
 }
 
 const LANDSCAPE = assetUri(require('../../../assets/kawaii.png')) // 1920x1080
-const PHOTO = assetUri(require('../../../assets/images/welcome-modal-bg.jpg')) // 1432x1025
+const PHOTO = assetUri(require('../../../assets/images/welcome-modal-photo.jpg')) // 1432x1025
 const PORTRAIT = assetUri(
   require('../../../assets/images/chat-mobile-bg-light.webp'),
 ) // 393x814

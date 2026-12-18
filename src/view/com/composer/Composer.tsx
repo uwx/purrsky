@@ -3252,6 +3252,7 @@ function ComposerFooter({
   )
 
   return (
+    <>
     <View
       onLayout={e => setFooterWidth(e.nativeEvent.layout.width)}
       style={[
@@ -3373,11 +3374,6 @@ function ComposerFooter({
           )}
         </LayoutAnimationConfig>
       </View>
-      <Tools
-        post={post}
-        dispatch={dispatch}
-        wrap={tag => textInputRef.current?.wrapTag?.(tag)}
-      />
       <View
         onLayout={e => setTrailingWidth(e.nativeEvent.layout.width)}
         style={[a.flex_row, a.align_center, a.justify_between]}>
@@ -3406,6 +3402,12 @@ function ComposerFooter({
         />
       </View>
     </View>
+    <Tools
+      post={post}
+      dispatch={dispatch}
+      wrap={tag => textInputRef.current?.wrapTag?.(tag)}
+    />
+    </>
   )
 }
 

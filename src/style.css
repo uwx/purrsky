@@ -699,8 +699,9 @@ button.ce-stamp[aria-pressed='true'] {
 .ce-workbench {
   display: contents;
 }
+/* The dialog sets its max width inline, so the split view needs to win. */
 #ce-composer-dialog:has(.ce-workbench[data-split='true']) {
-  max-width: min(1020px, calc(100vw - 32px));
+  max-width: min(1020px, calc(100vw - 32px)) !important;
 }
 .ce-workbench[data-split='true'] {
   display: grid;

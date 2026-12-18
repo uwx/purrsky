@@ -87,12 +87,33 @@ export const OPTIONAL_OAUTH_SCOPES = {
    * `getDelegationToken`.
    */
   drive: `space:${DRIVE_SPACE_TYPE}?manage=create`,
+  /** Public dislike records, read by Constellation and written to the PDS. */
+  dislikes: 'repo:net.bisks.dislike?action=create&action=delete',
 } as const
 export type OAuthPermission = keyof typeof OPTIONAL_OAUTH_SCOPES
 
 /** Servers may normalize positional parameters or percent encoding. */
 export function hasOAuthPermission(scope: string, permission: OAuthPermission) {
   const scopes = scope.split(' ')
+  if (permission === 'dislikes') {
+    return scopes.some(value => {
+      const [resource, query] = value.split('?')
+      const params = new URLSearchParams(query)
+      const collections =
+        resource === 'repo'
+          ? params.getAll('collection')
+          : resource.startsWith('repo:')
+            ? [resource.slice(5)]
+            : []
+      const actions = params.getAll('action')
+      return (
+        (collections.includes('net.bisks.dislike') ||
+          collections.includes('*')) &&
+        (!actions.length ||
+          (actions.includes('create') && actions.includes('delete')))
+      )
+    })
+  }
   if (
     permission === 'email' &&
     scopes.includes('transition:generic') &&

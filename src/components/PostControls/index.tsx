@@ -535,14 +535,11 @@ function PostControlsInner({
             hitSlop={{left: a.gap_xs.gap, right: a.gap_xs.gap}}
           />
           {IS_WEB && (
-            <View style={[statControlFlex, a.align_start]}>
-              <DislikeButton
-                uri={post.uri}
-                cid={post.cid}
-                big={big}
-                blocked={isBlocked}
-              />
-            </View>
+            <DislikeButton style={[statControlFlex, a.align_start]} uri={post.uri}
+              cid={post.cid}
+              big={big}
+              blocked={isBlocked}
+            />
           )}
         </View>
         <View

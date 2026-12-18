@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import {useQueryClient} from '@tanstack/react-query'
 import {AppState} from 'react-native'
 import {toDatetimeString} from '@atproto/syntax'
 
@@ -27,6 +28,7 @@ import {
   summarizeUnreadCheck,
 } from './util'
 import {startWebNotificationPolling} from './webPolling'
+import {rememberDislikeSeen} from './dislikes'
 
 const UPDATE_INTERVAL = 30 * 1e3 // 30sec
 
@@ -61,6 +63,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   const {hasSession, currentAccount} = useSession()
   const accountDid = currentAccount?.did
   const client = useAppviewClient()
+  const cache = useQueryClient()
   const moderationOpts = useModerationOpts()
 
   const [numUnread, setNumUnread] = useState('')
@@ -137,6 +140,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       const {notifications} = await fetchUnreadCheckPage({
         client,
         limit: 40,
+        cache,
         moderationOpts,
         signal,
       })
@@ -174,6 +178,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
           // toISOString always emits the Z-suffixed form the format requires
           seenAt: toDatetimeString(seenAt),
         })
+        rememberDislikeSeen(accountDid, seenAt)
         lastMarkedReadAt.current = Date.now()
 
         // Nothing is unread any more, so polling goes back to its usual rate

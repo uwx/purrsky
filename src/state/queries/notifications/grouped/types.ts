@@ -86,6 +86,7 @@ export type PostGroup = {
  */
 export type NotificationView =
   | (Base & ActorGroup & {type: 'like'; post: PostView})
+  | (Base & ActorGroup & {type: 'dislike'; post: PostView})
   | (Base &
       PostGroup & {
         type: 'multiPostLike'

@@ -4,6 +4,7 @@ import {type NotificationView} from '#/state/queries/notifications/grouped/types
 import {SHOW_ROW_BORDERS} from '#/screens/Notifications/rowBorders'
 import {atoms as a, useTheme} from '#/alf'
 import {
+  DislikeNotification,
   GeneratorLikeNotification,
   LikeNotification,
   LikeViaRepostNotification,
@@ -66,6 +67,8 @@ export function NotificationItem({
 
 function NotificationRow({notification}: {notification: NotificationView}) {
   switch (notification.type) {
+    case 'dislike':
+      return <DislikeNotification notification={notification} />
     case 'like':
       return <LikeNotification notification={notification} />
     case 'multiPostLike':

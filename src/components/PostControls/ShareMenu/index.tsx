@@ -90,7 +90,8 @@ let ShareMenuButton = ({
     const url = toShareUrl(href)
     if (copyLinks) {
       ax.metric('share:press:copyLink', {uri: post.uri})
-      if (await copyUrl(url)) onShare()
+      await copyUrl(url)
+      onShare()
       return
     }
     ax.metric('share:press:nativeShare', {

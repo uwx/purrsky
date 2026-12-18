@@ -22,6 +22,8 @@ function useActionLabel() {
   const {t: l} = useLingui()
   return (item: Notification) => {
     switch (item.reason) {
+      case 'dislike':
+        return l`Disliked your post`
       case 'like':
         return item.reasonSubject?.includes('/app.bsky.feed.generator/')
           ? l`Liked your feed`

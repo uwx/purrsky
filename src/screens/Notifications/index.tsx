@@ -184,7 +184,7 @@ function NotificationsScreenInner() {
     if (!isLoaded(feed) || peekingFeeds.current.has(feed)) return
     peekingFeeds.current.add(feed)
     try {
-      const peek = await peekGroupedNotifications(client, feed)
+      const peek = await peekGroupedNotifications(client, feed, queryClient)
       setPeeks(current => ({...current, [feed]: peek}))
     } catch {
       // It only offers the pill, so a failed peek is left to the next one

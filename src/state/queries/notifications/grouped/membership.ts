@@ -9,6 +9,7 @@ type Notification = app.bsky.notification.listNotifications.Notification
  */
 const GROUPED_REASONS = new Set<string>([
   'like',
+  'dislike',
   'repost',
   'follow',
   'mention',

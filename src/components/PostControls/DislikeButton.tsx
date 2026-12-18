@@ -6,14 +6,17 @@ import {
 } from '@tanstack/react-query'
 import {useLingui} from '@lingui/react/macro'
 
+import {View, type ViewStyle, type StyleProp} from 'react-native'
+import * as Menu from '#/components/Menu'
 import {XrpcResponseError} from '@atproto/lex'
-import {hasDislikeGrant} from '#/state/session/dislike-grant'
-import {startOAuthSignIn} from '#/state/session/oauth'
+import {useConstellationInstance} from '#/state/preferences/constellation-instance'
+import {constellationCounts} from '#/state/queries/constellation'
+import {getOAuthScope} from '#/state/session/oauth-scopes'
 import {
-  useOAuthSession,
   usePdsClient,
   useRequireAuth,
   useSession,
+  useSessionApi,
 } from '#/state/session'
 import {useTheme} from '#/alf'
 import * as Toast from '#/components/Toast'
@@ -41,21 +44,11 @@ async function publicRead(url: URL, signal: AbortSignal) {
 }
 
 async function countDislikes(
+  instance: string,
   uri: string,
-  signal: AbortSignal,
 ): Promise<number> {
-  const url = new URL(
-    'https://constellation.microcosm.blue/xrpc/blue.microcosm.links.getBacklinks',
-  )
-  url.search = new URLSearchParams({
-    subject: uri,
-    source: collection + ':subject.uri',
-    limit: '1',
-  }).toString()
-  const {total} = await publicRead(url, signal)
-  if (!Number.isSafeInteger(total) || total < 0)
-    throw new Error('Invalid dislike count')
-  return total
+  const {dislikeCount} = await constellationCounts(instance, {target: uri})
+  return dislikeCount
 }
 
 async function listDislikes(did: string, service: string, signal: AbortSignal) {
@@ -93,24 +86,31 @@ export function DislikeButton({
   cid,
   big,
   blocked,
+  menu,
+  menuOnly,
+  style,
 }: {
   uri: string
   cid: string
   big?: boolean
   blocked: boolean
+  menu?: boolean
+  menuOnly?: boolean
+  style?: StyleProp<ViewStyle>
 }) {
   const {currentAccount} = useSession()
   const requireAuth = useRequireAuth()
   const pds = usePdsClient()
-  const oauth = useOAuthSession()
+  const {reauthenticateAccount} = useSessionApi()
   const client = useQueryClient()
   const theme = useTheme()
   const {t} = useLingui()
   const format = useFormatPostStatCount()
+  const instance = useConstellationInstance()
   const did = currentAccount?.did
   const service = currentAccount?.pdsUrl ?? currentAccount?.service
   const viewerKey = ['ceesky-dislikes', 'viewer', did] as const
-  const countKey = ['ceesky-dislikes', 'count', uri] as const
+  const countKey = ['ceesky-dislikes', 'count', instance, uri] as const
   const mutationKey = ['ceesky-dislikes', 'toggle', did, uri] as const
   const viewerOptions = {
     queryKey: viewerKey,
@@ -124,7 +124,7 @@ export function DislikeButton({
   const viewer = useQuery({...viewerOptions, enabled: Boolean(did && service)})
   const count = useQuery({
     queryKey: countKey,
-    queryFn: ({signal}) => countDislikes(uri, signal),
+    queryFn: () => countDislikes(instance, uri),
     staleTime,
     retry: false,
   })
@@ -176,7 +176,7 @@ export function DislikeButton({
       if (client.getQueryData(countKey) === undefined)
         void client.invalidateQueries({queryKey: countKey})
     },
-    async onError(error, remove) {
+    async onError(error) {
       void client.invalidateQueries({queryKey: viewerKey})
       void client.invalidateQueries({queryKey: countKey})
       if (
@@ -188,23 +188,18 @@ export function DislikeButton({
             error.message,
           ))
       ) {
-        const action = remove ? 'delete' : 'create'
-        const info = await oauth?.getTokenInfo(false).catch(() => undefined)
-        if (info && hasDislikeGrant(info.scope, action)) {
-          Toast.show(
-            t`Your provider rejected the dislike even though your session has the permission. ${error.message}`,
-            {type: 'error'},
-          )
-          return
-        }
         Toast.show(
           <Toast.Outer>
             <Toast.Icon />
-            <Toast.Text>{t`Allow Ceesky to create and delete public dislike records on your account.`}</Toast.Text>
+            <Toast.Text>{t`Allow Witchsky to create and delete public dislike records on your account.`}</Toast.Text>
             <Toast.Action
               label={t`Review access`}
               onPress={() => {
-                void startOAuthSignIn(did, undefined, action).catch(() => {
+                if (!currentAccount) return
+                void reauthenticateAccount(currentAccount, {
+                  scope: getOAuthScope(['dislikes']),
+                  directOAuth: true,
+                }).catch(() => {
                   Toast.show(
                     t`Couldn’t open your provider’s permission screen. Try again.`,
                     {type: 'error'},
@@ -226,36 +221,58 @@ export function DislikeButton({
     count.data === undefined
       ? undefined
       : Math.max(count.data, viewer.data?.[uri]?.length ?? 0)
-  return (
-    <PostControlButton
-      testID="dislikeBtn"
-      label={
-        total === undefined
-          ? label
-          : total === 1
-            ? t`${label} (1 dislike)`
-            : t`${label} (${total} dislikes)`
-      }
-      big={big}
-      active={selected}
-      activeColor={theme.palette.primary_500}
-      disabled={busy}
-      accessibilityState={{selected, busy}}
-      onPress={() =>
-        requireAuth(() => {
-          if (blocked)
-            return Toast.show(t`Cannot interact with a blocked user`, {
-              type: 'warning',
-            })
-          if (!client.isMutating({mutationKey})) toggle.mutate(selected)
+  const onPress = () =>
+    requireAuth(() => {
+      if (blocked)
+        return Toast.show(t`Cannot interact with a blocked user`, {
+          type: 'warning',
         })
-      }>
-      <PostControlButtonIcon icon={selected ? DislikeFilled : DislikeOutline} />
-      {total !== undefined && (
-        <PostControlButtonText testID="dislikeCount">
-          {format(total)}
-        </PostControlButtonText>
-      )}
-    </PostControlButton>
+      if (!client.isMutating({mutationKey})) toggle.mutate(selected)
+    })
+  const quick = selected || (total ?? 0) > 0
+  if (menu) {
+    if (quick && !menuOnly) return null
+    return (
+      <Menu.Item
+        testID="dislikeMenuItem"
+        label={label}
+        disabled={busy}
+        onPress={onPress}>
+        <Menu.ItemText>{label}</Menu.ItemText>
+        <Menu.ItemIcon
+          icon={selected ? DislikeFilled : DislikeOutline}
+          position="right"
+        />
+      </Menu.Item>
+    )
+  }
+  if (!quick) return null
+  return (
+    <View style={style}>
+      <PostControlButton
+        testID="dislikeBtn"
+        label={
+          total === undefined
+            ? label
+            : total === 1
+              ? t`${label} (1 dislike)`
+              : t`${label} (${total} dislikes)`
+        }
+        big={big}
+        active={selected}
+        activeColor={theme.palette.primary_500}
+        disabled={busy}
+        accessibilityState={{selected, busy}}
+        onPress={onPress}>
+        <PostControlButtonIcon
+          icon={selected ? DislikeFilled : DislikeOutline}
+        />
+        {total !== undefined && (
+          <PostControlButtonText testID="dislikeCount">
+            {format(total)}
+          </PostControlButtonText>
+        )}
+      </PostControlButton>
+    </View>
   )
 }

@@ -178,6 +178,9 @@ export function PageList({
   } = useGroupedNotificationsQuery({feed, seenAt, enabled: hasBeenActive})
 
   const notifications = data?.pages.flatMap(page => page.notifications) ?? []
+  if (notifications.some(item => item.type === 'dislike')) {
+    notifications.sort((a,b) => Date.parse(b.indexedAt) - Date.parse(a.indexedAt))
+  }
 
   const isEmpty =
     isFetched && !isError && notifications.length === 0 && !hasNextPage

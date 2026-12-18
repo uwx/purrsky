@@ -60,6 +60,7 @@ const METRIC_NOTIFICATION_TYPES: Record<
   NotificationType
 > = {
   like: 'post-like',
+  dislike: 'post-dislike',
   repost: 'repost',
   likeViaRepost: 'like-via-repost',
   repostViaRepost: 'repost-via-repost',

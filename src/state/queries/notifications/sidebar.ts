@@ -9,6 +9,7 @@ function category(reason: string) {
     case 'reply':
     case 'quote':
       return 'conversations'
+    case 'dislike':
     case 'like':
     case 'repost':
     case 'like-via-repost':

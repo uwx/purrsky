@@ -1,3 +1,4 @@
+import {DislikeButton} from '../DislikeButton'
 import {memo, useMemo, useState} from 'react'
 import {
   Platform,
@@ -115,7 +116,7 @@ import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {readDecoration} from '#/features/decoration/model'
-import {IS_INTERNAL, IS_NATIVE} from '#/env'
+import {IS_INTERNAL, IS_NATIVE, IS_WEB} from '#/env'
 import {type BluemojiRef} from '#/features/bluemoji/util'
 import {
   useFeedFeedbackContext,
@@ -949,6 +950,7 @@ let PostMenuItems = ({
         )}
 
         <Menu.Group>
+          {IS_WEB && <DislikeButton menu menuOnly={includeControls} uri={post.uri} cid={post.cid} blocked={Boolean(post.author.viewer?.blockedBy || post.author.viewer?.blocking || post.author.viewer?.blockingByList)} />}
           {!hideInPWI || hasSession ? (
             <>
               {translationState.status === 'loading' ? (

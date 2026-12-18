@@ -15,7 +15,6 @@ import {
   type PropsWithChildren,
   type RefObject,
 } from 'react'
-import {DislikeOutline} from '#/components/PostControls/DislikeIcon'
 import {createPortal, flushSync} from 'react-dom'
 import {useWindowDimensions} from 'react-native'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
@@ -498,7 +497,6 @@ export function DraftCanvas({
           <Reply {...iconProps} />
           <Repost {...iconProps} />
           <Heart {...iconProps} />
-          <DislikeOutline {...iconProps} />
           <span>
             <Bookmark {...iconProps} />
             <Chain {...iconProps} />

@@ -97,6 +97,11 @@ export function useConstellationInstance() {
   return useContext(stateContext) ?? persisted.defaults.constellationInstance!
 }
 
+/** For callers outside React, such as notification helpers. */
+export function getConstellationInstance() {
+  return persisted.get('constellationInstance') ?? persisted.defaults.constellationInstance!
+}
+
 export function useSetConstellationInstance() {
   return useContext(setContext)
 }

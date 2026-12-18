@@ -27,6 +27,7 @@ type Collection =
   | 'blue.moji.feed.reaction'
   | 'tech.tokimeki.poll.poll'
   | 'tech.tokimeki.poll.vote'
+  | 'net.bisks.dislike'
 
 const headers = new Headers({
   Accept: 'application/json',
@@ -105,6 +106,8 @@ export async function constellationCounts(
       links?.['app.bsky.feed.repost']?.['.subject.uri']?.distinct_dids ?? 0,
     replyCount:
       links?.['app.bsky.feed.post']?.['.reply.parent.uri']?.records ?? 0,
+    dislikeCount:
+      links?.['net.bisks.dislike']?.['.subject.uri']?.distinct_dids ?? 0,
   }
 }
 

@@ -23,7 +23,7 @@ function PostReactionRow({
   children,
 }: {
   notification: NotificationOf<
-    'like' | 'repost' | 'likeViaRepost' | 'repostViaRepost'
+    'dislike' | 'like' | 'repost' | 'likeViaRepost' | 'repostViaRepost'
   >
   glyph: Item.Glyph
   /**
@@ -70,6 +70,25 @@ function PostReactionRow({
 /**
  * Someone, or a group of people, liked one of the viewer's posts.
  */
+export function DislikeNotification({
+  notification,
+}: {
+  notification: NotificationOf<'dislike'>
+}) {
+  const {t: l} = useLingui()
+  const {name, second, secondName, others} = Item.useGroupNames(notification)
+  const label = second
+    ? l`${name} and ${secondName} disliked your post`
+    : others > 0
+      ? l`${name} and ${plural(others, {one: '# other', other: '# others'})} disliked your post`
+      : l`${name} disliked your post`
+  return (
+    <PostReactionRow notification={notification} glyph="dislike" label={label}>
+      <Item.PrimaryText>{label}</Item.PrimaryText>
+    </PostReactionRow>
+  )
+}
+
 export function LikeNotification({
   notification,
 }: {

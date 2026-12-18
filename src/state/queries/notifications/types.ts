@@ -29,6 +29,7 @@ export type NotificationType =
   | 'starterpack-joined'
   | 'post-like'
   | 'post-bite'
+  | 'post-dislike'
   | 'repost'
   | 'mention'
   | 'reply'

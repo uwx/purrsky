@@ -4,8 +4,10 @@ import {
   type InfiniteData,
   type QueryClient,
   useInfiniteQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
 
+import {dislikeGroups, dislikePage, dislikeSeenAt} from '../dislikes'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
 import {getNextCursor} from '#/state/queries/notifications/grouped/cursor'
@@ -126,13 +128,23 @@ export type GroupedNotificationsPeek = Pick<
 export async function peekGroupedNotifications(
   client: Client,
   feed: GroupedNotificationsFeed,
+  cache?: QueryClient,
 ): Promise<GroupedNotificationsPeek> {
   const requestedAt = Date.now()
   const res = await client.call(app.bsky.notification.getGroupedNotifications, {
     feed,
     limit: 1,
   })
-  return {requestedAt, newestAt: getNewestAt(res.groups)}
+  let newestAt = getNewestAt(res.groups)
+  if (cache && (feed === 'all' || feed === 'people-i-follow')) {
+    const groups = dislikeGroups(
+      await dislikePage(client, cache),
+      feed === 'people-i-follow',
+    )
+    if (groups.length)
+      newestAt = Math.max(newestAt ?? 0, Date.parse(groups[0].indexedAt))
+  }
+  return {requestedAt, newestAt}
 }
 
 /**
@@ -160,6 +172,7 @@ export function useGroupedNotificationsQuery({
   const moderationOpts = useModerationOpts()
   const {uris: hiddenReplyUris} = useThreadgateHiddenReplyUris()
   const viewerDid = currentAccount?.did
+  const cache = useQueryClient()
   /*
    * Compare by time rather than identity, so a caller passing a fresh `Date`
    * each render doesn't invalidate the select cache.
@@ -173,15 +186,58 @@ export function useGroupedNotificationsQuery({
     queryKey: createGroupedNotificationsQueryKey({feed}),
     async queryFn({pageParam}): Promise<LoadedGroupedNotificationsPage> {
       const requestedAt = Date.now()
-      const res = await client.call(
-        app.bsky.notification.getGroupedNotifications,
-        {
-          feed,
-          limit: PAGE_SIZE,
-          cursor: pageParam,
-        },
+      // Each service owns its cursor. An exhausted service stays exhausted.
+      const mixed = pageParam?.startsWith('dislikes:')
+        ? (JSON.parse(pageParam.slice(9)) as {
+            native?: string
+            extra: string
+            seenAt?: string
+          })
+        : undefined
+      const nativeCursor = mixed ? mixed.native : pageParam
+      const page =
+        !pageParam || nativeCursor
+          ? hydratePage(
+              await client.call(app.bsky.notification.getGroupedNotifications, {
+                feed,
+                limit: PAGE_SIZE,
+                cursor: nativeCursor,
+              }),
+              {viewerDid},
+            )
+          : {
+              notifications: [],
+              seenAt: mixed?.seenAt,
+              newestAt: undefined,
+              cursor: undefined,
+            }
+      if (
+        (feed !== 'all' && feed !== 'people-i-follow') ||
+        (pageParam && !mixed)
       )
-      return {...hydratePage(res, {viewerDid}), requestedAt}
+        return {...page, requestedAt}
+      const extra = await dislikePage(client, cache, mixed?.extra)
+      const groups = dislikeGroups(
+        extra,
+        feed === 'people-i-follow',
+        dislikeSeenAt(viewerDid, page.seenAt),
+      )
+      return {
+        ...page,
+        requestedAt,
+        notifications: [...page.notifications, ...groups],
+        newestAt: groups.length
+          ? Math.max(page.newestAt ?? 0, Date.parse(groups[0].indexedAt))
+          : page.newestAt,
+        cursor: extra.cursor
+          ? 'dislikes:' +
+            JSON.stringify({
+              native: page.cursor,
+              extra: extra.cursor,
+              seenAt: page.seenAt,
+            })
+          : page.cursor,
+      }
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (_lastPage, pages) => getNextCursor(pages),
@@ -329,6 +385,7 @@ function* postsInNotification(
   notification: NotificationView,
 ): Generator<PostView, void> {
   switch (notification.type) {
+    case 'dislike':
     case 'like':
     case 'repost':
     case 'likeViaRepost':
@@ -367,6 +424,7 @@ function* actorsInNotification(
   notification: NotificationView,
 ): Generator<ProfileView, void> {
   switch (notification.type) {
+    case 'dislike':
     case 'like':
     case 'repost':
     case 'likeViaRepost':

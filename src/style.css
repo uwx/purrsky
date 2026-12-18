@@ -998,6 +998,15 @@ button.ce-stamp[aria-pressed='true'] {
   padding-block: 8px;
   color: var(--ce-ink, var(--text));
 }
+/* Our web editor is tiptap; the preview replaces it while designing. */
+.ce-draft[data-design='true'] .ProseMirror {
+  display: none;
+}
+/* The preview draws its own avatar, so hide the composer's. */
+.ce-draft[data-design='true']
+  button:has(img, [data-testid='userAvatarFallback']) {
+  display: none;
+}
 .ce-draft[data-design='true'] [data-testid='ceesky-composer-input'] {
   display: none;
 }

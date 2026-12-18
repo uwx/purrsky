@@ -3267,6 +3267,7 @@ function ComposerFooter({
         t.atoms.bg,
         t.atoms.border_contrast_medium,
         a.justify_between,
+        IS_WEB && {flexWrap: 'wrap', rowGap: 4},
       ]}>
       <View style={[a.flex_row, a.align_center]}>
         <LayoutAnimationConfig skipEntering skipExiting>

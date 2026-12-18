@@ -535,6 +535,15 @@ function PostControlsInner({
               renderLikeButton()
             )}
           </View>
+          {IS_WEB && (
+            <DislikeButton
+              style={[statControlFlex, a.align_start]}
+              uri={post.uri}
+              cid={post.cid}
+              big={big}
+              blocked={isBlocked}
+            />
+          )}
           <ReactionBar
             post={post}
             big={big}
@@ -548,14 +557,6 @@ function PostControlsInner({
             IS_WEB && a.ml_auto,
             secondaryControlSpacingStyles,
           ]}>
-          {IS_WEB && (
-            <DislikeButton
-              uri={post.uri}
-              cid={post.cid}
-              big={big}
-              blocked={isBlocked}
-            />
-          )}
           {hasAlternateAccounts && currentAccount ? (
             <EphemeralAccountSwitcherFromScope
               selectedDid={currentAccount.did}

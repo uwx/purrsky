@@ -18,7 +18,7 @@ import {
   type PostAction,
   type PostDraft,
 } from '#/view/com/composer/state/composer'
-import {type Alf, Context as AlfContext} from '#/alf'
+import {type Alf, Context as AlfContext, useTheme} from '#/alf'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as Share} from '#/components/icons/ArrowShareRight'
 import {Bookmark_Stroke2_Corner0_Rounded as Bookmark} from '#/components/icons/Bookmark'
 import {ChainLink_Stroke2_Corner0_Rounded as Chain} from '#/components/icons/ChainLink'
@@ -26,6 +26,7 @@ import {DotGrid3x1_Stroke2_Corner0_Rounded as More} from '#/components/icons/Dot
 import {Heart2_Stroke2_Corner0_Rounded as Heart} from '#/components/icons/Heart2'
 import {Reply_Stroke2_Corner0_Rounded as Reply} from '#/components/icons/Reply'
 import {Repost_Stroke2_Corner2_Rounded as Repost} from '#/components/icons/Repost'
+import {Sparkle_Stroke2_Corner0_Rounded as Sparkle} from '#/components/icons/Sparkle'
 import {
   colorFor,
   darkInk,
@@ -67,6 +68,7 @@ const Work = createContext<{
   sidePane: HTMLDivElement | null
 } | null>(null)
 export function Workbench({children}: PropsWithChildren) {
+  const t = useTheme()
   const placement = useRef<Placement | null>(null)
   const [open, setOpen] = useState(false),
     [mode, setMode] = useState<Mode>('design'),
@@ -77,6 +79,17 @@ export function Workbench({children}: PropsWithChildren) {
   const [split, setSplit] = useState(false)
   const [sidePane, setSidePane] = useState<HTMLDivElement | null>(null)
   const showSidePane = open && wide && split
+  // The workbench is plain DOM, so hand the ALF palette to the stylesheet.
+  const themeVars = {
+    '--ce-panel': t.atoms.bg.backgroundColor,
+    '--ce-panel-raised': t.atoms.bg_contrast_25.backgroundColor,
+    '--ce-panel-sunken': t.atoms.bg_contrast_100.backgroundColor,
+    '--ce-text': t.atoms.text.color,
+    '--ce-text-muted': t.atoms.text_contrast_medium.color,
+    '--ce-border': t.atoms.border_contrast_low.borderColor,
+    '--ce-accent': t.palette.primary_500,
+    '--ce-on-accent': t.palette.primary_950,
+  } as CSSProperties
   return (
     <Work.Provider
       value={{
@@ -96,7 +109,10 @@ export function Workbench({children}: PropsWithChildren) {
         setSplit,
         sidePane,
       }}>
-      <div className="ce-workbench" data-split={showSidePane}>
+      <div
+        className="ce-workbench"
+        data-split={showSidePane}
+        style={themeVars}>
         {children}
         {showSidePane && <div className="ce-side-pane" ref={setSidePane} />}
       </div>
@@ -111,22 +127,15 @@ export function DecorateButton() {
       <button
         type="button"
         className="ce-decorate"
+        aria-label={l`Decorate`}
         aria-expanded={w.open}
         onClick={() => {
           w.setOpen(!w.open)
           w.setMode('design')
           w.select(null)
         }}>
-        <span aria-hidden="true">✦ </span>
-        {l`Decorate`}
+        <Sparkle width={20} height={20} />
       </button>
-      {w.open && w.wide && (
-        <button
-          type="button"
-          className="ce-layout-toggle"
-          aria-pressed={w.split}
-          onClick={() => w.setSplit(!w.split)}>{l`Side by side`}</button>
-      )}
     </>
   )
 }
@@ -595,6 +604,14 @@ export function Tools({
           ))}
         </div>
         <div className="ce-modes">
+          {w.wide && (
+            <button
+              type="button"
+              aria-pressed={w.split}
+              onClick={() => w.setSplit(!w.split)}>
+              {l`Side by side`}
+            </button>
+          )}
           {(Object.keys(modes) as Mode[]).map(k => (
             <button
               type="button"

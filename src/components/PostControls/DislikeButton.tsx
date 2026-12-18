@@ -269,7 +269,7 @@ export function DislikeButton({
         <PostControlButtonIcon
           icon={selected ? DislikeFilled : DislikeOutline}
         />
-        {total !== undefined && (
+        {total !== undefined && total > 0 && (
           <PostControlButtonText testID="dislikeCount">
             {format(total)}
           </PostControlButtonText>

@@ -10,3 +10,84 @@ diff --git a/android/build.gradle b/android/build.gradle
      extractLibs "com.facebook.fbjni:fbjni:+:headers"
      extractLibs "com.facebook.fbjni:fbjni:+"
    }
+
+diff --git a/ios/OnnxruntimeModule.mm b/ios/OnnxruntimeModule.mm
+index 8155f92..46e2cf8 100644
+--- a/ios/OnnxruntimeModule.mm
++++ b/ios/OnnxruntimeModule.mm
+@@ -5,46 +5,49 @@
+ #include "JsiMain.h"
+ 
+ #import <Foundation/Foundation.h>
+-#import <React/RCTBridge+Private.h>
+ #import <React/RCTUtils.h>
+ #import <ReactCommon/RCTTurboModule.h>
++#import <ReactCommon/RCTTurboModuleWithJSIBindings.h>
++#ifndef RCT_REMOVE_LEGACY_MODULE_INTEROP
++#import <ReactCommon/RCTInteropTurboModule.h>
++#endif
+ #import <jsi/jsi.h>
+ 
+-@implementation OnnxruntimeModule
++@interface OnnxruntimeModule () <RCTTurboModule, RCTTurboModuleWithJSIBindings>
++@end
+ 
+-@synthesize bridge = _bridge;
++@implementation OnnxruntimeModule
+ 
+ static std::shared_ptr<onnxruntimejsi::Env> env;
+ 
+ RCT_EXPORT_MODULE(Onnxruntime)
+ 
+-- (void)setBridge:(RCTBridge*)bridge {
+-  _bridge = bridge;
++- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
++    (const facebook::react::ObjCTurboModule::InitParams &)params {
++#ifndef RCT_REMOVE_LEGACY_MODULE_INTEROP
++  // Exposes the methods exported with the RCT_EXPORT_METHOD macros, like the
++  // legacy module interop would, now that this module goes through the
++  // TurboModule path (which is the only path that installs JSI bindings).
++  return std::make_shared<facebook::react::ObjCInteropTurboModule>(params);
++#else
++  return std::make_shared<facebook::react::ObjCTurboModule>(params);
++#endif
+ }
+ 
+ /**
+- * React native binding API to install onnxruntime JSI API
++ * React native binding API to install onnxruntime JSI API.
++ *
++ * The TurboModule manager calls this on the JS thread once the module is
++ * required, which is before JS calls `install()`. RCTCxxBridge, the previous
++ * route to the runtime, was removed in React Native 0.87.
+  */
+-RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(install) {
+-  @try {
+-    RCTCxxBridge* cxxBridge = (RCTCxxBridge*)_bridge;
+-    if (cxxBridge == nil) {
+-      return @false;
+-    }
+-
+-    auto jsiRuntime = (facebook::jsi::Runtime*)cxxBridge.runtime;
+-    if (jsiRuntime == nil) {
+-      return @false;
+-    }
+-    auto& runtime = *jsiRuntime;
+-    auto jsiInvoker = _bridge.jsCallInvoker;
+-
+-    env = onnxruntimejsi::install(runtime, jsiInvoker);
+-
+-    return @true;
+-  } @catch (...) {
+-    return @false;
+-  }
++- (void)installJSIBindingsWithRuntime:(facebook::jsi::Runtime &)runtime
++                        callInvoker:(const std::shared_ptr<facebook::react::CallInvoker> &)callInvoker {
++  env = onnxruntimejsi::install(runtime, callInvoker);
++}
++
++RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSNumber *, install) {
++  return @(env != nullptr);
+ }
+ 
+ - (void)dealloc {

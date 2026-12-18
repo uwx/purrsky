@@ -1002,9 +1002,8 @@ button.ce-stamp[aria-pressed='true'] {
 .ce-draft[data-design='true'] .ProseMirror {
   display: none;
 }
-/* The preview draws its own avatar, so hide the composer's. */
-.ce-draft[data-design='true']
-  button:has(img, [data-testid='userAvatarFallback']) {
+/* The preview draws its own avatar; stickers are the only live buttons. */
+.ce-draft[data-design='true'] button:not(.ce-stamp) {
   display: none;
 }
 .ce-draft[data-design='true'] [data-testid='ceesky-composer-input'] {

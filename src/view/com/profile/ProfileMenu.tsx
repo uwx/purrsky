@@ -48,6 +48,7 @@ import {CircleX_Stroke2_Corner0_Rounded as CircleXIcon} from '#/components/icons
 import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {Bite as BiteIcon} from '#/components/icons/Cookie'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
+import {Explosion_Stroke2_Corner0_Rounded as ExplosionIcon} from '#/components/icons/Explosion'
 import {Flag_Stroke2_Corner0_Rounded as FlagIcon} from '#/components/icons/Flag'
 import {ListSparkle_Stroke2_Corner0_Rounded as ListIcon} from '#/components/icons/ListSparkle'
 import {Live_Stroke2_Corner0_Rounded as LiveIcon} from '#/components/icons/Live'
@@ -59,6 +60,7 @@ import {
   PersonX_Stroke2_Corner0_Rounded as PersonXIcon,
 } from '#/components/icons/Person'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
+import {RaisingHand4Finger_Stroke2_Corner0_Rounded as PokeIcon} from '#/components/icons/RaisingHand4Finger'
 import {
   Repost_Stroke2_Corner0_Rounded as RepostIcon,
   RepostStrike_Stroke2_Corner0_Rounded as RepostStrikeIcon,
@@ -76,7 +78,11 @@ import {
   ReportDialog,
   useReportDialogControl,
 } from '#/components/moderation/ReportDialog'
-import {useBiteMutation} from '#/components/PostControls/PostMenu/useBiteMutation'
+import {
+  useBiteMutation,
+  useExplodeMutation,
+  usePokeMutation,
+} from '#/components/PostControls/PostMenu/useInteractionMutation'
 import * as Prompt from '#/components/Prompt'
 import {ShareSheet} from '#/components/ShareDialog/ShareSheet'
 import * as Toast from '#/components/Toast'
@@ -126,16 +132,25 @@ let ProfileMenu = ({
   const {canGoLive} = useLiveNowConfig()
   const status = useActorStatus(profile)
   const haptics = useHaptics()
-  const showBiteButton = useShowBiteButton()
+  const showInteractionButtons = useShowBiteButton()
   const {mutateAsync: bite, isPending: isBitePending} = useBiteMutation(
     `at://${profile.did}`,
   )
+  const {mutateAsync: explode, isPending: isExplodePending} =
+    useExplodeMutation(`at://${profile.did}`)
+  const {mutateAsync: poke, isPending: isPokePending} = usePokeMutation(
+    profile.did,
+  )
   /*
    * Keyed by did: this menu stays mounted while navigating between profiles,
-   * so a bare flag would make every profile look bitten.
+   * so a bare flag would make every profile look bitten, exploded or poked.
    */
   const [bittenDid, setBittenDid] = useState<string>()
   const hasBitten = bittenDid === profile.did
+  const [explodedDid, setExplodedDid] = useState<string>()
+  const hasExploded = explodedDid === profile.did
+  const [pokedDid, setPokedDid] = useState<string>()
+  const hasPoked = pokedDid === profile.did
 
   const deerVerificationEnabled = useDeerVerificationEnabled()
   const deerVerificationTrusted = useDeerVerificationTrusted().has(profile.did)
@@ -408,12 +423,51 @@ let ProfileMenu = ({
     }
   }, [ax, bite, haptics, l, profile.did])
 
+  const onPressExplode = async () => {
+    haptics.confirm()
+    try {
+      await explode()
+      setExplodedDid(profile.did)
+      Toast.show(l({message: 'Exploded', comment: 'Wafrn explode action'}), {
+        type: 'success',
+      })
+    } catch (e) {
+      ax.logger.error('Failed to explode account', {safeMessage: e})
+      Toast.show(l`Could not explode this account`, {type: 'error'})
+    }
+  }
+
+  const onPressPoke = async () => {
+    haptics.confirm()
+    try {
+      await poke()
+      setPokedDid(profile.did)
+      Toast.show(l({message: 'Poked', comment: 'Atpoke poke action'}), {
+        type: 'success',
+      })
+    } catch (e) {
+      ax.logger.error('Failed to poke account', {safeMessage: e})
+      Toast.show(l`Could not poke this account`, {type: 'error'})
+    }
+  }
+
   const biteLabel = hasBitten
     ? l({message: 'Bitten', comment: 'Account already bitten on wafrn'})
     : l({
         message: 'Bite',
         comment: 'Bite an account, like a like, as on wafrn',
       })
+
+  const explodeLabel = hasExploded
+    ? l({message: 'Exploded', comment: 'Account already exploded on wafrn'})
+    : l({
+        message: 'Explode',
+        comment: 'Explode an account, like a bite, as on wafrn',
+      })
+
+  const pokeLabel = hasPoked
+    ? l({message: 'Poked', comment: 'Account already poked'})
+    : l({message: 'Poke', comment: 'Poke an account, as on atpoke'})
 
   const onPressShareATUri = useCallback(() => {
     void simpleShareText(`at://${profile.did}`)
@@ -760,15 +814,33 @@ let ProfileMenu = ({
                   ))}
                 {!isSelf && (
                   <>
-                    {showBiteButton && !profile.viewer?.blocking && (
-                      <Menu.Item
-                        testID="profileHeaderDropdownBiteBtn"
-                        disabled={hasBitten || isBitePending}
-                        label={biteLabel}
-                        onPress={() => void onPressBite()}>
-                        <Menu.ItemText>{biteLabel}</Menu.ItemText>
-                        <Menu.ItemIcon icon={BiteIcon} />
-                      </Menu.Item>
+                    {showInteractionButtons && !profile.viewer?.blocking && (
+                      <>
+                        <Menu.Item
+                          testID="profileHeaderDropdownBiteBtn"
+                          disabled={hasBitten || isBitePending}
+                          label={biteLabel}
+                          onPress={() => void onPressBite()}>
+                          <Menu.ItemText>{biteLabel}</Menu.ItemText>
+                          <Menu.ItemIcon icon={BiteIcon} />
+                        </Menu.Item>
+                        <Menu.Item
+                          testID="profileHeaderDropdownExplodeBtn"
+                          disabled={hasExploded || isExplodePending}
+                          label={explodeLabel}
+                          onPress={() => void onPressExplode()}>
+                          <Menu.ItemText>{explodeLabel}</Menu.ItemText>
+                          <Menu.ItemIcon icon={ExplosionIcon} />
+                        </Menu.Item>
+                        <Menu.Item
+                          testID="profileHeaderDropdownPokeBtn"
+                          disabled={hasPoked || isPokePending}
+                          label={pokeLabel}
+                          onPress={() => void onPressPoke()}>
+                          <Menu.ItemText>{pokeLabel}</Menu.ItemText>
+                          <Menu.ItemIcon icon={PokeIcon} />
+                        </Menu.Item>
+                      </>
                     )}
                     {!profile.viewer?.blocking &&
                       !profile.viewer?.mutedByList && (

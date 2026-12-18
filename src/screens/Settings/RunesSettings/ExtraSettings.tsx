@@ -115,13 +115,13 @@ export function RunesExtraSettingsScreen() {
       </Toggle.Item>
       <Toggle.Item
         name="show_bite_button"
-        label={l`Show bite in post menus`}
+        label={l`Show bite, poke and explode in menus`}
         value={showBiteButton}
         onChange={value => setShowBiteButton(value)}>
         <SettingsList.Item>
           <SettingsList.ItemIcon icon={BiteIcon} />
           <SettingsList.ItemText>
-            <Trans>Show bite in post menus</Trans>
+            <Trans>Show bite, poke and explode in menus</Trans>
           </SettingsList.ItemText>
           <Toggle.Platform />
         </SettingsList.Item>

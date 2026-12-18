@@ -87,6 +87,7 @@ import {
   EmojiSad_Stroke2_Corner0_Rounded as EmojiSad,
   EmojiSmile_Stroke2_Corner0_Rounded as EmojiSmile,
 } from '#/components/icons/Emoji'
+import {Explosion_Stroke2_Corner0_Rounded as ExplosionIcon} from '#/components/icons/Explosion'
 import {Eye_Stroke2_Corner0_Rounded as Eye} from '#/components/icons/Eye'
 import {EyeSlash_Stroke2_Corner0_Rounded as EyeSlash} from '#/components/icons/EyeSlash'
 import {Filter_Stroke2_Corner0_Rounded as Filter} from '#/components/icons/Filter'
@@ -124,7 +125,7 @@ import {
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {PostMenuControlItems} from './PostMenuControlItems'
-import {useBiteMutation} from './useBiteMutation'
+import {useBiteMutation, useExplodeMutation} from './useInteractionMutation'
 import {
   EditPostIcon,
   EditPostMenuItemText,
@@ -169,11 +170,14 @@ let PostMenuItems = ({
     usePinnedPostMutation()
   const requireSignIn = useRequireAuth()
   const haptics = useHaptics()
-  const showBiteButton = useShowBiteButton()
+  const showInteractionButtons = useShowBiteButton()
   const {mutateAsync: bite, isPending: isBitePending} = useBiteMutation(
     post.uri,
   )
+  const {mutateAsync: explode, isPending: isExplodePending} =
+    useExplodeMutation(post.uri)
   const [hasBitten, setHasBitten] = useState(false)
+  const [hasExploded, setHasExploded] = useState(false)
   const hiddenPosts = useHiddenPosts()
   const {hidePost} = useHiddenPostsApi()
   const feedFeedback = useFeedFeedbackContext()
@@ -822,9 +826,9 @@ let PostMenuItems = ({
   }
 
   /*
-   * Wafrn consumes these from the firehose; we cannot read back whether a
-   * bite exists, so the item just remembers this session's success. Each
-   * press writes a new tid-keyed record.
+   * Wafrn consumes these from the firehose; we cannot read back whether an
+   * interaction exists, so each item just remembers this session's success.
+   * Every press writes a new tid-keyed record.
    */
   const onBite = async () => {
     haptics.confirm()
@@ -840,9 +844,30 @@ let PostMenuItems = ({
     }
   }
 
+  const onExplode = async () => {
+    haptics.confirm()
+    try {
+      await explode()
+      setHasExploded(true)
+      Toast.show(l({message: 'Exploded', comment: 'Wafrn explode action'}), {
+        type: 'success',
+      })
+    } catch (e) {
+      logger.error('Failed to explode post', {safeMessage: e})
+      Toast.show(l`Could not explode this post`, {type: 'error'})
+    }
+  }
+
   const biteLabel = hasBitten
     ? l({message: 'Bitten', comment: 'Post already bitten on wafrn'})
     : l({message: 'Bite', comment: 'Bite a post, like a like, as on wafrn'})
+
+  const explodeLabel = hasExploded
+    ? l({message: 'Exploded', comment: 'Post already exploded on wafrn'})
+    : l({
+        message: 'Explode',
+        comment: 'Explode a post, like a bite, as on wafrn',
+      })
 
   const onSignIn = () => requireSignIn(() => {})
 
@@ -1159,18 +1184,31 @@ let PostMenuItems = ({
             <Menu.Group>
               {!isAuthor && (
                 <>
-                  {showBiteButton && (
-                    <Menu.Item
-                      testID="postDropdownBiteBtn"
-                      disabled={hasBitten || isBitePending}
-                      label={biteLabel}
-                      onPress={() => requireSignIn(() => void onBite())}>
-                      <Menu.ItemText>{biteLabel}</Menu.ItemText>
-                      <Menu.ItemIcon
-                        icon={isBitePending ? Loader : BiteIcon}
-                        position="right"
-                      />
-                    </Menu.Item>
+                  {showInteractionButtons && (
+                    <>
+                      <Menu.Item
+                        testID="postDropdownBiteBtn"
+                        disabled={hasBitten || isBitePending}
+                        label={biteLabel}
+                        onPress={() => requireSignIn(() => void onBite())}>
+                        <Menu.ItemText>{biteLabel}</Menu.ItemText>
+                        <Menu.ItemIcon
+                          icon={isBitePending ? Loader : BiteIcon}
+                          position="right"
+                        />
+                      </Menu.Item>
+                      <Menu.Item
+                        testID="postDropdownExplodeBtn"
+                        disabled={hasExploded || isExplodePending}
+                        label={explodeLabel}
+                        onPress={() => requireSignIn(() => void onExplode())}>
+                        <Menu.ItemText>{explodeLabel}</Menu.ItemText>
+                        <Menu.ItemIcon
+                          icon={isExplodePending ? Loader : ExplosionIcon}
+                          position="right"
+                        />
+                      </Menu.Item>
+                    </>
                   )}
                   <Menu.Item
                     testID="postDropdownMuteBtn"

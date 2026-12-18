@@ -51,7 +51,10 @@ Run `pnpm alt-text:build` after changing
 `src/lib/ai/local-alt-text/localAltText.worker.ts` or the
 `@huggingface/transformers` version. It bundles the on-device alt text worker
 into `public/static/local-alt-text/worker.js`, which is checked in because the
-model only runs in a browser and the worker needs a URL of its own.
+model only runs in a browser and the worker needs a URL of its own. The URL in
+`src/lib/ai/local-alt-text/workerClient.ts` carries a version query so a stale
+service worker precache or HTTP cache cannot serve an older worker to a new app
+bundle; bump that query whenever the worker protocol or bundled code changes.
 
 Metro cannot do this: `@huggingface/transformers` ships ESM that Metro will not
 bundle, and nothing in the app imports the worker, so it is built separately with

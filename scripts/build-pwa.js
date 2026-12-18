@@ -52,6 +52,25 @@ async function buildPwa() {
     path.join(output, 'index.html'),
     path.join(pwa, 'offline.html'),
   )
+  /*
+   * The app requests the on-device worker with a `?v=` query that versions its
+   * message protocol (see workerClient.ts). Precache that exact URL: an
+   * unversioned entry would miss it and a stale service worker could otherwise
+   * answer a new app bundle with an old worker.
+   */
+  const workerClientSource = await fs.readFile(
+    path.join(root, 'src/lib/ai/local-alt-text/workerClient.ts'),
+    'utf8',
+  )
+  const workerUrlMatch = /const WORKER_URL = '\/([^']+)'/.exec(
+    workerClientSource,
+  )
+  if (!workerUrlMatch) {
+    throw new Error('Could not find WORKER_URL in workerClient.ts')
+  }
+  const workerPrecacheUrl = workerUrlMatch[1]
+  const unversionedWorker = 'static/local-alt-text/worker.js'
+  let rewroteWorkerEntry = false
   const {warnings, count, size} = await generateSW({
     globDirectory: output,
     globPatterns: [
@@ -72,6 +91,15 @@ async function buildPwa() {
     skipWaiting: false,
     clientsClaim: true,
     maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
+    manifestTransforms: [
+      entries => ({
+        manifest: entries.map(entry => {
+          if (entry.url !== unversionedWorker) return entry
+          rewroteWorkerEntry = true
+          return {...entry, url: workerPrecacheUrl}
+        }),
+      }),
+    ],
     runtimeCaching: [
       {
         // Online navigations always reach the server, including its page metadata.
@@ -86,6 +114,9 @@ async function buildPwa() {
     ],
   })
   if (warnings.length) throw new Error(warnings.join('\n'))
+  if (!rewroteWorkerEntry) {
+    throw new Error(`PWA precache manifest had no ${unversionedWorker}`)
+  }
   await fs.cp(pwa, path.join(root, 'bskyweb/static/pwa'), {recursive: true})
   await fs.copyFile(
     path.join(output, 'sw.js'),

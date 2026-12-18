@@ -265,6 +265,7 @@ let PostFeed = ({
   enabled,
   pollInterval,
   disablePoll,
+  refreshOnActivate,
   scrollElRef,
   onScrolledDownChange,
   onHasNew,
@@ -291,6 +292,7 @@ let PostFeed = ({
   enabled?: boolean
   pollInterval?: number
   disablePoll?: boolean
+  refreshOnActivate?: boolean
   scrollElRef?: ListRef
   onHasNew?: (v: boolean) => void
   onScrolledDownChange?: (isScrolledDown: boolean) => void
@@ -359,8 +361,8 @@ let PostFeed = ({
 
   const feedCacheKey = feedParams?.feedCacheKey
   const opts = useMemo(
-    () => ({enabled, ignoreFilterFor}),
-    [enabled, ignoreFilterFor],
+    () => ({enabled, ignoreFilterFor, refreshOnActivate}),
+    [enabled, ignoreFilterFor, refreshOnActivate],
   )
   const {
     data,
@@ -475,20 +477,20 @@ let PostFeed = ({
   }, [onPostCreated])
 
   useEffect(() => {
-    if (enabled && !disablePoll) {
+    if (enabled && !disablePoll && !refreshOnActivate) {
       const timeSinceFirstLoad = Date.now() - lastFetchRef.current
       if (isEmpty || timeSinceFirstLoad > CHECK_LATEST_AFTER) {
         // check for new on enable (aka on focus)
         void checkForNew()
       }
     }
-  }, [enabled, isEmpty, disablePoll, checkForNew])
+  }, [enabled, isEmpty, disablePoll, refreshOnActivate, checkForNew])
 
   useEffect(() => {
     let cleanup1: () => void | undefined, cleanup2: () => void | undefined
     const subscription = AppState.addEventListener('change', nextAppState => {
       // check for new on app foreground
-      if (nextAppState === 'active') {
+      if (nextAppState === 'active' && !refreshOnActivate) {
         void checkForNew()
       }
     })
@@ -504,7 +506,7 @@ let PostFeed = ({
       cleanup1?.()
       cleanup2?.()
     }
-  }, [pollInterval, checkForNew])
+  }, [pollInterval, checkForNew, refreshOnActivate])
 
   const followProgressGuide = useProgressGuide('follow-10')
   const followAndLikeProgressGuide = useProgressGuide('like-10-and-follow-7')

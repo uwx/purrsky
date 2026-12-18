@@ -50,6 +50,7 @@ import {KnownError} from '#/view/com/posts/PostFeedErrorMessage'
 import {ENABLE_NEWS_TOPICS} from '#/env'
 import {type NewsLabels, withNewsLabelsInFeed} from '#/features/news/labels'
 import {filterSeenSlices} from '#/components/feeds/postFeedUtils'
+import {IS_WEB} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {useFeedTuners} from '../preferences/feed-tuners'
@@ -61,6 +62,7 @@ import {
   embedViewRecordToPostView,
   getEmbeddedPost,
   hasReachedPageFillLimit,
+  truncateAndInvalidate,
   useAutoPagination,
 } from './util'
 
@@ -158,7 +160,11 @@ const MIN_POSTS = 30
 export function usePostFeedQuery(
   feedDesc: FeedDescriptor,
   params?: FeedParams,
-  opts?: {enabled?: boolean; ignoreFilterFor?: string},
+  opts?: {
+    enabled?: boolean
+    ignoreFilterFor?: string
+    refreshOnActivate?: boolean
+  },
 ) {
   const feedTuners = useFeedTuners(feedDesc)
   const moderationOpts = useModerationOpts()
@@ -190,6 +196,14 @@ export function usePostFeedQuery(
     ) ?? -1
   const enableFollowingToDiscoverFallback =
     followingPinnedIndex === 0 && !noDiscoverFallback
+  /* Switching fallback modes must discard the cached pagination API. */
+  const queryKey = useMemo(
+    () =>
+      feedDesc === 'following'
+        ? [...RQKEY(feedDesc, params), enableFollowingToDiscoverFallback]
+        : RQKEY(feedDesc, params),
+    [feedDesc, params, enableFollowingToDiscoverFallback],
+  )
   const {hasSession} = useSession()
   const client = useAppviewClient()
   const queryClient = useQueryClient()
@@ -249,11 +263,7 @@ export function usePostFeedQuery(
     enabled,
     staleTime: STALE.INFINITY,
     ...getPostFeedPaginationOptions(params?.paginated ?? false),
-    /* Switching fallback modes must discard the cached pagination API. */
-    queryKey:
-      feedDesc === 'following'
-        ? [...RQKEY(feedDesc, params), enableFollowingToDiscoverFallback]
-        : RQKEY(feedDesc, params),
+    queryKey,
     async queryFn({
       pageParam,
       signal,
@@ -471,6 +481,24 @@ export function usePostFeedQuery(
       [selectArgs /* Don't change. Everything needs to go into selectArgs. */],
     ),
   })
+
+  const refreshOnActivate = opts?.refreshOnActivate
+  useEffect(() => {
+    if (!IS_WEB || !enabled || !refreshOnActivate) return
+
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      // An uncached or already refreshing feed is loading through useInfiniteQuery.
+      const state = queryClient.getQueryState(queryKey)
+      if (state?.data && state.fetchStatus === 'idle') {
+        void truncateAndInvalidate(queryClient, queryKey)
+      }
+    }
+
+    refresh()
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
+  }, [enabled, queryClient, queryKey, refreshOnActivate])
 
   let itemCount = 0
   for (const page of query.data?.pages || []) {

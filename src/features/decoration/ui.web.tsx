@@ -1,43 +1,44 @@
-import {ArrowShareRight_Stroke2_Corner2_Rounded as Share} from '#/components/icons/ArrowShareRight'
-import {ChainLink_Stroke2_Corner0_Rounded as Chain} from '#/components/icons/ChainLink'
-import {Repost_Stroke2_Corner2_Rounded as Repost} from '#/components/icons/Repost'
-import {Bookmark_Stroke2_Corner0_Rounded as Bookmark} from '#/components/icons/Bookmark'
-import {Heart2_Stroke2_Corner0_Rounded as Heart} from '#/components/icons/Heart2'
-import {DotGrid3x1_Stroke2_Corner0_Rounded as More} from '#/components/icons/DotGrid'
-import {Reply_Stroke2_Corner0_Rounded as Reply} from '#/components/icons/Reply'
 import {
   createContext,
+  type CSSProperties,
+  type PropsWithChildren,
+  type RefObject,
   useContext,
   useImperativeHandle,
   useRef,
   useState,
-  type CSSProperties,
-  type PropsWithChildren,
-  type RefObject,
 } from 'react'
-import {createPortal, flushSync} from 'react-dom'
 import {useWindowDimensions} from 'react-native'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
-import {type Alf, Context as AlfContext} from '#/alf'
+import {createPortal, flushSync} from 'react-dom'
+
 import {useAutoplayDisabled} from '#/state/preferences/autoplay'
 import {
-  type PostDraft,
   type PostAction,
+  type PostDraft,
 } from '#/view/com/composer/state/composer'
+import {type Alf, Context as AlfContext} from '#/alf'
+import {ArrowShareRight_Stroke2_Corner2_Rounded as Share} from '#/components/icons/ArrowShareRight'
+import {Bookmark_Stroke2_Corner0_Rounded as Bookmark} from '#/components/icons/Bookmark'
+import {ChainLink_Stroke2_Corner0_Rounded as Chain} from '#/components/icons/ChainLink'
+import {DotGrid3x1_Stroke2_Corner0_Rounded as More} from '#/components/icons/DotGrid'
+import {Heart2_Stroke2_Corner0_Rounded as Heart} from '#/components/icons/Heart2'
+import {Reply_Stroke2_Corner0_Rounded as Reply} from '#/components/icons/Reply'
+import {Repost_Stroke2_Corner2_Rounded as Repost} from '#/components/icons/Repost'
 import {
-  stickerCatalog,
   colorFor,
   darkInk,
+  type Decoration,
+  type Effect,
   effects,
   empty,
   hasDecoration,
   parseTags,
   presetColors,
   readDecoration,
+  stickerCatalog,
   stickerIds,
-  type Decoration,
-  type Effect,
 } from './model'
 import {useStickerPack} from './stickerPack.web'
 import {placeNearText, rowPosition} from './stickerPlacement'

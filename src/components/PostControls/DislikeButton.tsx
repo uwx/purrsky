@@ -33,7 +33,7 @@ const collection = 'net.bisks.dislike'
 const staleTime = 60_000
 type ViewerRecords = Record<string, string[]>
 
-async function publicRead(url: URL, signal: AbortSignal) {
+async function publicRead<T>(url: URL, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, {
     signal,
     credentials: 'omit',
@@ -43,10 +43,7 @@ async function publicRead(url: URL, signal: AbortSignal) {
   return response.json()
 }
 
-async function countDislikes(
-  instance: string,
-  uri: string,
-): Promise<number> {
+async function countDislikes(instance: string, uri: string): Promise<number> {
   const {dislikeCount} = await constellationCounts(instance, {target: uri})
   return dislikeCount
 }
@@ -62,7 +59,10 @@ async function listDislikes(did: string, service: string, signal: AbortSignal) {
   const prefix = `at://${did}/${collection}/`
   const cursors = new Set<string>()
   while (true) {
-    const {records, cursor} = await publicRead(url, signal)
+    const {records, cursor} = await publicRead<{
+      records: {uri?: string; value?: {subject?: {uri?: string}}}[]
+      cursor?: string
+    }>(url, signal)
     for (const record of records) {
       const subject = record.value?.subject?.uri
       if (
@@ -176,7 +176,7 @@ export function DislikeButton({
       if (client.getQueryData(countKey) === undefined)
         void client.invalidateQueries({queryKey: countKey})
     },
-    async onError(error) {
+    onError(error) {
       void client.invalidateQueries({queryKey: viewerKey})
       void client.invalidateQueries({queryKey: countKey})
       if (

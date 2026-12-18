@@ -2172,25 +2172,25 @@ function ComposerLayout({children}: {children: React.ReactNode}) {
 
   return (
     <Workbench>
-    <KeyboardAvoidingView
-      testID="composePostView"
-      behavior={IS_IOS ? 'padding' : 'height'}
-      keyboardVerticalOffset={keyboardVerticalOffset}
-      automaticOffset={IS_IPAD}
-      style={[a.flex_1, userStyle('wsky-composer')]}>
-      <View
-        style={[
-          a.flex_1,
-          {
-            paddingTop: IS_ANDROID || IS_IPAD ? insets.top : 0,
-            paddingBottom: insets.bottom,
-          },
-        ]}
-        aria-modal
-        accessibilityViewIsModal>
-        {children}
-      </View>
-    </KeyboardAvoidingView>
+      <KeyboardAvoidingView
+        testID="composePostView"
+        behavior={IS_IOS ? 'padding' : 'height'}
+        keyboardVerticalOffset={keyboardVerticalOffset}
+        automaticOffset={IS_IPAD}
+        style={[a.flex_1, userStyle('wsky-composer')]}>
+        <View
+          style={[
+            a.flex_1,
+            {
+              paddingTop: IS_ANDROID || IS_IPAD ? insets.top : 0,
+              paddingBottom: insets.bottom,
+            },
+          ]}
+          aria-modal
+          accessibilityViewIsModal>
+          {children}
+        </View>
+      </KeyboardAvoidingView>
     </Workbench>
   )
 }
@@ -2420,146 +2420,146 @@ let ComposerPost = memo(function ComposerPost({
       active={isActive}
       post={post}
       change={value => dispatchPost({type: 'decorate', value})}>
-    <View
-      // Keep focused inputs attached while active-state opacity changes.
-      collapsable={false}
-      style={[
-        a.mx_lg,
-        a.mb_sm,
-        !isActive && isLastPost && a.mb_lg,
-        !isActive && styles.inactivePost,
-        isTextOnly && isLastPost && IS_NATIVE && a.flex_grow,
-      ]}>
-      <View style={[a.flex_row, IS_NATIVE && a.flex_1]}>
-        <EphemeralAccountSwitcher
-          defaultOpen={openAccountSwitcher}
-          selectedDid={activeAccountDid}
-          title={l`Post from account`}
-          onSelectAccount={account => setActiveAccountDid(account.did)}
-          renderTrigger={({currentProfile, triggerProps}) => (
-            <Button
-              label={triggerProps.accessibilityLabel}
-              {...triggerProps}
-              style={[
-                a.transition_color,
-                getShapeStyle(
-                  enableSquareButtons,
-                  a.rounded_sm,
-                  a.rounded_full,
-                ),
-                a.self_start,
-              ]}>
-              <ComposerAvatar profile={currentProfile} />
-            </Button>
-          )}
-        />
-        {topic ? (
-          // EUROSKY: "Name › topic" above the text, as on Threads.
-          <View style={[a.flex_1]}>
-            <ComposerTopic
-              authorName={authorName}
-              topic={topic}
-              onChange={value => dispatch({type: 'set_topic', value})}
-              onKnownSpelling={displayName =>
-                dispatch({type: 'apply_known_topic', displayName})
-              }
-              onDone={() => textInputRef?.current?.focus()}
-            />
-            <View style={[a.flex_row, a.flex_1]}>{textInput}</View>
-          </View>
-        ) : (
-          textInput
-        )}
-      </View>
-
-      {canRemovePost && isActive && (
-        <>
-          <View style={[a.absolute, styles.postControls]}>
-            {canMovePostUp && (
+      <View
+        // Keep focused inputs attached while active-state opacity changes.
+        collapsable={false}
+        style={[
+          a.mx_lg,
+          a.mb_sm,
+          !isActive && isLastPost && a.mb_lg,
+          !isActive && styles.inactivePost,
+          isTextOnly && isLastPost && IS_NATIVE && a.flex_grow,
+        ]}>
+        <View style={[a.flex_row, IS_NATIVE && a.flex_1]}>
+          <EphemeralAccountSwitcher
+            defaultOpen={openAccountSwitcher}
+            selectedDid={activeAccountDid}
+            title={l`Post from account`}
+            onSelectAccount={account => setActiveAccountDid(account.did)}
+            renderTrigger={({currentProfile, triggerProps}) => (
               <Button
-                label={l`Move post up`}
-                accessibilityHint={l`Shortcut: Alt plus Shift plus Up Arrow`}
-                size="small"
-                color="secondary"
-                variant="ghost"
-                shape={enableSquareButtons ? 'square' : 'round'}
-                style={styles.movePostUp}
-                onPress={() => {
-                  dispatch({
-                    type: 'move_post',
-                    postId: post.id,
-                    direction: 'up',
-                  })
-                }}>
-                <ButtonIcon icon={ArrowUpIcon} />
+                label={triggerProps.accessibilityLabel}
+                {...triggerProps}
+                style={[
+                  a.transition_color,
+                  getShapeStyle(
+                    enableSquareButtons,
+                    a.rounded_sm,
+                    a.rounded_full,
+                  ),
+                  a.self_start,
+                ]}>
+                <ComposerAvatar profile={currentProfile} />
               </Button>
             )}
-            <Button
-              label={l`Delete post`}
-              size="small"
-              color="secondary"
-              variant="ghost"
-              shape={enableSquareButtons ? 'square' : 'round'}
-              onPress={() => {
-                if (
-                  post.shortenedGraphemeLength > 0 ||
-                  postHasAttachment(post)
-                ) {
-                  discardPromptControl.open()
-                } else {
-                  dispatch({
-                    type: 'remove_post',
-                    postId: post.id,
-                  })
-                }
-              }}>
-              <ButtonIcon icon={XIcon} />
-            </Button>
-            {canMovePostDown && (
-              <Button
-                label={l`Move post down`}
-                accessibilityHint={l`Shortcut: Alt plus Shift plus Down Arrow`}
-                size="small"
-                color="secondary"
-                variant="ghost"
-                shape={enableSquareButtons ? 'square' : 'round'}
-                style={styles.movePostDown}
-                onPress={() => {
-                  dispatch({
-                    type: 'move_post',
-                    postId: post.id,
-                    direction: 'down',
-                  })
-                }}>
-                <ButtonIcon icon={ArrowDownIcon} />
-              </Button>
-            )}
-          </View>
-          <Prompt.Basic
-            control={discardPromptControl}
-            title={l`Discard post?`}
-            description={l`Are you sure you'd like to discard this post?`}
-            onConfirm={() => {
-              dispatch({
-                type: 'remove_post',
-                postId: post.id,
-              })
-            }}
-            confirmButtonCta={l`Discard`}
-            confirmButtonColor="negative"
           />
-        </>
-      )}
+          {topic ? (
+            // EUROSKY: "Name › topic" above the text, as on Threads.
+            <View style={[a.flex_1]}>
+              <ComposerTopic
+                authorName={authorName}
+                topic={topic}
+                onChange={value => dispatch({type: 'set_topic', value})}
+                onKnownSpelling={displayName =>
+                  dispatch({type: 'apply_known_topic', displayName})
+                }
+                onDone={() => textInputRef?.current?.focus()}
+              />
+              <View style={[a.flex_row, a.flex_1]}>{textInput}</View>
+            </View>
+          ) : (
+            textInput
+          )}
+        </View>
 
-      <ComposerEmbeds
-        canRemoveQuote={canRemoveQuote}
-        embed={post.embed}
-        dispatch={dispatchPost}
-        clearVideo={() => onClearVideo(post.id)}
-        isActivePost={isActive}
-        languages={languages}
-      />
-    </View>
+        {canRemovePost && isActive && (
+          <>
+            <View style={[a.absolute, styles.postControls]}>
+              {canMovePostUp && (
+                <Button
+                  label={l`Move post up`}
+                  accessibilityHint={l`Shortcut: Alt plus Shift plus Up Arrow`}
+                  size="small"
+                  color="secondary"
+                  variant="ghost"
+                  shape={enableSquareButtons ? 'square' : 'round'}
+                  style={styles.movePostUp}
+                  onPress={() => {
+                    dispatch({
+                      type: 'move_post',
+                      postId: post.id,
+                      direction: 'up',
+                    })
+                  }}>
+                  <ButtonIcon icon={ArrowUpIcon} />
+                </Button>
+              )}
+              <Button
+                label={l`Delete post`}
+                size="small"
+                color="secondary"
+                variant="ghost"
+                shape={enableSquareButtons ? 'square' : 'round'}
+                onPress={() => {
+                  if (
+                    post.shortenedGraphemeLength > 0 ||
+                    postHasAttachment(post)
+                  ) {
+                    discardPromptControl.open()
+                  } else {
+                    dispatch({
+                      type: 'remove_post',
+                      postId: post.id,
+                    })
+                  }
+                }}>
+                <ButtonIcon icon={XIcon} />
+              </Button>
+              {canMovePostDown && (
+                <Button
+                  label={l`Move post down`}
+                  accessibilityHint={l`Shortcut: Alt plus Shift plus Down Arrow`}
+                  size="small"
+                  color="secondary"
+                  variant="ghost"
+                  shape={enableSquareButtons ? 'square' : 'round'}
+                  style={styles.movePostDown}
+                  onPress={() => {
+                    dispatch({
+                      type: 'move_post',
+                      postId: post.id,
+                      direction: 'down',
+                    })
+                  }}>
+                  <ButtonIcon icon={ArrowDownIcon} />
+                </Button>
+              )}
+            </View>
+            <Prompt.Basic
+              control={discardPromptControl}
+              title={l`Discard post?`}
+              description={l`Are you sure you'd like to discard this post?`}
+              onConfirm={() => {
+                dispatch({
+                  type: 'remove_post',
+                  postId: post.id,
+                })
+              }}
+              confirmButtonCta={l`Discard`}
+              confirmButtonColor="negative"
+            />
+          </>
+        )}
+
+        <ComposerEmbeds
+          canRemoveQuote={canRemoveQuote}
+          embed={post.embed}
+          dispatch={dispatchPost}
+          clearVideo={() => onClearVideo(post.id)}
+          isActivePost={isActive}
+          languages={languages}
+        />
+      </View>
     </DraftCanvas>
   )
 })
@@ -3305,41 +3305,41 @@ function ComposerFooter({
               )}
               {IS_WEB ? (
                 <>
-                <EmojiPicker.Root nextFocusRef={textInputRef}>
-                  <EmojiPicker.Trigger label={l`Open emoji picker`}>
-                    {({props}) => (
-                      <Button
-                        style={a.p_sm}
-                        label={props.accessibilityLabel}
-                        variant="ghost"
-                        shape={enableSquareButtons ? 'square' : 'round'}
-                        color="primary"
-                        {...props}>
-                        <EmojiSmileIcon size="lg" />
-                      </Button>
-                    )}
-                  </EmojiPicker.Trigger>
-                  <EmojiPicker.Picker
-                    customTab={{
-                      label: l`Custom emoji`,
-                      renderPanel: close => (
-                        <EmojiGrid
-                          repo={bluemojiRepo}
-                          onSelect={item => {
-                            const name = getBluemojiInsertionName(
-                              item,
-                              post.bluemoji,
-                            )
-                            dispatch({type: 'register_bluemoji', item})
-                            textInputRef.current?.insertText(`${name} `)
-                            close()
-                          }}
-                        />
-                      ),
-                    }}
-                  />
-                </EmojiPicker.Root>
-                <DecorateButton />
+                  <EmojiPicker.Root nextFocusRef={textInputRef}>
+                    <EmojiPicker.Trigger label={l`Open emoji picker`}>
+                      {({props}) => (
+                        <Button
+                          style={a.p_sm}
+                          label={props.accessibilityLabel}
+                          variant="ghost"
+                          shape={enableSquareButtons ? 'square' : 'round'}
+                          color="primary"
+                          {...props}>
+                          <EmojiSmileIcon size="lg" />
+                        </Button>
+                      )}
+                    </EmojiPicker.Trigger>
+                    <EmojiPicker.Picker
+                      customTab={{
+                        label: l`Custom emoji`,
+                        renderPanel: close => (
+                          <EmojiGrid
+                            repo={bluemojiRepo}
+                            onSelect={item => {
+                              const name = getBluemojiInsertionName(
+                                item,
+                                post.bluemoji,
+                              )
+                              dispatch({type: 'register_bluemoji', item})
+                              textInputRef.current?.insertText(`${name} `)
+                              close()
+                            }}
+                          />
+                        ),
+                      }}
+                    />
+                  </EmojiPicker.Root>
+                  <DecorateButton />
                 </>
               ) : (
                 <BluemojiPickerButton

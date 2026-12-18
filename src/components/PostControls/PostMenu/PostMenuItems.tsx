@@ -950,7 +950,19 @@ let PostMenuItems = ({
         )}
 
         <Menu.Group>
-          {IS_WEB && <DislikeButton menu menuOnly={includeControls} uri={post.uri} cid={post.cid} blocked={Boolean(post.author.viewer?.blockedBy || post.author.viewer?.blocking || post.author.viewer?.blockingByList)} />}
+          {IS_WEB && (
+            <DislikeButton
+              menu
+              menuOnly={includeControls}
+              uri={post.uri}
+              cid={post.cid}
+              blocked={Boolean(
+                post.author.viewer?.blockedBy ||
+                post.author.viewer?.blocking ||
+                post.author.viewer?.blockingByList,
+              )}
+            />
+          )}
           {!hideInPWI || hasSession ? (
             <>
               {translationState.status === 'loading' ? (

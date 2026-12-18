@@ -2,10 +2,7 @@ import {useState} from 'react'
 import {useLingui} from '@lingui/react/macro'
 
 import {sanitizeHandle} from '#/lib/strings/handles'
-import {
-  sidebarRows,
-  sidebarTarget,
-} from '#/state/queries/notifications/sidebar'
+import {sidebarRows, sidebarTarget} from '#/state/queries/notifications/sidebar'
 import {type Notification} from '#/state/queries/notifications/types'
 import {
   useLastUnreadCheck,
@@ -86,7 +83,9 @@ export function NotificationInbox() {
           label={l`View all notifications`}
           style={[a.flex_row, a.align_center, a.gap_xs]}>
           <Text style={[a.font_bold, a.text_md]}>{l`Notifications`}</Text>
-          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>{unread}</Text>
+          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+            {unread}
+          </Text>
         </Link>
         <button
           type="button"

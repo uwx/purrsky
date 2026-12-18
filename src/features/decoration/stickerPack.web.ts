@@ -112,7 +112,14 @@ async function decodeArtwork(blob: Blob, gif: boolean) {
     }
     return await new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result))
+      reader.onload = () => {
+        const result = reader.result
+        if (typeof result !== 'string') {
+          reject(new Error('Could not read this GIF.'))
+          return
+        }
+        resolve(result)
+      }
       reader.onerror = () => reject(new Error('Could not read this GIF.'))
       reader.readAsDataURL(blob.slice(0, blob.size, 'image/gif'))
     })

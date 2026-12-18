@@ -378,7 +378,7 @@ export function usePostDeleteMutation() {
       if (decorated) {
         const id = new AtUri(uri)
         await pdsClient.call(com.atproto.repo.applyWrites, {
-          repo: id.hostname as typeof pdsClient.assertDid,
+          repo: id.hostname,
           writes: ([collection, 'app.bsky.feed.post'] as const).map(
             collection => ({
               $type: 'com.atproto.repo.applyWrites#delete' as const,

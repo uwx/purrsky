@@ -44,7 +44,8 @@ function cancelPurge(id: number) {
 }
 
 export interface ComposerOptsPostRef {
-  record?: app.bsky.feed.post.Main
+  /** The replied-to record, read by decoration skins. */
+  record?: unknown
   uri: string
   cid: string
   text: string

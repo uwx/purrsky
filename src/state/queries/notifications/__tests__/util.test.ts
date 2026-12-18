@@ -55,8 +55,12 @@ describe('desktop notification inbox', () => {
     const rows = sidebarRows(items)
     expect(rows.map(row => row.item)).toEqual([reply, newerLike])
     expect(rows[1].actors.size).toBe(2)
-    expect(sidebarTarget(rows[1].item)).toBe('/profile/did:plc:owner/post/post1')
-    expect(sidebarRows(items.map(item => ({...item, isRead: true})))).toEqual([])
+    expect(sidebarTarget(rows[1].item)).toBe(
+      '/profile/did:plc:owner/post/post1',
+    )
+    expect(sidebarRows(items.map(item => ({...item, isRead: true})))).toEqual(
+      [],
+    )
   })
 
   it('clears all categories through the cutoff and keeps later arrivals', () => {

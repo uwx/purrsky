@@ -5,7 +5,7 @@ import {
   useEffect,
   useState,
 } from 'react'
-import  {type PropsWithChildren} from 'react'
+import {type PropsWithChildren} from 'react'
 
 import * as persisted from '#/state/persisted'
 
@@ -99,7 +99,10 @@ export function useConstellationInstance() {
 
 /** For callers outside React, such as notification helpers. */
 export function getConstellationInstance() {
-  return persisted.get('constellationInstance') ?? persisted.defaults.constellationInstance!
+  return (
+    persisted.get('constellationInstance') ??
+    persisted.defaults.constellationInstance!
+  )
 }
 
 export function useSetConstellationInstance() {

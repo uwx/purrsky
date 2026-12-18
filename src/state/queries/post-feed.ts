@@ -394,81 +394,81 @@ export function usePostFeedQuery(
                 tuner
                   .tune(page.feed)
                   .map(slice => {
-                  const moderations = slice.items.map(item =>
-                    moderatePost(item.post, moderationOpts!),
-                  )
+                    const moderations = slice.items.map(item =>
+                      moderatePost(item.post, moderationOpts!),
+                    )
 
-                  // apply moderation filter
-                  for (let i = 0; i < slice.items.length; i++) {
-                    const ignoreFilter =
-                      slice.items[i].post.author.did === ignoreFilterFor
-                    if (ignoreFilter) {
-                      // remove mutes to avoid confused UIs
-                      moderations[i].causes = moderations[i].causes.filter(
-                        cause => cause.type !== 'muted',
+                    // apply moderation filter
+                    for (let i = 0; i < slice.items.length; i++) {
+                      const ignoreFilter =
+                        slice.items[i].post.author.did === ignoreFilterFor
+                      if (ignoreFilter) {
+                        // remove mutes to avoid confused UIs
+                        moderations[i].causes = moderations[i].causes.filter(
+                          cause => cause.type !== 'muted',
+                        )
+                      }
+                      if (
+                        !ignoreFilter &&
+                        moderations[i]?.ui('contentList').filter
+                      ) {
+                        /*
+                         * With the see-through rune on, a post dropped purely
+                         * because of a block is kept. When the block is this
+                         * post's own, the card replaces it with an anonymous read
+                         * (see PostFeedItem); when it comes from a quoted post,
+                         * the post renders normally and the quote shows the pill.
+                         */
+                        if (seeThroughBlocks && hasBlockCause(moderations[i])) {
+                          continue
+                        }
+                        return undefined
+                      }
+                    }
+
+                    if (isDiscover) {
+                      userActionHistory.seen(
+                        slice.items.map(item => ({
+                          feedContext: slice.feedContext,
+                          reqId: slice.reqId,
+                          likeCount: item.post.likeCount ?? 0,
+                          repostCount: item.post.repostCount ?? 0,
+                          replyCount: item.post.replyCount ?? 0,
+                          isFollowedBy: Boolean(
+                            item.post.author.viewer?.followedBy,
+                          ),
+                          uri: item.post.uri,
+                        })),
                       )
                     }
-                    if (
-                      !ignoreFilter &&
-                      moderations[i]?.ui('contentList').filter
-                    ) {
-                      /*
-                       * With the see-through rune on, a post dropped purely
-                       * because of a block is kept. When the block is this
-                       * post's own, the card replaces it with an anonymous read
-                       * (see PostFeedItem); when it comes from a quoted post,
-                       * the post renders normally and the quote shows the pill.
-                       */
-                      if (seeThroughBlocks && hasBlockCause(moderations[i])) {
-                        continue
-                      }
-                      return undefined
+
+                    const feedPostSlice: FeedPostSlice = {
+                      _reactKey: slice._reactKey,
+                      _isFeedPostSlice: true,
+                      isIncompleteThread: slice.isIncompleteThread,
+                      isFallbackMarker: slice.isFallbackMarker,
+                      feedContext: slice.feedContext,
+                      reqId: slice.reqId,
+                      reason: slice.reason,
+                      feedPostUri: slice.feedPostUri,
+                      items: slice.items.map((item, i) => {
+                        const feedPostSliceItem: FeedPostSliceItem = {
+                          _reactKey: `${slice._reactKey}-${i}-${item.post.uri}`,
+                          uri: item.post.uri,
+                          post: item.post,
+                          record: item.record,
+                          postNumbering: item.postNumbering,
+                          moderation: moderations[i],
+                          parentAuthor: item.parentAuthor,
+                          isParentBlocked: item.isParentBlocked,
+                          isParentNotFound: item.isParentNotFound,
+                        }
+                        return feedPostSliceItem
+                      }),
                     }
-                  }
-
-                  if (isDiscover) {
-                    userActionHistory.seen(
-                      slice.items.map(item => ({
-                        feedContext: slice.feedContext,
-                        reqId: slice.reqId,
-                        likeCount: item.post.likeCount ?? 0,
-                        repostCount: item.post.repostCount ?? 0,
-                        replyCount: item.post.replyCount ?? 0,
-                        isFollowedBy: Boolean(
-                          item.post.author.viewer?.followedBy,
-                        ),
-                        uri: item.post.uri,
-                      })),
-                    )
-                  }
-
-                  const feedPostSlice: FeedPostSlice = {
-                    _reactKey: slice._reactKey,
-                    _isFeedPostSlice: true,
-                    isIncompleteThread: slice.isIncompleteThread,
-                    isFallbackMarker: slice.isFallbackMarker,
-                    feedContext: slice.feedContext,
-                    reqId: slice.reqId,
-                    reason: slice.reason,
-                    feedPostUri: slice.feedPostUri,
-                    items: slice.items.map((item, i) => {
-                      const feedPostSliceItem: FeedPostSliceItem = {
-                        _reactKey: `${slice._reactKey}-${i}-${item.post.uri}`,
-                        uri: item.post.uri,
-                        post: item.post,
-                        record: item.record,
-                        postNumbering: item.postNumbering,
-                        moderation: moderations[i],
-                        parentAuthor: item.parentAuthor,
-                        isParentBlocked: item.isParentBlocked,
-                        isParentNotFound: item.isParentNotFound,
-                      }
-                      return feedPostSliceItem
-                    }),
-                  }
-                  return feedPostSlice
-                })
-                .filter(n => !!n),
+                    return feedPostSlice
+                  })
+                  .filter(n => !!n),
                 filterSeenPosts ? page.fetchedAt : undefined,
               ),
             })),
@@ -592,7 +592,7 @@ function createApi({
   userInterests?: string
   client: Client
   enableFollowingToDiscoverFallback: boolean
-  seeThroughBlocksRef: {current: boolean};
+  seeThroughBlocksRef: {current: boolean}
   onNewsLabels: ((labels: NewsLabels) => void) | undefined
 }) {
   if (feedDesc === 'following') {

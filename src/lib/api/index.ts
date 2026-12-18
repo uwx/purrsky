@@ -480,10 +480,8 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
     }
   }
 
-
   const pollToWrite = thread.posts.find(p => p.embed.poll)?.embed.poll
   if (pollPostRef && pollToWrite?.rkey) {
-
     poll = {rkey: pollToWrite.rkey, optionCount: pollToWrite.options.length}
   }
 
@@ -529,12 +527,12 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
       )
     }
     if (isNetworkError(e)) {
-    throw new Error(
-      t`Post failed to upload. Please check your Internet connection and try again.`,
-    )
-  } else {
-    throw e
-  }
+      throw new Error(
+        t`Post failed to upload. Please check your Internet connection and try again.`,
+      )
+    } else {
+      throw e
+    }
   }
 
   // Attach the post to the event and RSVP the author. Both are best effort;

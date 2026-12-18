@@ -96,13 +96,25 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
 
   // listen for broadcasts
   useEffect(() => {
-    const listener = ({data}: MessageEvent) => {
+    const listener = ({
+      data,
+    }: MessageEvent<{
+      accountDid?: string
+      event: string
+      requestedAt?: number
+      seenAt?: number
+    }>) => {
       if (!accountDid || data.accountDid !== accountDid) return
-      if (typeof data.seenAt === 'number') {
+      const seenAt = data.seenAt
+      if (typeof seenAt === 'number') {
         lastMarkedReadAt.current = Date.now()
-        setLastCheck(check => markUnreadCheckSeen(check, data.seenAt))
+        setLastCheck(check => markUnreadCheckSeen(check, seenAt))
       }
-      if (data.requestedAt < lastMarkedReadAt.current) return
+      if (
+        data.requestedAt !== undefined &&
+        data.requestedAt < lastMarkedReadAt.current
+      )
+        return
       unreadCountRef.current =
         data.event === '30+'
           ? 30

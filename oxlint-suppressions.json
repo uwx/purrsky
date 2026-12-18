@@ -1,11 +1,569 @@
 {
+  "__mocks__/@gorhom/bottom-sheet.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
+    "typescript/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "__mocks__/react-native-svg.js": {
+    "no-restricted-imports": {
+      "count": 1
+    },
+    "simple-import-sort/exports": {
+      "count": 1
+    }
+  },
+  "__tests__/app-config.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "__tests__/lib/email.test.ts": {
+    "import/default": {
+      "count": 1
+    }
+  },
+  "bskylink/src/bin.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 18
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 18
+    }
+  },
+  "bskylink/src/cache/safelinkClient.ts": {
+    "typescript/no-redundant-type-constituents": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 43
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 44
+    }
+  },
+  "bskylink/src/config.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 17
+    }
+  },
+  "bskylink/src/context.ts": {
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "bskylink/src/db/awsIamAuth.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 8
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 6
+    }
+  },
+  "bskylink/src/db/index.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 28
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 35
+    },
+    "typescript/require-await": {
+      "count": 2
+    }
+  },
+  "bskylink/src/db/migrations/001-init.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 11
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 11
+    }
+  },
+  "bskylink/src/db/migrations/002-safelink.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 33
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 32
+    }
+  },
+  "bskylink/src/db/migrations/003-safelink-cursor-constraint.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 14
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 14
+    }
+  },
+  "bskylink/src/db/migrations/provider.ts": {
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "bskylink/src/dbAwsIamAuth.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 44
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 46
+    }
+  },
+  "bskylink/src/html/linkRedirectContents.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 1
+    }
+  },
+  "bskylink/src/html/linkWarningContents.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 22
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 6
+    }
+  },
+  "bskylink/src/html/linkWarningLayout.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 6
+    }
+  },
+  "bskylink/src/html/styles.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 1
+    }
+  },
+  "bskylink/src/i18n.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    }
+  },
+  "bskylink/src/index.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 13
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 12
+    }
+  },
+  "bskylink/src/index.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 19
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 17
+    }
+  },
+  "bskylink/src/linkWarning.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 9
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 8
+    }
+  },
+  "bskylink/src/logger.ts": {
+    "typescript/no-explicit-any": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    }
+  },
+  "bskylink/src/metrics.test.ts": {
+    "typescript/no-explicit-any": {
+      "count": 5
+    },
+    "typescript/no-unsafe-call": {
+      "count": 55
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 58
+    },
+    "typescript/require-await": {
+      "count": 6
+    }
+  },
+  "bskylink/src/metrics.ts": {
+    "typescript/no-explicit-any": {
+      "count": 3
+    },
+    "typescript/no-floating-promises": {
+      "count": 1
+    },
+    "typescript/no-redundant-type-constituents": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 3
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    }
+  },
+  "bskylink/src/preview.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 3
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "bskylink/src/prometheus.ts": {
+    "typescript/no-redundant-type-constituents": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 11
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 6
+    }
+  },
+  "bskylink/src/redirectCache.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 19
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 13
+    }
+  },
+  "bskylink/src/routes/createShortLink.ts": {
+    "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 24
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 32
+    }
+  },
+  "bskylink/src/routes/health.ts": {
+    "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 6
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 5
+    }
+  },
+  "bskylink/src/routes/preview.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 6
+    }
+  },
   "bskylink/src/routes/redirect.ts": {
     "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 17
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 22
+    }
+  },
+  "bskylink/src/routes/root.ts": {
+    "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    },
+    "typescript/require-await": {
       "count": 1
     }
   },
   "bskylink/src/routes/safelinkCheck.ts": {
     "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 6
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 7
+    }
+  },
+  "bskylink/src/routes/shortLink.ts": {
+    "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 20
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 21
+    }
+  },
+  "bskylink/src/routes/siteAssociation.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "bskylink/src/routes/util.ts": {
+    "typescript/await-thenable": {
+      "count": 2
+    },
+    "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 9
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 10
+    }
+  },
+  "bskylink/src/safelinkCheck.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 26
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 17
+    }
+  },
+  "bskylink/src/safelinkClosedConnection.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 12
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 7
+    }
+  },
+  "bskylink/src/safelinkCursor.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 8
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "bskylink/src/safelinkRemoveRule.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 7
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "bskylink/src/safelinkSession.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 11
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 5
+    }
+  },
+  "bskylink/src/safelinkShutdown.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 17
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 11
+    }
+  },
+  "bskylink/src/safelinkSubdomains.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 27
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 14
+    }
+  },
+  "bskylink/src/shutdown.test.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 17
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 14
+    }
+  },
+  "bskylink/src/util.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 1
+    }
+  },
+  "bskylink/tests/index.ts": {
+    "typescript/no-floating-promises": {
+      "count": 14
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    },
+    "typescript/require-await": {
+      "count": 2
+    }
+  },
+  "dev-env/mock-server.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "dev-env/test-pds.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 9
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 19
+    }
+  },
+  "functions/_shared/component-embed.test.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1
+    }
+  },
+  "functions/_shared/embed-cache.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "functions/_shared/post-embed.test.ts": {
+    "typescript/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "functions/_shared/post-embed.ts": {
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 9
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 11
+    },
+    "typescript/require-await": {
+      "count": 3
+    }
+  },
+  "functions/_shared/profile-embed.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 9
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 11
+    },
+    "typescript/require-await": {
+      "count": 3
+    }
+  },
+  "functions/game/[did]/[cid].ts": {
+    "typescript/no-unsafe-member-access": {
+      "count": 8
+    }
+  },
+  "functions/profile/[name]/emoji-pack/[rkey].ts": {
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 12
+    }
+  },
+  "functions/profile/[name]/theme/[rkey].ts": {
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 12
+    }
+  },
+  "functions/theme-og/[name]/[rkey].ts": {
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "functions/video/[did]/[cid].ts": {
+    "typescript/no-unsafe-member-access": {
+      "count": 6
+    }
+  },
+  "functions/video/video.test.ts": {
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 2
+    },
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "jest.config.cjs": {
+    "typescript/no-require-imports": {
+      "count": 2
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1
+    },
+    "typescript/no-unsafe-return": {
+      "count": 1
+    }
+  },
+  "jest/jestSetup.js": {
+    "typescript/no-unsafe-call": {
+      "count": 3
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 5
+    },
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "jest/webSetup.js": {
+    "import/no-nodejs-modules": {
+      "count": 1
+    },
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "metro.config.ts": {
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
       "count": 1
     }
   },
@@ -47,6 +605,784 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 1
+    }
+  },
+  "plugins/notificationsExtension/withAppEntitlements.js": {
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "plugins/notificationsExtension/withExtensionEntitlements.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "plugins/notificationsExtension/withExtensionInfoPlist.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 8
+    }
+  },
+  "plugins/notificationsExtension/withExtensionViewController.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "plugins/notificationsExtension/withSounds.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "plugins/notificationsExtension/withXcodeTarget.js": {
+    "typescript/no-unsafe-member-access": {
+      "count": 14
+    }
+  },
+  "plugins/shareExtension/withAppEntitlements.js": {
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "plugins/shareExtension/withExtensionEntitlements.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "plugins/shareExtension/withExtensionInfoPlist.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 8
+    }
+  },
+  "plugins/shareExtension/withExtensionViewController.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "plugins/shareExtension/withXcodeTarget.js": {
+    "typescript/no-unsafe-member-access": {
+      "count": 14
+    }
+  },
+  "plugins/starterPackAppClipExtension/withAppEntitlements.js": {
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "plugins/starterPackAppClipExtension/withClipEntitlements.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "plugins/starterPackAppClipExtension/withClipInfoPlist.test.js": {
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1
+    }
+  },
+  "plugins/withAndroidComposeVersion.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "plugins/withAndroidManifestFCMIconPlugin.js": {
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "plugins/withTrendingWidget.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "public/static/iframe/game-tic80.js": {
+    "typescript/no-unsafe-call": {
+      "count": 3
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "public/static/iframe/game-vnds-archive.js": {
+    "typescript/no-unsafe-call": {
+      "count": 11
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 26
+    },
+    "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "public/static/iframe/game-vnds.js": {
+    "typescript/no-unsafe-call": {
+      "count": 15
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 25
+    }
+  },
+  "public/static/iframe/game.js": {
+    "typescript/no-unsafe-call": {
+      "count": 14
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 23
+    }
+  },
+  "public/static/iframe/ruffle/ruffle.js": {
+    "bsky-internal/lingui-msg-rule": {
+      "count": 74
+    },
+    "constructor-super": {
+      "count": 7
+    },
+    "no-array-constructor": {
+      "count": 2
+    },
+    "no-unused-expressions": {
+      "count": 300
+    },
+    "no-unused-vars": {
+      "count": 12
+    },
+    "react/rules-of-hooks": {
+      "count": 2
+    },
+    "typescript/no-floating-promises": {
+      "count": 8
+    },
+    "typescript/no-for-in-array": {
+      "count": 1
+    },
+    "typescript/no-implied-eval": {
+      "count": 1
+    },
+    "typescript/no-misused-promises": {
+      "count": 2
+    },
+    "typescript/no-unsafe-call": {
+      "count": 2001
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3902
+    },
+    "typescript/only-throw-error": {
+      "count": 1
+    },
+    "typescript/require-await": {
+      "count": 13
+    },
+    "typescript/restrict-plus-operands": {
+      "count": 3
+    },
+    "typescript/restrict-template-expressions": {
+      "count": 2
+    }
+  },
+  "public/static/iframe/tic80/boot.js": {
+    "typescript/no-floating-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "public/static/iframe/tic80/tic80.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    },
+    "no-cond-assign": {
+      "count": 4
+    },
+    "no-constant-condition": {
+      "count": 6
+    },
+    "no-redeclare": {
+      "count": 2
+    },
+    "no-unused-expressions": {
+      "count": 11
+    },
+    "no-unused-vars": {
+      "count": 25
+    },
+    "no-useless-catch": {
+      "count": 2
+    },
+    "react/rules-of-hooks": {
+      "count": 1
+    },
+    "typescript/no-floating-promises": {
+      "count": 5
+    },
+    "typescript/no-implied-eval": {
+      "count": 4
+    },
+    "typescript/no-unsafe-call": {
+      "count": 589
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1828
+    },
+    "typescript/only-throw-error": {
+      "count": 100
+    },
+    "typescript/prefer-promise-reject-errors": {
+      "count": 2
+    },
+    "typescript/require-await": {
+      "count": 3
+    },
+    "typescript/restrict-template-expressions": {
+      "count": 3
+    }
+  },
+  "public/static/iframe/vnds-sw.js": {
+    "typescript/no-unsafe-call": {
+      "count": 11
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 8
+    }
+  },
+  "public/static/iframe/vnds/functions.js": {
+    "no-extra-boolean-cast": {
+      "count": 1
+    },
+    "no-unused-vars": {
+      "count": 35
+    },
+    "typescript/no-for-in-array": {
+      "count": 1
+    },
+    "typescript/no-implied-eval": {
+      "count": 3
+    },
+    "typescript/no-unsafe-call": {
+      "count": 698
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 661
+    }
+  },
+  "public/static/iframe/vnds/jquery.smoke.effect.js": {
+    "typescript/no-unsafe-call": {
+      "count": 70
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 184
+    }
+  },
+  "public/static/iframe/vnds/tile-shim.js": {
+    "typescript/no-unsafe-call": {
+      "count": 11
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 24
+    }
+  },
+  "public/static/iframe/vnds/vnds.class.js": {
+    "no-unused-expressions": {
+      "count": 8
+    },
+    "no-unused-vars": {
+      "count": 11
+    },
+    "typescript/no-unsafe-call": {
+      "count": 1020
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1594
+    }
+  },
+  "public/static/local-alt-text/worker.js": {
+    "bsky-internal/lingui-msg-rule": {
+      "count": 9
+    },
+    "constructor-super": {
+      "count": 133
+    },
+    "no-cond-assign": {
+      "count": 13
+    },
+    "no-unused-expressions": {
+      "count": 1061
+    },
+    "no-unused-vars": {
+      "count": 108
+    },
+    "typescript/await-thenable": {
+      "count": 5
+    },
+    "typescript/no-array-delete": {
+      "count": 5
+    },
+    "typescript/no-floating-promises": {
+      "count": 6
+    },
+    "typescript/no-implied-eval": {
+      "count": 1
+    },
+    "typescript/no-misused-promises": {
+      "count": 69
+    },
+    "typescript/no-unsafe-call": {
+      "count": 2419
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 6231
+    },
+    "typescript/only-throw-error": {
+      "count": 4
+    },
+    "typescript/prefer-promise-reject-errors": {
+      "count": 9
+    },
+    "typescript/require-await": {
+      "count": 22
+    },
+    "typescript/restrict-plus-operands": {
+      "count": 41
+    },
+    "typescript/restrict-template-expressions": {
+      "count": 15
+    }
+  },
+  "scripts/build-local-alt-text.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 2
+    },
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "scripts/build-pwa-icons.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "scripts/build-pwa.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    },
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "scripts/bundleUpdate.js": {
+    "import/no-nodejs-modules": {
+      "count": 3
+    },
+    "typescript/no-floating-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 6
+    }
+  },
+  "scripts/check-asset-notices.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 2
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 2
+    },
+    "typescript/no-unsafe-call": {
+      "count": 10
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 10
+    },
+    "typescript/no-unsafe-return": {
+      "count": 1
+    }
+  },
+  "scripts/check-sentry-browser-version.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    },
+    "typescript/no-unsafe-return": {
+      "count": 1
+    }
+  },
+  "scripts/fix-generated-lexicons.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 5
+    },
+    "typescript/no-unsafe-call": {
+      "count": 3
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    },
+    "typescript/no-unsafe-return": {
+      "count": 2
+    }
+  },
+  "scripts/generate-google-fonts.mjs": {
+    "no-empty": {
+      "count": 1
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 3
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 6
+    },
+    "typescript/no-unsafe-call": {
+      "count": 9
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 20
+    },
+    "typescript/no-unsafe-return": {
+      "count": 6
+    }
+  },
+  "scripts/generate-oauth-metadata.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "scripts/icons/generate.mts": {
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 5
+    }
+  },
+  "scripts/icons/lib.mts": {
+    "no-empty": {
+      "count": 3
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 63
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 101
+    },
+    "typescript/no-unsafe-call": {
+      "count": 91
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 261
+    },
+    "typescript/no-unsafe-return": {
+      "count": 22
+    }
+  },
+  "scripts/icons/lib.test.mts": {
+    "typescript/no-floating-promises": {
+      "count": 26
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 50
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 17
+    },
+    "typescript/no-unsafe-call": {
+      "count": 24
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 51
+    },
+    "typescript/no-unsafe-return": {
+      "count": 3
+    },
+    "typescript/prefer-promise-reject-errors": {
+      "count": 1
+    }
+  },
+  "scripts/migrate-patches.mjs": {
+    "no-empty": {
+      "count": 2
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 3
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 10
+    },
+    "typescript/no-unsafe-call": {
+      "count": 15
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 20
+    },
+    "typescript/no-unsafe-return": {
+      "count": 2
+    }
+  },
+  "scripts/patch-package-to-pnpm.mjs": {
+    "import/default": {
+      "count": 1
+    },
+    "no-unused-vars": {
+      "count": 1
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 6
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 5
+    },
+    "typescript/no-unsafe-call": {
+      "count": 5
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 9
+    },
+    "typescript/no-unsafe-return": {
+      "count": 1
+    }
+  },
+  "scripts/post-embed-build.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "scripts/post-web-build.js": {
+    "import/no-nodejs-modules": {
+      "count": 3
+    },
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    }
+  },
+  "scripts/prepare-pages-assets.js": {
+    "import/no-nodejs-modules": {
+      "count": 2
+    }
+  },
+  "scripts/release/check-github.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 3
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 30
+    },
+    "typescript/no-unsafe-call": {
+      "count": 15
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 67
+    },
+    "typescript/no-unsafe-return": {
+      "count": 5
+    }
+  },
+  "scripts/release/cli.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 3
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 10
+    },
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    }
+  },
+  "scripts/release/model.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 9
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 30
+    },
+    "typescript/no-unsafe-call": {
+      "count": 29
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 54
+    },
+    "typescript/no-unsafe-return": {
+      "count": 5
+    }
+  },
+  "scripts/release/plan.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 3
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 32
+    },
+    "typescript/no-unsafe-call": {
+      "count": 5
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 37
+    },
+    "typescript/no-unsafe-return": {
+      "count": 3
+    }
+  },
+  "scripts/release/prepare.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 19
+    },
+    "typescript/no-unsafe-call": {
+      "count": 14
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 53
+    }
+  },
+  "scripts/release/validate.cjs": {
+    "typescript/no-require-imports": {
+      "count": 5
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 3
+    },
+    "typescript/unbound-method": {
+      "count": 1
+    }
+  },
+  "services/rss/bunny/index.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 6
+    }
+  },
+  "services/rss/dev-proxy.mjs": {
+    "typescript/no-misused-promises": {
+      "count": 1
+    }
+  },
+  "services/tileLoader/bunny/index.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "services/tileLoader/template.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 4
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 4
+    }
+  },
+  "services/tileLoader/test.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 28
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 76
+    },
+    "typescript/no-unsafe-call": {
+      "count": 32
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 233
+    },
+    "typescript/no-unsafe-return": {
+      "count": 9
+    }
+  },
+  "services/tiles/bunny/index.ts": {
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    }
+  },
+  "services/tiles/local.test.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 2
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 2
+    },
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    },
+    "typescript/no-unsafe-return": {
+      "count": 1
+    }
+  },
+  "services/tiles/policy.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 6
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 24
+    },
+    "typescript/no-unsafe-call": {
+      "count": 11
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 27
+    },
+    "typescript/no-unsafe-return": {
+      "count": 6
+    }
+  },
+  "services/tiles/test.mjs": {
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-call": {
+      "count": 2
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
     }
   },
   "src/Navigation.tsx": {
@@ -213,6 +1549,16 @@
       "count": 2
     }
   },
+  "src/components/PostControls/DislikeButton.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/components/PostControls/PostControlButton.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/components/PostControls/PostMenu/PostMenuItems.tsx": {
     "simple-import-sort/imports": {
       "count": 1
@@ -229,6 +1575,11 @@
       "count": 1
     }
   },
+  "src/components/PostControls/index.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/components/ProfileHoverCard/index.web.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
@@ -241,6 +1592,9 @@
   },
   "src/components/RichText.tsx": {
     "bsky-internal/avoid-unwrapped-text": {
+      "count": 1
+    },
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -272,6 +1626,11 @@
   },
   "src/components/StarterPack/Wizard/WizardEditListDialog.tsx": {
     "typescript/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/VideoPostCard.tsx": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -420,6 +1779,39 @@
       "count": 1
     }
   },
+  "src/features/decoration/StickerPackSettings.web.tsx": {
+    "bsky-internal/avoid-unwrapped-text": {
+      "count": 6
+    },
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/decoration/model.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/decoration/stickerPack.web.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/decoration/stickerPlacement.test.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/decoration/ui.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/features/decoration/ui.web.tsx": {
+    "bsky-internal/avoid-unwrapped-text": {
+      "count": 25
+    }
+  },
   "src/features/editPost/useEditPostMutation.ts": {
     "simple-import-sort/imports": {
       "count": 1
@@ -512,6 +1904,11 @@
       "count": 1
     }
   },
+  "src/lib/api/index.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/lib/api/resolve.ts": {
     "simple-import-sort/imports": {
       "count": 1
@@ -529,6 +1926,11 @@
   },
   "src/lib/broadcast/stub.ts": {
     "typescript/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/lib/custom-animations/LikeIcon.web.tsx": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -741,6 +2143,16 @@
       "count": 1
     }
   },
+  "src/screens/Messages/components/MessageInputEmbed.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/screens/ModerationInteractionSettings/index.tsx": {
     "typescript/no-explicit-any": {
       "count": 1
@@ -749,6 +2161,21 @@
       "count": 1
     },
     "typescript/no-unsafe-member-access": {
+      "count": 1
+    }
+  },
+  "src/screens/Notifications/components/NotificationItem/Item/Avatar.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Notifications/components/NotificationItem/Item/Root.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Notifications/components/NotificationItem/Item/post.tsx": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -777,6 +2204,16 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 4
+    }
+  },
+  "src/screens/PostThread/components/ThreadItemPost.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/screens/PostThread/components/ThreadItemTreePost.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/screens/PostThread/index.tsx": {
@@ -848,6 +2285,11 @@
   },
   "src/screens/Settings/AppPasswords.tsx": {
     "typescript/no-misused-promises": {
+      "count": 1
+    }
+  },
+  "src/screens/Settings/AppearanceSettings.tsx": {
+    "simple-import-sort/imports": {
       "count": 1
     }
   },
@@ -998,12 +2440,48 @@
       "count": 1
     }
   },
-  "src/state/queries/notifications/unread.tsx": {
-    "typescript/no-misused-promises": {
+  "src/state/queries/notifications/__tests__/util.test.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/state/queries/notifications/__tests__/webPolling.test.ts": {
+    "import/no-nodejs-modules": {
+      "count": 1
+    }
+  },
+  "src/state/queries/notifications/dislikes.ts": {
+    "simple-import-sort/imports": {
       "count": 1
     },
-    "typescript/no-unsafe-member-access": {
-      "count": 4
+    "typescript/no-explicit-any": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/state/queries/notifications/grouped/index.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/state/queries/notifications/settings.ts": {
+    "no-unused-vars": {
+      "count": 2
+    },
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/state/queries/notifications/unread.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/state/queries/notifications/util.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/state/queries/nuxs/definitions.ts": {
@@ -1028,6 +2506,11 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 3
+    }
+  },
+  "src/state/queries/post.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/state/queries/postgate/index.ts": {
@@ -1097,6 +2580,16 @@
       "count": 1
     }
   },
+  "src/view/com/composer/Composer.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/view/com/composer/ComposerReplyTo.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/view/com/composer/ExternalEmbed.tsx": {
     "simple-import-sort/imports": {
       "count": 1
@@ -1110,6 +2603,11 @@
   "src/view/com/composer/drafts/DraftItem.tsx": {
     "typescript/await-thenable": {
       "count": 2
+    }
+  },
+  "src/view/com/composer/drafts/state/api.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/view/com/composer/drafts/state/queries.ts": {
@@ -1137,6 +2635,16 @@
     }
   },
   "src/view/com/composer/state/composer.test.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/view/com/composer/state/composer.ts": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "src/view/com/composer/text-input/TextInput.types.ts": {
     "simple-import-sort/imports": {
       "count": 1
     }
@@ -1227,6 +2735,11 @@
       "count": 2
     }
   },
+  "src/view/com/post/Post.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
   "src/view/com/posts/FeedShutdownMsg.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
@@ -1246,6 +2759,11 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 8
+    }
+  },
+  "src/view/com/posts/PostFeedItem.tsx": {
+    "simple-import-sort/imports": {
+      "count": 1
     }
   },
   "src/view/com/profile/ProfileMenu.tsx": {
@@ -1378,6 +2896,11 @@
       "count": 1
     }
   },
+  "src/view/shell/desktop/NotificationInbox.web.tsx": {
+    "bsky-internal/avoid-unwrapped-text": {
+      "count": 1
+    }
+  },
   "src/view/shell/desktop/RightNav.tsx": {
     "simple-import-sort/imports": {
       "count": 1
@@ -1390,6 +2913,17 @@
   },
   "src/view/shell/index.web.tsx": {
     "simple-import-sort/imports": {
+      "count": 1
+    }
+  },
+  "svgo.config.mjs": {
+    "typescript/no-unsafe-call": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1
+    },
+    "typescript/no-unsafe-return": {
       "count": 1
     }
   }

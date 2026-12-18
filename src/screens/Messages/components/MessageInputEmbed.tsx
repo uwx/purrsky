@@ -234,10 +234,7 @@ function MessageInputPostEmbed({
       }
 
       return (
-        <PostSkin
-          key={post.uri}
-          record={record}
-          moderation={moderation}>
+        <PostSkin key={post.uri} record={record} moderation={moderation}>
           <View
             style={[
               a.flex_1,

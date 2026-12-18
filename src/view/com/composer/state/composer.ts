@@ -133,7 +133,7 @@ export type EmbedDraft = {
 }
 
 export type PostDraft = {
-  bluemoji?: Record<string, BluemojiRef>;
+  bluemoji?: Record<string, BluemojiRef>
   decoration?: Decoration
   id: string
   richtext: RichText
@@ -147,7 +147,8 @@ export type PostDraft = {
 }
 
 export type PostAction =
-  | {type: 'register_bluemoji'; item: BluemojiItem}| {type: 'decorate'; value: Decoration | undefined}
+  | {type: 'register_bluemoji'; item: BluemojiItem}
+  | {type: 'decorate'; value: Decoration | undefined}
   | {type: 'update_richtext'; richtext: RichText}
   | {type: 'update_labels'; labels: SelfLabel[]}
   | {type: 'update_tags'; tags: string[]}

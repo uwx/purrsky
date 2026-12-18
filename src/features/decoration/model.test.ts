@@ -1,6 +1,7 @@
 import {
   collection,
   darkInk,
+  type Decoration,
   effects,
   empty,
   parseTags,
@@ -23,7 +24,7 @@ test.each([
   {gradientPreset: 'sunset'},
   {gradient: {from: '#111111', to: '#225566', angle: 45}},
 ])('independent style fields survive publishing and reading', fields => {
-  const design = {...empty, ...fields}
+  const design = {...empty, ...fields} as Decoration
   expect(readDecoration({[collection]: snapshot(design, '', '')})).toEqual(
     design,
   )

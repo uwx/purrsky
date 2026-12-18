@@ -1,5 +1,10 @@
 import {useMemo, useState} from 'react'
-import {type StyleProp, Text as NativeText, type TextStyle, View} from 'react-native'
+import {
+  type StyleProp,
+  Text as NativeText,
+  type TextStyle,
+  View,
+} from 'react-native'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
 
@@ -237,7 +242,13 @@ export function RichText({
         effectOffset,
         ranges,
       )
-      if (!segment.link && !segment.mention && !segment.tag && !segment.code && bridgedEmoji.size) {
+      if (
+        !segment.link &&
+        !segment.mention &&
+        !segment.tag &&
+        !segment.code &&
+        bridgedEmoji.size
+      ) {
         const matches = [...segment.text.matchAll(/:[a-zA-Z0-9_+-]+:/g)]
         const children: React.ReactNode[] = []
         let offset = 0
@@ -253,7 +264,8 @@ export function RichText({
               fallbackText={match[0]}
               size={customEmojiSize}
               baselineOffset={
-                IS_NATIVE && nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
+                IS_NATIVE &&
+                nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
                   ? nativeEmojiMeasurement.descender
                   : undefined
               }
@@ -382,7 +394,10 @@ export function RichText({
           onLayout={onLayout}
           style={
             numberOfLines
-              ? {maxHeight: numberOfLines * scaledLineHeight, overflow: 'hidden'}
+              ? {
+                  maxHeight: numberOfLines * scaledLineHeight,
+                  overflow: 'hidden',
+                }
               : undefined
           }>
           {groups.map((group, index) => (
@@ -399,7 +414,10 @@ export function RichText({
               <Text
                 emoji
                 selectable={selectable}
-                style={[plainStyles, index === groups.length - 1 && suffixStyles]}
+                style={[
+                  plainStyles,
+                  index === groups.length - 1 && suffixStyles,
+                ]}
                 onTextLayout={onTextLayout}
                 dataSet={WORD_WRAP}>
                 {group.children}
@@ -465,7 +483,9 @@ export function RichText({
             {revealed => (
               <Text
                 accessibilityElementsHidden={!revealed}
-                importantForAccessibility={revealed ? 'auto' : 'no-hide-descendants'}
+                importantForAccessibility={
+                  revealed ? 'auto' : 'no-hide-descendants'
+                }
                 {...web({'aria-hidden': !revealed})}
                 style={!revealed && {opacity: 0}}>
                 {group.map(piece => (
@@ -494,7 +514,9 @@ export function RichText({
       const tag = features.find(feature =>
         bsky.isType(app.bsky.richtext.facet.tag, feature),
       )
-      const bluemojiFeature = features.find(feature => getBluemojiFacet(feature))
+      const bluemojiFeature = features.find(feature =>
+        getBluemojiFacet(feature),
+      )
       const bluemoji = getBluemojiFacet(bluemojiFeature)
       const formatting = formatStyles(segment.kinds)
       const pieceStyles = [interactiveStyles, formatting]
@@ -774,7 +796,9 @@ function withCodeBlocks(
       facetedBlocks.push({start: first.start, end, code, language: ''})
     }
   }
-  candidates = [...candidates, ...facetedBlocks].sort((a, b) => a.start - b.start)
+  candidates = [...candidates, ...facetedBlocks].sort(
+    (a, b) => a.start - b.start,
+  )
   const spoilers = richText.facets?.filter(facet =>
     facet.features.some(feature => kindOf(feature) === 'spoiler'),
   )
@@ -800,7 +824,10 @@ function withCodeBlocks(
           ...piece,
           start,
           end: block.start,
-          text: piece.text.slice(start - piece.start, block.start - piece.start),
+          text: piece.text.slice(
+            start - piece.start,
+            block.start - piece.start,
+          ),
         })
       }
       start = Math.max(start, block.end)

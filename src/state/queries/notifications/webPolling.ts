@@ -24,7 +24,7 @@ export function startWebNotificationPolling(
 
     const nextAllowedCheck = Math.max(lastStartedAt + MIN_CHECK_GAP_MS, retryAt)
     if (nextAllowedCheck > Date.now()) {
-      timer = setTimeout(poll, nextAllowedCheck - Date.now())
+      timer = setTimeout(() => void poll(), nextAllowedCheck - Date.now())
       return
     }
 
@@ -41,25 +41,26 @@ export function startWebNotificationPolling(
       checking = false
       if (canCheck()) {
         timer = setTimeout(
-          poll,
+          () => void poll(),
           Math.max(POLL_INTERVAL_MS, retryAt - Date.now()),
         )
       }
     }
   }
 
-  document.addEventListener('visibilitychange', poll)
-  window.addEventListener('focus', poll)
-  window.addEventListener('online', poll)
-  window.addEventListener('offline', poll)
+  const onEvent = () => void poll()
+  document.addEventListener('visibilitychange', onEvent)
+  window.addEventListener('focus', onEvent)
+  window.addEventListener('online', onEvent)
+  window.addEventListener('offline', onEvent)
   void poll()
 
   return () => {
     controller.abort()
     clearTimeout(timer)
-    document.removeEventListener('visibilitychange', poll)
-    window.removeEventListener('focus', poll)
-    window.removeEventListener('online', poll)
-    window.removeEventListener('offline', poll)
+    document.removeEventListener('visibilitychange', onEvent)
+    window.removeEventListener('focus', onEvent)
+    window.removeEventListener('online', onEvent)
+    window.removeEventListener('offline', onEvent)
   }
 }

@@ -1,4 +1,3 @@
-import {type Did} from '@atproto/api'
 import {type Client} from '@atproto/lex'
 import {
   type AtUriString,
@@ -66,7 +65,7 @@ export function rememberDislikeSeen(did: string | undefined, seenAt: Date) {
  * notifications helpers and leaves a module half-initialized.
  */
 async function resolvePdsServiceUrl(did: `did:${string}:${string}`) {
-  const url = getDidDocumentUrl(did as Did, readPlcDirectory())
+  const url = getDidDocumentUrl(did, readPlcDirectory())
   if (!url) return undefined
   const doc = (await (await fetch(url)).json()) as {
     service?: {id?: string; serviceEndpoint?: string}[]
@@ -133,7 +132,9 @@ export async function dislikePage(
       .slice(0, postsPerPage)
       .map(item => item.post)
     if (!posts.length) return empty
-    const postByUri = new Map(posts.map(post => [post.uri, post]))
+    const postByUri = new Map<string, (typeof posts)[number]>(
+      posts.map(post => [post.uri as string, post]),
+    )
 
     const links: ConstellationLink[] = []
     const seen = new Set<string>()
@@ -160,20 +161,22 @@ export async function dislikePage(
             const service = await resolvePdsServiceUrl(link.did)
             if (!service) return undefined
             const request = `${service}/xrpc/com.atproto.repo.getRecord?repo=${link.did}&collection=${link.collection}&rkey=${link.rkey}`
-            const response = await cachedRecord(
-              request,
-              async () => {
-                const res = await fetch(request)
-                if (!res.ok) throw new Error('Record fetch failed')
-                return res.json()
-              },
-            )
+            const response = await cachedRecord<{
+              value?: {
+                $type?: string
+                subject?: {uri?: string}
+                createdAt?: string
+              }
+              cid?: string
+            }>(request, async () => {
+              const res = await fetch(request)
+              if (!res.ok) throw new Error('Record fetch failed')
+              return res.json()
+            })
             const record = response.value
             const subject = record?.subject?.uri
             const post =
-              typeof subject === 'string'
-                ? postByUri.get(subject as AtUriString)
-                : undefined
+              typeof subject === 'string' ? postByUri.get(subject) : undefined
             if (
               link.did === did ||
               record?.$type !== 'net.bisks.dislike' ||
@@ -184,8 +187,8 @@ export async function dislikePage(
               entry: {
                 actor: link.did as DidString,
                 uri: asUri(link) as AtUriString,
-                post: post.uri as AtUriString,
-                cid: (response.cid ?? '') as string,
+                post: post.uri,
+                cid: response.cid ?? '',
                 indexedAt: (record.createdAt ??
                   new Date().toISOString()) as ISODatetimeString,
               },

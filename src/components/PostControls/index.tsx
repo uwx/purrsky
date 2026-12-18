@@ -288,10 +288,10 @@ function PostControlsInner({
   }
 
   const secondaryControlSpacingStyles = useSecondaryControlSpacingStyles({
-  variant,
-  big,
-  gtPhone,
-})
+    variant,
+    big,
+    gtPhone,
+  })
   const hasAlternateAccounts = accounts.length > 1 && Boolean(currentAccount)
   const onSelectReplyAccount = async (account: (typeof accounts)[number]) => {
     try {
@@ -471,7 +471,13 @@ function PostControlsInner({
           after them in the same capped row rather than becoming a fourth
           flex_1, which would squeeze all four.
         */}
-        <View style={[a.flex_row, statControlFlex, a.align_center, {maxWidth: 420}]}>
+        <View
+          style={[
+            a.flex_row,
+            statControlFlex,
+            a.align_center,
+            {maxWidth: 420},
+          ]}>
           <View
             style={[
               statControlFlex,
@@ -535,7 +541,9 @@ function PostControlsInner({
             hitSlop={{left: a.gap_xs.gap, right: a.gap_xs.gap}}
           />
           {IS_WEB && (
-            <DislikeButton style={[statControlFlex, a.align_start]} uri={post.uri}
+            <DislikeButton
+              style={[statControlFlex, a.align_start]}
+              uri={post.uri}
               cid={post.cid}
               big={big}
               blocked={isBlocked}

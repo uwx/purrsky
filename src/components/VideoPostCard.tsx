@@ -118,137 +118,150 @@ export function VideoPostCard({
       key={post.uri}
       record={post.record}
       moderation={mergedModui.blur ? undefined : moderation}>
-    <Link
-      accessibilityHint={l`Views video in immersive mode`}
-      label={l`Video from ${author.handle}: ${text}`}
-      to={{
-        screen: 'VideoFeed',
-        params: {
-          ...sourceContext,
-          initialPostUri: post.uri,
-        },
-      }}
-      onPress={() => {
-        onInteract?.()
-      }}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      style={[
-        a.flex_col,
-        {
-          alignItems: undefined,
-          justifyContent: undefined,
-        },
-      ]}>
-      <Hider.Outer modui={mergedModui}>
-        <Hider.Mask>
-          <View
-            style={[
-              a.justify_center,
-              a.rounded_md,
-              a.overflow_hidden,
-              {
-                backgroundColor: black,
-                aspectRatio: 9 / 16,
-              },
-            ]}>
-            <Image
-              source={{uri: thumbnail}}
-              style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
-              accessibilityIgnoresInvertColors
-              blurRadius={100}
-            />
-            <MediaInsetBorder />
+      <Link
+        accessibilityHint={l`Views video in immersive mode`}
+        label={l`Video from ${author.handle}: ${text}`}
+        to={{
+          screen: 'VideoFeed',
+          params: {
+            ...sourceContext,
+            initialPostUri: post.uri,
+          },
+        }}
+        onPress={() => {
+          onInteract?.()
+        }}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        style={[
+          a.flex_col,
+          {
+            alignItems: undefined,
+            justifyContent: undefined,
+          },
+        ]}>
+        <Hider.Outer modui={mergedModui}>
+          <Hider.Mask>
             <View
-              style={[a.absolute, a.inset_0, a.justify_center, a.align_center]}>
+              style={[
+                a.justify_center,
+                a.rounded_md,
+                a.overflow_hidden,
+                {
+                  backgroundColor: black,
+                  aspectRatio: 9 / 16,
+                },
+              ]}>
+              <Image
+                source={{uri: thumbnail}}
+                style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
+                accessibilityIgnoresInvertColors
+                blurRadius={100}
+              />
+              <MediaInsetBorder />
               <View
                 style={[
                   a.absolute,
                   a.inset_0,
                   a.justify_center,
                   a.align_center,
-                  {
-                    backgroundColor: 'black',
-                    opacity: 0.2,
-                  },
-                ]}
-              />
-              <View style={[a.align_center, a.gap_xs]}>
-                <Eye size="lg" fill="white" />
-                <Text style={[a.text_sm, {color: 'white'}]}>{l`Hidden`}</Text>
-              </View>
-            </View>
-          </View>
-          {listModUi.blur ? (
-            <VideoPostCardTextPlaceholder author={post.author} />
-          ) : (
-            textAndAuthor
-          )}
-        </Hider.Mask>
-        <Hider.Content>
-          <View
-            style={[
-              a.justify_center,
-              a.rounded_md,
-              a.overflow_hidden,
-              {
-                backgroundColor: black,
-                aspectRatio: 9 / 16,
-              },
-            ]}>
-            <Image
-              source={{uri: thumbnail}}
-              style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
-              accessibilityIgnoresInvertColors
-            />
-            <MediaInsetBorder />
-
-            <View style={[a.absolute, a.inset_0]}>
-              <View
-                style={[
-                  a.absolute,
-                  a.inset_0,
-                  a.pt_2xl,
-                  {
-                    top: 'auto',
-                  },
                 ]}>
-                <LinearGradient
-                  colors={[black, 'rgba(0, 0, 0, 0)']}
-                  locations={[0.02, 1]}
-                  start={{x: 0, y: 1}}
-                  end={{x: 0, y: 0}}
-                  style={[a.absolute, a.inset_0, {opacity: 0.9}]}
-                />
-
                 <View
-                  style={[a.relative, a.z_10, a.p_md, a.flex_row, a.gap_md]}>
-                  {likeCount > 0 && (
-                    <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-                      <Heart size="sm" fill="white" />
-                      <Text
-                        style={[a.text_sm, a.font_semi_bold, {color: 'white'}]}>
-                        {formatCount(i18n, likeCount)}
-                      </Text>
-                    </View>
-                  )}
-                  {repostCount > 0 && (
-                    <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-                      <Repost size="sm" fill="white" />
-                      <Text
-                        style={[a.text_sm, a.font_semi_bold, {color: 'white'}]}>
-                        {formatCount(i18n, repostCount)}
-                      </Text>
-                    </View>
-                  )}
+                  style={[
+                    a.absolute,
+                    a.inset_0,
+                    a.justify_center,
+                    a.align_center,
+                    {
+                      backgroundColor: 'black',
+                      opacity: 0.2,
+                    },
+                  ]}
+                />
+                <View style={[a.align_center, a.gap_xs]}>
+                  <Eye size="lg" fill="white" />
+                  <Text style={[a.text_sm, {color: 'white'}]}>{l`Hidden`}</Text>
                 </View>
               </View>
             </View>
-          </View>
-          {textAndAuthor}
-        </Hider.Content>
-      </Hider.Outer>
-    </Link>
+            {listModUi.blur ? (
+              <VideoPostCardTextPlaceholder author={post.author} />
+            ) : (
+              textAndAuthor
+            )}
+          </Hider.Mask>
+          <Hider.Content>
+            <View
+              style={[
+                a.justify_center,
+                a.rounded_md,
+                a.overflow_hidden,
+                {
+                  backgroundColor: black,
+                  aspectRatio: 9 / 16,
+                },
+              ]}>
+              <Image
+                source={{uri: thumbnail}}
+                style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
+                accessibilityIgnoresInvertColors
+              />
+              <MediaInsetBorder />
+
+              <View style={[a.absolute, a.inset_0]}>
+                <View
+                  style={[
+                    a.absolute,
+                    a.inset_0,
+                    a.pt_2xl,
+                    {
+                      top: 'auto',
+                    },
+                  ]}>
+                  <LinearGradient
+                    colors={[black, 'rgba(0, 0, 0, 0)']}
+                    locations={[0.02, 1]}
+                    start={{x: 0, y: 1}}
+                    end={{x: 0, y: 0}}
+                    style={[a.absolute, a.inset_0, {opacity: 0.9}]}
+                  />
+
+                  <View
+                    style={[a.relative, a.z_10, a.p_md, a.flex_row, a.gap_md]}>
+                    {likeCount > 0 && (
+                      <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+                        <Heart size="sm" fill="white" />
+                        <Text
+                          style={[
+                            a.text_sm,
+                            a.font_semi_bold,
+                            {color: 'white'},
+                          ]}>
+                          {formatCount(i18n, likeCount)}
+                        </Text>
+                      </View>
+                    )}
+                    {repostCount > 0 && (
+                      <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+                        <Repost size="sm" fill="white" />
+                        <Text
+                          style={[
+                            a.text_sm,
+                            a.font_semi_bold,
+                            {color: 'white'},
+                          ]}>
+                          {formatCount(i18n, repostCount)}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+              </View>
+            </View>
+            {textAndAuthor}
+          </Hider.Content>
+        </Hider.Outer>
+      </Link>
     </PostSkin>
   )
 }
@@ -401,155 +414,166 @@ export function CompactVideoPostCard({
       key={post.uri}
       record={post.record}
       moderation={mergedModui.blur ? undefined : moderation}>
-    <Link
-      label={l`View video`}
-      to={{
-        screen: 'VideoFeed',
-        params: {
-          ...sourceContext,
-          initialPostUri: post.uri,
-        },
-      }}
-      onPress={() => {
-        onInteract?.()
-      }}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      style={[
-        a.flex_col,
-        a.rounded_xl,
-        t.atoms.shadow_md,
-        {
-          alignItems: undefined,
-          justifyContent: undefined,
-        },
-      ]}>
-      <Hider.Outer modui={mergedModui}>
-        <Hider.Mask>
-          <View
-            style={[
-              a.justify_center,
-              a.rounded_xl,
-              a.overflow_hidden,
-              a.border,
-              t.atoms.border_contrast_low,
-              {
-                backgroundColor: black,
-                aspectRatio: 9 / 16,
-              },
-            ]}>
-            <Image
-              source={{uri: thumbnail}}
-              style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
-              accessibilityIgnoresInvertColors
-              blurRadius={100}
-            />
-            <MediaInsetBorder />
+      <Link
+        label={l`View video`}
+        to={{
+          screen: 'VideoFeed',
+          params: {
+            ...sourceContext,
+            initialPostUri: post.uri,
+          },
+        }}
+        onPress={() => {
+          onInteract?.()
+        }}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        style={[
+          a.flex_col,
+          a.rounded_xl,
+          t.atoms.shadow_md,
+          {
+            alignItems: undefined,
+            justifyContent: undefined,
+          },
+        ]}>
+        <Hider.Outer modui={mergedModui}>
+          <Hider.Mask>
             <View
-              style={[a.absolute, a.inset_0, a.justify_center, a.align_center]}>
+              style={[
+                a.justify_center,
+                a.rounded_xl,
+                a.overflow_hidden,
+                a.border,
+                t.atoms.border_contrast_low,
+                {
+                  backgroundColor: black,
+                  aspectRatio: 9 / 16,
+                },
+              ]}>
+              <Image
+                source={{uri: thumbnail}}
+                style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
+                accessibilityIgnoresInvertColors
+                blurRadius={100}
+              />
+              <MediaInsetBorder />
               <View
                 style={[
                   a.absolute,
                   a.inset_0,
                   a.justify_center,
                   a.align_center,
-                  a.border,
-                  t.atoms.border_contrast_low,
-                  {
-                    backgroundColor: 'black',
-                    opacity: 0.2,
-                  },
-                ]}
-              />
-              <View style={[a.align_center, a.gap_xs]}>
-                <Eye size="lg" fill="white" />
-                <Text style={[a.text_sm, {color: 'white'}]}>{l`Hidden`}</Text>
-              </View>
-            </View>
-          </View>
-        </Hider.Mask>
-        <Hider.Content>
-          <View
-            style={[
-              a.justify_center,
-              a.rounded_xl,
-              a.overflow_hidden,
-              a.border,
-              t.atoms.border_contrast_low,
-              {
-                backgroundColor: black,
-                aspectRatio: 9 / 16,
-              },
-            ]}>
-            <Image
-              source={{uri: thumbnail}}
-              style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
-              accessibilityIgnoresInvertColors
-            />
-            <MediaInsetBorder />
-
-            <View style={[a.absolute, a.inset_0, t.atoms.shadow_md]}>
-              <View style={[a.absolute, a.inset_0, a.p_sm, {bottom: 'auto'}]}>
-                <View
-                  style={[
-                    a.relative,
-                    a.rounded_full,
-                    {
-                      width: 24,
-                      height: 24,
-                    },
-                  ]}>
-                  <UserAvatar
-                    type="user"
-                    size={24}
-                    avatar={post.author.avatar}
-                    did={post.author.did}
-                  />
-                  <MediaInsetBorder />
-                </View>
-              </View>
-
-              {showLikeCount && (
+                ]}>
                 <View
                   style={[
                     a.absolute,
                     a.inset_0,
-                    a.pt_2xl,
+                    a.justify_center,
+                    a.align_center,
+                    a.border,
+                    t.atoms.border_contrast_low,
                     {
-                      top: 'auto',
+                      backgroundColor: 'black',
+                      opacity: 0.2,
                     },
-                  ]}>
-                  <LinearGradient
-                    colors={[black, 'rgba(0, 0, 0, 0)']}
-                    locations={[0.02, 1]}
-                    start={{x: 0, y: 1}}
-                    end={{x: 0, y: 0}}
-                    style={[a.absolute, a.inset_0, {opacity: 0.9}]}
-                  />
+                  ]}
+                />
+                <View style={[a.align_center, a.gap_xs]}>
+                  <Eye size="lg" fill="white" />
+                  <Text style={[a.text_sm, {color: 'white'}]}>{l`Hidden`}</Text>
+                </View>
+              </View>
+            </View>
+          </Hider.Mask>
+          <Hider.Content>
+            <View
+              style={[
+                a.justify_center,
+                a.rounded_xl,
+                a.overflow_hidden,
+                a.border,
+                t.atoms.border_contrast_low,
+                {
+                  backgroundColor: black,
+                  aspectRatio: 9 / 16,
+                },
+              ]}>
+              <Image
+                source={{uri: thumbnail}}
+                style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
+                accessibilityIgnoresInvertColors
+              />
+              <MediaInsetBorder />
 
+              <View style={[a.absolute, a.inset_0, t.atoms.shadow_md]}>
+                <View style={[a.absolute, a.inset_0, a.p_sm, {bottom: 'auto'}]}>
                   <View
-                    style={[a.relative, a.z_10, a.p_sm, a.flex_row, a.gap_md]}>
-                    {likeCount > 0 && (
-                      <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-                        <Heart size="sm" fill="white" />
-                        <Text
-                          style={[
-                            a.text_sm,
-                            a.font_semi_bold,
-                            {color: 'white'},
-                          ]}>
-                          {formatCount(i18n, likeCount)}
-                        </Text>
-                      </View>
-                    )}
+                    style={[
+                      a.relative,
+                      a.rounded_full,
+                      {
+                        width: 24,
+                        height: 24,
+                      },
+                    ]}>
+                    <UserAvatar
+                      type="user"
+                      size={24}
+                      avatar={post.author.avatar}
+                      did={post.author.did}
+                    />
+                    <MediaInsetBorder />
                   </View>
                 </View>
-              )}
+
+                {showLikeCount && (
+                  <View
+                    style={[
+                      a.absolute,
+                      a.inset_0,
+                      a.pt_2xl,
+                      {
+                        top: 'auto',
+                      },
+                    ]}>
+                    <LinearGradient
+                      colors={[black, 'rgba(0, 0, 0, 0)']}
+                      locations={[0.02, 1]}
+                      start={{x: 0, y: 1}}
+                      end={{x: 0, y: 0}}
+                      style={[a.absolute, a.inset_0, {opacity: 0.9}]}
+                    />
+
+                    <View
+                      style={[
+                        a.relative,
+                        a.z_10,
+                        a.p_sm,
+                        a.flex_row,
+                        a.gap_md,
+                      ]}>
+                      {likeCount > 0 && (
+                        <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+                          <Heart size="sm" fill="white" />
+                          <Text
+                            style={[
+                              a.text_sm,
+                              a.font_semi_bold,
+                              {color: 'white'},
+                            ]}>
+                            {formatCount(i18n, likeCount)}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                )}
+              </View>
             </View>
-          </View>
-        </Hider.Content>
-      </Hider.Outer>
-    </Link>
+          </Hider.Content>
+        </Hider.Outer>
+      </Link>
     </PostSkin>
   )
 }

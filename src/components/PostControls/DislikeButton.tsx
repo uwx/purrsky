@@ -229,7 +229,9 @@ export function DislikeButton({
         })
       if (!client.isMutating({mutationKey})) toggle.mutate(selected)
     })
-  const quick = selected || (total ?? 0) > 0
+  // In the actions row the button is always available; in the overflow menu it
+  // only appears when it is not already visible in the row.
+  const quick = menu ? selected || (total ?? 0) > 0 : true
   if (menu) {
     if (quick && !menuOnly) return null
     return (

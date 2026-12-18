@@ -484,9 +484,12 @@ export function DraftCanvas({
           ) : (
             <span className="ce-avatar" />
           )}
-          <div>
-            <strong>{name || handle}</strong> <small>@{handle}</small>
-          </div>
+          {name || handle ? (
+            <div>
+              <strong>{name || handle}</strong>{' '}
+              {handle ? <small>@{handle}</small> : null}
+            </div>
+          ) : null}
           <div ref={body} className="ce-body">
             {(plain ? text : effectText(text, 0, ranges)) || l`What's up?`}
           </div>

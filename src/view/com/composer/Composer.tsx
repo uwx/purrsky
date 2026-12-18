@@ -2419,6 +2419,9 @@ let ComposerPost = memo(function ComposerPost({
     <DraftCanvas
       active={isActive}
       post={post}
+      handle={currentProfile?.handle}
+      name={currentProfile?.displayName}
+      avatar={currentProfile?.avatar}
       change={value => dispatchPost({type: 'decorate', value})}>
       <View
         // Keep focused inputs attached while active-state opacity changes.

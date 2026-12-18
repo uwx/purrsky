@@ -607,6 +607,7 @@ export function Tools({
           {w.wide && (
             <button
               type="button"
+              className="ce-layout-toggle"
               aria-pressed={w.split}
               onClick={() => w.setSplit(!w.split)}>
               {l`Side by side`}

@@ -769,6 +769,9 @@ button.ce-stamp[aria-pressed='true'] {
   border-radius: 8px;
   background: var(--ce-panel-sunken, #101a26);
 }
+.ce-modes .ce-layout-toggle {
+  margin-right: 6px;
+}
 .ce-sticker-search {
   display: flex;
   align-items: center;

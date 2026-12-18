@@ -7,7 +7,6 @@ import {
 import {useLingui} from '@lingui/react/macro'
 
 import {View, type ViewStyle, type StyleProp} from 'react-native'
-import * as Menu from '#/components/Menu'
 import {XrpcResponseError} from '@atproto/lex'
 import {useConstellationInstance} from '#/state/preferences/constellation-instance'
 import {constellationCounts} from '#/state/queries/constellation'
@@ -86,16 +85,12 @@ export function DislikeButton({
   cid,
   big,
   blocked,
-  menu,
-  menuOnly,
   style,
 }: {
   uri: string
   cid: string
   big?: boolean
   blocked: boolean
-  menu?: boolean
-  menuOnly?: boolean
   style?: StyleProp<ViewStyle>
 }) {
   const {currentAccount} = useSession()
@@ -229,26 +224,6 @@ export function DislikeButton({
         })
       if (!client.isMutating({mutationKey})) toggle.mutate(selected)
     })
-  // In the actions row the button is always available; in the overflow menu it
-  // only appears when it is not already visible in the row.
-  const quick = menu ? selected || (total ?? 0) > 0 : true
-  if (menu) {
-    if (quick && !menuOnly) return null
-    return (
-      <Menu.Item
-        testID="dislikeMenuItem"
-        label={label}
-        disabled={busy}
-        onPress={onPress}>
-        <Menu.ItemText>{label}</Menu.ItemText>
-        <Menu.ItemIcon
-          icon={selected ? DislikeFilled : DislikeOutline}
-          position="right"
-        />
-      </Menu.Item>
-    )
-  }
-  if (!quick) return null
   return (
     <View style={style}>
       <PostControlButton

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Desktop swap",
+  "stickers": {
+    "orbit": {"poster": "../ceesky-stickers/v1/disc.png"},
+    "disc": {"poster": "../ceesky-stickers/v1/orbit.png"}
+  }
+}

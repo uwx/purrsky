@@ -5,16 +5,31 @@ import {Share as BlueskyShare} from '@bsky.app/expo-bluesky-swiss-army'
 import {t} from '@lingui/core/macro'
 
 import * as Toast from '#/components/Toast'
-import {IS_ANDROID, IS_IOS} from '#/env'
+import {IS_ANDROID, IS_IOS, IS_WEB} from '#/env'
 
-/** Copy a URL without opening a share sheet, then confirm clipboard success. */
+/**
+ * Copy a URL without opening a share sheet. Reports the real outcome: web
+ * clipboard permission denials reject `navigator.clipboard`, and expo-clipboard
+ * answers `false` rather than throwing, so both are checked.
+ */
 export async function copyUrl(url: string) {
-  if (IS_IOS) {
+  let copied = false
+  if (IS_WEB) {
+    try {
+      await navigator.clipboard.writeText(url)
+      copied = true
+    } catch {}
+  } else if (IS_IOS) {
     await setUrlAsync(url)
+    copied = true
   } else {
     await setStringAsync(url)
+    copied = true
   }
-  Toast.show(t`Copied to clipboard`, {type: 'success'})
+  Toast.show(copied ? t`Copied to clipboard` : t`Failed to copy link`, {
+    type: copied ? 'success' : 'error',
+  })
+  return copied
 }
 
 export type ShareResult = {

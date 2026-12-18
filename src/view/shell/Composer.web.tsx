@@ -86,6 +86,7 @@ function Inner({
         onInteractOutside={evt => evt.preventDefault()}
         onDismiss={onDismiss}>
         <View
+          nativeID="ce-composer-dialog"
           style={[
             styles.container,
             !gtMobile && styles.containerMobile,

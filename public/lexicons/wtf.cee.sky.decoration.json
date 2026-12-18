@@ -1,0 +1,245 @@
+{
+  "lexicon": 1,
+  "id": "wtf.cee.sky.decoration",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "description": "Uses the same record key and repository as its subject. The post carries an identical rendering snapshot under this NSID.",
+      "record": {
+        "type": "object",
+        "required": [
+          "subject",
+          "createdAt",
+          "design"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "design": {
+            "type": "ref",
+            "ref": "#design"
+          }
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "required": [
+        "version",
+        "stickers"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "nebula, mint, apricot, or a solid #RRGGBB color."
+        },
+        "textColor": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "Post text color in #RRGGBB."
+        },
+        "iconColor": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "Inactive post action color in #RRGGBB."
+        },
+        "borderColor": {
+          "type": "string",
+          "maxLength": 7,
+          "description": "Row border color in #RRGGBB."
+        },
+        "gradientPreset": {
+          "type": "string",
+          "enum": [
+            "aurora",
+            "sunset",
+            "chrome"
+          ]
+        },
+        "gradient": {
+          "type": "ref",
+          "ref": "#gradient"
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "storybook",
+            "terminal"
+          ]
+        },
+        "stickers": {
+          "type": "array",
+          "maxLength": 12,
+          "items": {
+            "type": "ref",
+            "ref": "#sticker"
+          }
+        },
+        "ranges": {
+          "type": "array",
+          "maxLength": 100,
+          "items": {
+            "type": "ref",
+            "ref": "#range"
+          }
+        }
+      }
+    },
+    "gradient": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "angle"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "maxLength": 7
+        },
+        "to": {
+          "type": "string",
+          "maxLength": 7
+        },
+        "angle": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
+        }
+      }
+    },
+    "sticker": {
+      "type": "object",
+      "required": [
+        "id",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "orbit",
+            "disc",
+            "cursor",
+            "spark",
+            "flame",
+            "disk",
+            "possum",
+            "frog",
+            "jelly",
+            "pigeon",
+            "moth",
+            "shrimp",
+            "boxcat",
+            "kickflip",
+            "highfive",
+            "micdrop",
+            "yoyo",
+            "airmail",
+            "sleepycrt",
+            "dialup",
+            "hourglass",
+            "zipfile",
+            "trackball",
+            "popup",
+            "potion",
+            "lavalamp",
+            "shredbones",
+            "flagger",
+            "poptoast",
+            "discobones",
+            "jackhammer",
+            "saucer",
+            "chrome-ball",
+            "cool-wordart",
+            "gold-at",
+            "groovy-lava-lamp",
+            "spinning-diamond",
+            "spinning-globe",
+            "surf-the-web",
+            "email-me",
+            "new-badge",
+            "rofl-smiley",
+            "under-construction",
+            "omg-glitter",
+            "led-marquee",
+            "pixel-heart",
+            "fire-bar",
+            "ufo-abduction",
+            "ai-chip",
+            "ai-sparkles",
+            "slay",
+            "human-made",
+            "made-with-claude",
+            "powered-by-chatgpt",
+            "doomscrolling",
+            "not-a-robot",
+            "line-go-up",
+            "typing-dots",
+            "absolutely-right",
+            "vibe-coding",
+            "low-battery",
+            "touch-grass",
+            "anthropic-coin",
+            "claude-spark",
+            "openai-knot"
+          ]
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "required": [
+        "effect",
+        "start",
+        "end"
+      ],
+      "properties": {
+        "effect": {
+          "type": "string",
+          "enum": [
+            "wiggle",
+            "sparkle",
+            "wave",
+            "blink",
+            "rainbow",
+            "marquee"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12000
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12000
+        }
+      }
+    }
+  }
+}

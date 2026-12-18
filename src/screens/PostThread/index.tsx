@@ -221,6 +221,7 @@ export function PostThread({
       replyTo: {
         uri: anchor.uri,
         cid: post.cid,
+        record: post.record,
         text: post.record.text,
         author: post.author,
         embed: post.embed,
@@ -981,68 +982,68 @@ export function PostThread({
                   postVisibilityStore.markVisible([item.item.value.post.uri])
                 }
               }}
-            /**
-             * NATIVE ONLY
-             * {@link https://reactnative.dev/docs/scrollview#maintainvisiblecontentposition}
-             */
-            maintainVisibleContentPosition={
-              disableIosVisiblePositionMaintenance
-                ? undefined
-                : {minIndexForVisible: 0}
-            }
-            /*
-             * The web anchor positioning in onContentSizeChangeWebOnly reads
-             * the parents' layout as they're prepended, so the thread renders
-             * every row on web.
-             */
-            disableVirtualization={IS_WEB}
-            desktopFixedHeight={!embedded}
-            sideBorders={false}
-            ListFooterComponent={
-              <ThreadAlsoLiked
-                posts={visibleAlsoLikedPosts}
-                visible={alsoLikedVisible}
-                collapsed={alsoLikedCollapsed}
-                isLoading={alsoLiked.isLoading}
-                showLoadingState={
-                  !alsoLikedCollapsed &&
-                  !alsoLiked.error &&
-                  visibleAlsoLikedPosts.length === 0 &&
-                  (!alsoLiked.isFetched ||
-                    alsoLiked.isLoading ||
-                    (alsoLiked.hasNextPage && alsoLiked.isFetchingNextPage))
-                }
-                isFetchingNextPage={alsoLiked.isFetchingNextPage}
-                error={alsoLiked.error}
-                onRetry={retryAlsoLiked}
-                headerRef={alsoLikedHeaderRef}
-                onToggleCollapsed={toggleAlsoLikedCollapsed}
-                spacerHeight={platform({
-                  web: defaultListFooterHeight,
-                  default: deferParents
-                    ? windowHeight * 2
-                    : defaultListFooterHeight,
-                })}
-                isTombstoneView={isTombstoneView}
-              />
-            }
-            initialNumToRender={initialNumToRender}
-            /**
-             * Default: 21
-             *
-             * Smaller for placeholder data so we don't waste time rendering skeletons
-             */
-            windowSize={thread.state.isPlaceholderData ? 1 : 7}
-            /**
-             * Default: 10
-             */
-            maxToRenderPerBatch={5}
-            /**
-             * Default: 50
-             */
-            updateCellsBatchingPeriod={100}
-          />
-        </FeedFeedbackProvider>
+              /**
+               * NATIVE ONLY
+               * {@link https://reactnative.dev/docs/scrollview#maintainvisiblecontentposition}
+               */
+              maintainVisibleContentPosition={
+                disableIosVisiblePositionMaintenance
+                  ? undefined
+                  : {minIndexForVisible: 0}
+              }
+              /*
+               * The web anchor positioning in onContentSizeChangeWebOnly reads
+               * the parents' layout as they're prepended, so the thread renders
+               * every row on web.
+               */
+              disableVirtualization={IS_WEB}
+              desktopFixedHeight={!embedded}
+              sideBorders={false}
+              ListFooterComponent={
+                <ThreadAlsoLiked
+                  posts={visibleAlsoLikedPosts}
+                  visible={alsoLikedVisible}
+                  collapsed={alsoLikedCollapsed}
+                  isLoading={alsoLiked.isLoading}
+                  showLoadingState={
+                    !alsoLikedCollapsed &&
+                    !alsoLiked.error &&
+                    visibleAlsoLikedPosts.length === 0 &&
+                    (!alsoLiked.isFetched ||
+                      alsoLiked.isLoading ||
+                      (alsoLiked.hasNextPage && alsoLiked.isFetchingNextPage))
+                  }
+                  isFetchingNextPage={alsoLiked.isFetchingNextPage}
+                  error={alsoLiked.error}
+                  onRetry={retryAlsoLiked}
+                  headerRef={alsoLikedHeaderRef}
+                  onToggleCollapsed={toggleAlsoLikedCollapsed}
+                  spacerHeight={platform({
+                    web: defaultListFooterHeight,
+                    default: deferParents
+                      ? windowHeight * 2
+                      : defaultListFooterHeight,
+                  })}
+                  isTombstoneView={isTombstoneView}
+                />
+              }
+              initialNumToRender={initialNumToRender}
+              /**
+               * Default: 21
+               *
+               * Smaller for placeholder data so we don't waste time rendering skeletons
+               */
+              windowSize={thread.state.isPlaceholderData ? 1 : 7}
+              /**
+               * Default: 10
+               */
+              maxToRenderPerBatch={5}
+              /**
+               * Default: 50
+               */
+              updateCellsBatchingPeriod={100}
+            />
+          </FeedFeedbackProvider>
         </PostVisibilityProvider>
       )}
 

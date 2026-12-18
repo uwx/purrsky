@@ -89,29 +89,31 @@ function PostNotification({
   if (shadow === POST_TOMBSTONE) return null
 
   return (
-    <Item.Root
-      href={makePostLink(post)}
-      postUri={post.uri}
-      isRead={notification.isRead}
-      // Actions in the row need to be individually reachable
-      accessible={false}
-      testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Avatar profile={post.author} icon={icon} tone="conversation" />
-      <Item.Content style={[a.gap_sm]}>
-        {/*
-         * Every View on web is a stacking context, so without the lift the
-         * actions paint over the timestamp's hover tooltip
-         */}
-        <View style={[a.gap_xs, web({zIndex: 1})]}>
-          <Item.Author profile={post.author} />
-          {parent && (
-            <Item.ReplyContext parent={parent} variant={replyVariant} />
-          )}
-          <Item.PostBody post={post} />
-          <Item.Timestamp date={notification.indexedAt} />
-        </View>
-        <Item.PostActions post={post} />
-      </Item.Content>
-    </Item.Root>
+    <Item.NotificationPostSkin post={post}>
+      <Item.Root
+        href={makePostLink(post)}
+        postUri={post.uri}
+        isRead={notification.isRead}
+        // Actions in the row need to be individually reachable
+        accessible={false}
+        testID={`notification-${notification.type}-${notification.id}`}>
+        <Item.Avatar profile={post.author} icon={icon} tone="conversation" />
+        <Item.Content style={[a.gap_sm]}>
+          {/*
+           * Every View on web is a stacking context, so without the lift the
+           * actions paint over the timestamp's hover tooltip
+           */}
+          <View style={[a.gap_xs, web({zIndex: 1})]}>
+            <Item.Author profile={post.author} />
+            {parent && (
+              <Item.ReplyContext parent={parent} variant={replyVariant} />
+            )}
+            <Item.PostBody post={post} />
+            <Item.Timestamp date={notification.indexedAt} />
+          </View>
+          <Item.PostActions post={post} />
+        </Item.Content>
+      </Item.Root>
+    </Item.NotificationPostSkin>
   )
 }

@@ -2,6 +2,7 @@ import {useEffect, useRef} from 'react'
 import {View} from 'react-native'
 import {useReducedMotion} from 'react-native-reanimated'
 
+import {useDecoration} from '#/features/decoration/ui'
 import {useTheme} from '#/alf'
 import {
   Heart2_Filled_Stroke2_Corner0_Rounded as HeartIconFilled,
@@ -47,6 +48,7 @@ export function AnimatedLikeIcon({
   hasBeenToggled: boolean
 }) {
   const t = useTheme()
+  const iconColor = useDecoration()?.iconColor
   const size = big ? 22 : 18
   const shouldAnimate = !useReducedMotion() && hasBeenToggled
   const prevIsLiked = useRef(isLiked)
@@ -77,7 +79,10 @@ export function AnimatedLikeIcon({
         </View>
       ) : (
         <HeartIconOutline
-          style={[{color: t.palette.contrast_500}, {pointerEvents: 'none'}]}
+          style={[
+            {color: iconColor ?? t.palette.contrast_500},
+            {pointerEvents: 'none'},
+          ]}
           width={size}
         />
       )}

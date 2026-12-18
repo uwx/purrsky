@@ -9,6 +9,7 @@ import {nanoid} from 'nanoid/non-secure'
 
 import {decodeEventDraft} from '#/lib/api/event'
 import {decodePollDraft} from '#/lib/api/poll'
+import {collection, readDecoration} from '#/features/decoration/model'
 import {type LinkResolvers, resolveLink} from '#/lib/api/resolve'
 import {MAX_TAGS} from '#/lib/constants'
 import {getDeviceName} from '#/lib/deviceName'
@@ -21,9 +22,9 @@ import {
 import {type ComposerImage} from '#/state/gallery'
 import {threadgateAllowUISettingToAllowRecordValue} from '#/state/queries/threadgate/util'
 import {
+  getShortenedLength,
   type ComposerState,
   type EmbedDraft,
-  getShortenedLength,
   LEGACY_IMAGES_EMBED_MAX,
   type PostDraft,
 } from '#/view/com/composer/state/composer'
@@ -157,6 +158,7 @@ async function postDraftToServerPost(
   const draftPost: app.bsky.draft.defs.DraftPost = {
     $type: 'app.bsky.draft.defs#draftPost',
     text: post.richtext.text,
+    ...(post.decoration ? {[collection]: post.decoration} : {}),
   }
 
   // Add labels if present
@@ -737,7 +739,11 @@ export async function draftToComposerPosts(
         id: `draft-post-${index}`,
         bluemoji: (post as DraftPostWithTags).bluemoji,
         richtext,
-        shortenedGraphemeLength: getShortenedLength(richtext),
+        decoration: readDecoration(post),
+        shortenedGraphemeLength: getShortenedLength(
+          richtext,
+          readDecoration(post),
+        ),
         labels,
         tags,
         embed,

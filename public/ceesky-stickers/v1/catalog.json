@@ -1,0 +1,327 @@
+{
+  "orbit": {
+    "label": "Saturn",
+    "keywords": "planet space",
+    "animated": false
+  },
+  "disc": {
+    "label": "CD-ROM",
+    "keywords": "computer compact disc",
+    "animated": false
+  },
+  "cursor": {
+    "label": "Cursor",
+    "keywords": "",
+    "animated": false
+  },
+  "spark": {
+    "label": "Glint",
+    "keywords": "",
+    "animated": false
+  },
+  "flame": {
+    "label": "Flame",
+    "keywords": "",
+    "animated": false
+  },
+  "disk": {
+    "label": "Floppy",
+    "keywords": "computer floppy disk save",
+    "animated": false
+  },
+  "possum": {
+    "label": "Possum",
+    "keywords": "",
+    "animated": false
+  },
+  "frog": {
+    "label": "Pond Pal",
+    "keywords": "",
+    "animated": false
+  },
+  "jelly": {
+    "label": "Moon Jelly",
+    "keywords": "",
+    "animated": false
+  },
+  "pigeon": {
+    "label": "City Pigeon",
+    "keywords": "",
+    "animated": false
+  },
+  "moth": {
+    "label": "Luna Moth",
+    "keywords": "",
+    "animated": false
+  },
+  "shrimp": {
+    "label": "Shrimp",
+    "keywords": "",
+    "animated": false
+  },
+  "boxcat": {
+    "label": "Box Cat",
+    "keywords": "",
+    "animated": false
+  },
+  "kickflip": {
+    "label": "Kickflip",
+    "keywords": "",
+    "animated": false
+  },
+  "highfive": {
+    "label": "High Five",
+    "keywords": "",
+    "animated": false
+  },
+  "micdrop": {
+    "label": "Mic Drop",
+    "keywords": "",
+    "animated": false
+  },
+  "yoyo": {
+    "label": "Yo-Yo",
+    "keywords": "",
+    "animated": false
+  },
+  "airmail": {
+    "label": "Air Mail",
+    "keywords": "",
+    "animated": false
+  },
+  "sleepycrt": {
+    "label": "Sleepy CRT",
+    "keywords": "computer monitor",
+    "animated": false
+  },
+  "dialup": {
+    "label": "Dial-Up",
+    "keywords": "computer modem internet",
+    "animated": false
+  },
+  "hourglass": {
+    "label": "Hourglass",
+    "keywords": "",
+    "animated": false
+  },
+  "zipfile": {
+    "label": "Zip It",
+    "keywords": "",
+    "animated": false
+  },
+  "trackball": {
+    "label": "Trackball",
+    "keywords": "computer mouse",
+    "animated": false
+  },
+  "popup": {
+    "label": "Error!",
+    "keywords": "computer window",
+    "animated": false
+  },
+  "potion": {
+    "label": "Mana Potion",
+    "keywords": "",
+    "animated": false
+  },
+  "lavalamp": {
+    "label": "Lava Lamp",
+    "keywords": "",
+    "animated": false
+  },
+  "shredbones": {
+    "label": "Shred Bones",
+    "keywords": "skeleton guitar rock",
+    "animated": true
+  },
+  "flagger": {
+    "label": "Flag Duty",
+    "keywords": "construction worker road flag",
+    "animated": true
+  },
+  "poptoast": {
+    "label": "Pop Toast",
+    "keywords": "",
+    "animated": true
+  },
+  "discobones": {
+    "label": "Disco Bones",
+    "keywords": "skeleton dance disco",
+    "animated": true
+  },
+  "jackhammer": {
+    "label": "Jackhammer",
+    "keywords": "construction worker drill",
+    "animated": true
+  },
+  "saucer": {
+    "label": "Close Encounter",
+    "keywords": "ufo alien space",
+    "animated": true
+  },
+  "chrome-ball": {
+    "label": "Chrome Ball",
+    "keywords": "geocities 3d chrome ball sphere bounce checkerboard raytrace reflection retro cg vaporwave",
+    "animated": true
+  },
+  "cool-wordart": {
+    "label": "COOL! WordArt",
+    "keywords": "geocities 3d cool wordart rainbow 3d text awesome rad nice 90s retro word art",
+    "animated": true
+  },
+  "gold-at": {
+    "label": "Gold @",
+    "keywords": "geocities 3d at sign @ email contact gold spinning shiny mention",
+    "animated": true
+  },
+  "groovy-lava-lamp": {
+    "label": "Groovy Lava Lamp",
+    "keywords": "geocities 3d lava lamp groovy retro chill vibes 70s psychedelic relax mood lamp",
+    "animated": true
+  },
+  "spinning-diamond": {
+    "label": "Spinning Diamond",
+    "keywords": "geocities 3d diamond gem jewel crystal bling sparkle rich luxury shiny precious",
+    "animated": true
+  },
+  "spinning-globe": {
+    "label": "Spinning Globe",
+    "keywords": "geocities 3d earth globe world planet spinning internet www space international",
+    "animated": true
+  },
+  "surf-the-web": {
+    "label": "Surf the Web 88x31",
+    "keywords": "geocities button 88x31 button badge web internet surf globe www webring blinkie",
+    "animated": true
+  },
+  "email-me": {
+    "label": "E-mail Me",
+    "keywords": "geocities flat email mail mailbox letter envelope contact dm message inbox",
+    "animated": true
+  },
+  "new-badge": {
+    "label": "NEW!",
+    "keywords": "geocities flat new starburst badge announcement fresh update sparkle sale",
+    "animated": true
+  },
+  "rofl-smiley": {
+    "label": "ROFL Smiley",
+    "keywords": "geocities flat rofl lol lmao laughing funny haha smiley emoji dying crying laughing",
+    "animated": true
+  },
+  "under-construction": {
+    "label": "Under Construction",
+    "keywords": "geocities flat under construction wip work in progress coming soon sign worker shovel hazard caution construction",
+    "animated": true
+  },
+  "omg-glitter": {
+    "label": "OMG! Glitter",
+    "keywords": "geocities glitter omg glitter sparkle pink wow shocked excited y2k myspace bling",
+    "animated": true
+  },
+  "led-marquee": {
+    "label": "LED Marquee",
+    "keywords": "geocities led led sign scrolling marquee hello welcome ticker dot matrix www",
+    "animated": true
+  },
+  "pixel-heart": {
+    "label": "Pixel Heart",
+    "keywords": "geocities pixel heart love like beating valentine crush red 8-bit cute",
+    "animated": true
+  },
+  "fire-bar": {
+    "label": "Fire Bar",
+    "keywords": "geocities pixel fire flames burning hot lit divider banner spicy hot take flame",
+    "animated": true
+  },
+  "ufo-abduction": {
+    "label": "UFO Abduction",
+    "keywords": "geocities pixel ufo alien flying saucer abduction cow space beam me up x-files weird sci-fi",
+    "animated": true
+  },
+  "ai-chip": {
+    "label": "AI Chip",
+    "keywords": "geocities 3d ai chip cpu gpu processor compute silicon tech hardware nvidia",
+    "animated": false
+  },
+  "ai-sparkles": {
+    "label": "AI Sparkles",
+    "keywords": "geocities 3d ai sparkles magic generate new shiny holographic enhance gen ai wow",
+    "animated": true
+  },
+  "slay": {
+    "label": "SLAY",
+    "keywords": "geocities 3d slay iconic queen yas pink chrome fabulous serve ate spinning",
+    "animated": true
+  },
+  "human-made": {
+    "label": "100% Human Made",
+    "keywords": "geocities button human made no ai handmade artist 88x31 button badge authentic not ai",
+    "animated": false
+  },
+  "made-with-claude": {
+    "label": "Made with Claude",
+    "keywords": "geocities button claude ai made with 88x31 button badge llm assistant built with ai",
+    "animated": false
+  },
+  "powered-by-chatgpt": {
+    "label": "Powered by ChatGPT",
+    "keywords": "geocities button chatgpt ai powered by 88x31 button badge llm chatbot gpt",
+    "animated": false
+  },
+  "doomscrolling": {
+    "label": "Doomscrolling",
+    "keywords": "geocities flat doomscrolling phone scrolling feed timeline addicted screen time social media",
+    "animated": true
+  },
+  "not-a-robot": {
+    "label": "I'm Not a Robot",
+    "keywords": "geocities flat not a robot captcha verified human bot checkbox ai suspicious beep boop",
+    "animated": false
+  },
+  "line-go-up": {
+    "label": "Line Go Up",
+    "keywords": "geocities flat stonks line go up chart stocks money gains profit number go up bullish growth",
+    "animated": true
+  },
+  "typing-dots": {
+    "label": "Typing...",
+    "keywords": "geocities flat typing thinking loading chat dm reply waiting dots ai thinking brb",
+    "animated": true
+  },
+  "absolutely-right": {
+    "label": "You're Absolutely Right!",
+    "keywords": "geocities glitter you're absolutely right agree correct ai claude llm sycophant yes valid meme",
+    "animated": true
+  },
+  "vibe-coding": {
+    "label": "Vibe Coding",
+    "keywords": "geocities led vibe coding coding programming dev ai in progress busy do not disturb hacker",
+    "animated": true
+  },
+  "low-battery": {
+    "label": "1% Battery",
+    "keywords": "geocities pixel low battery 1% tired exhausted social battery drained dead need sleep phone",
+    "animated": true
+  },
+  "touch-grass": {
+    "label": "Touch Grass",
+    "keywords": "geocities pixel touch grass go outside offline log off nature grass chronically online meme",
+    "animated": true
+  },
+  "anthropic-coin": {
+    "label": "Anthropic Coin",
+    "keywords": "geocities flat anthropic logo a\\ ai claude coin spinning fan art brand",
+    "animated": true
+  },
+  "claude-spark": {
+    "label": "Claude Spark",
+    "keywords": "geocities flat claude anthropic logo spark ai thinking starburst orange fan art brand",
+    "animated": true
+  },
+  "openai-knot": {
+    "label": "OpenAI Knot",
+    "keywords": "geocities flat openai logo chatgpt gpt ai knot spinning fan art brand",
+    "animated": true
+  }
+}

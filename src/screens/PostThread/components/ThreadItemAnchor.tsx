@@ -1,6 +1,7 @@
 import {memo, useMemo, useState} from 'react'
 import {Text as RNText, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
+import {PostSkin} from '#/features/decoration/ui'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
@@ -131,16 +132,18 @@ export function ThreadItemAnchor({
 
   return (
     <ReportDialogMetadataContext.Provider key={postShadow.uri}>
-      <ThreadItemAnchorInner
-        item={item}
-        showViewCount={showViewCount}
-        hideAttachments={hideAttachments}
-        isRoot={isRoot}
-        readerSeam={readerSeam}
-        postShadow={postShadow}
-        onPostSuccess={onPostSuccess}
-        threadgateRecord={threadgateRecord}
-      />
+      <PostSkin record={item.value.post.record} moderation={item.moderation}>
+        <ThreadItemAnchorInner
+          item={item}
+          showViewCount={showViewCount}
+          hideAttachments={hideAttachments}
+          isRoot={isRoot}
+          readerSeam={readerSeam}
+          postShadow={postShadow}
+          onPostSuccess={onPostSuccess}
+          threadgateRecord={threadgateRecord}
+        />
+      </PostSkin>
     </ReportDialogMetadataContext.Provider>
   )
 }
@@ -359,6 +362,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
       replyTo: {
         uri: post.uri,
         cid: post.cid,
+        record,
         text: record.text,
         author: post.author,
         embed: post.embed,
@@ -553,6 +557,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 {htmlSegments?.length || richText?.text ? (
                   <RichText
                     enableEmojiDetails
+                    decoratedBody
                     enableTags
                     selectable
                     value={richText}

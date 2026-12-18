@@ -51,6 +51,7 @@ export function moderateNotification(
   {moderationOpts, hiddenReplyUris}: NotificationModerationArgs,
 ): NotificationView | undefined {
   switch (notification.type) {
+    case 'dislike':
     case 'like':
     case 'repost':
     case 'likeViaRepost':

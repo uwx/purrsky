@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 
+import {collection} from '#/features/decoration/model'
 import {useToggleMutationQueue} from '#/lib/hooks/useToggleMutationQueue'
 import {updatePostShadow} from '#/state/cache/post-shadow'
 import {type Shadow} from '#/state/cache/types'
@@ -372,9 +373,23 @@ function usePostUnrepostMutation(
 export function usePostDeleteMutation() {
   const queryClient = useQueryClient()
   const pdsClient = usePdsClient()
-  return useMutation<void, Error, {uri: string}>({
-    mutationFn: async ({uri}) => {
-      await pdsClient.call(deletePost, uri as AtUriString)
+  return useMutation<void, Error, {uri: string; decorated?: boolean}>({
+    mutationFn: async ({uri, decorated}) => {
+      if (decorated) {
+        const id = new AtUri(uri)
+        await pdsClient.call(com.atproto.repo.applyWrites, {
+          repo: id.hostname,
+          writes: ([collection, 'app.bsky.feed.post'] as const).map(
+            collection => ({
+              $type: 'com.atproto.repo.applyWrites#delete' as const,
+              collection,
+              rkey: id.rkeySafe,
+            }),
+          ),
+        })
+      } else {
+        await pdsClient.call(deletePost, uri as AtUriString)
+      }
     },
     onSuccess(_, variables) {
       updatePostShadow(queryClient, variables.uri, {isDeleted: true})

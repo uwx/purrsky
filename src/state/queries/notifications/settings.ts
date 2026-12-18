@@ -1,3 +1,4 @@
+import {type Client} from '@atproto/lex'
 import {t} from '@lingui/core/macro'
 import {
   type QueryClient,
@@ -10,9 +11,16 @@ import {logger} from '#/logger'
 import {useAppviewClient, useChatClient} from '#/state/session'
 import * as Toast from '#/components/Toast'
 import {app, chat} from '#/lexicons'
+import {
+  appNotificationSettings,
+  appPreferencesWithoutChat,
+  type AppNotificationSettingsPreferences,
+  RQKEY_APP,
+} from './settings-query'
+
+export {appNotificationSettings, type AppNotificationSettingsPreferences}
 
 const RQKEY_ROOT = 'notification-settings'
-const RQKEY_APP = [RQKEY_ROOT, 'app']
 const RQKEY_CHAT = [RQKEY_ROOT, 'chat']
 
 // App notification preferences live on the appview. Chat preferences live on a
@@ -24,11 +32,6 @@ export type NotificationSettingsPreferences = Omit<
   'chat'
 > &
   Partial<Pick<chat.bsky.notification.defs.Preferences, 'chat' | 'chatRequest'>>
-
-export type AppNotificationSettingsPreferences = Omit<
-  app.bsky.notification.defs.Preferences,
-  'chat'
->
 
 export type ChatNotificationSettingsPreferences = Pick<
   chat.bsky.notification.defs.Preferences,
@@ -66,11 +69,7 @@ export function useNotificationSettingsQuery({
   const client = useAppviewClient()
 
   return useQuery({
-    queryKey: RQKEY_APP,
-    queryFn: async (): Promise<AppNotificationSettingsPreferences> => {
-      const data = await client.call(app.bsky.notification.getPreferences)
-      return appPreferencesWithoutChat(data.preferences)
-    },
+    ...appNotificationSettings(client),
     enabled,
   })
 }
@@ -152,13 +151,6 @@ function optimisticUpdateNotificationSettings(
       },
     )
   }
-}
-
-function appPreferencesWithoutChat(
-  preferences: app.bsky.notification.defs.Preferences,
-): Omit<app.bsky.notification.defs.Preferences, 'chat'> {
-  const {chat: _ignoredChat, ...appPreferences} = preferences
-  return appPreferences
 }
 
 function chatPreferencesForSettings(

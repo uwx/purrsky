@@ -1,5 +1,6 @@
 import {memo, useMemo, useRef, useState} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {AtUri} from '@atproto/syntax'
 import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
@@ -7,6 +8,7 @@ import {useLingui} from '@lingui/react/macro'
 import {CountWheel} from '#/lib/custom-animations/CountWheel'
 import {AnimatedLikeIcon} from '#/lib/custom-animations/LikeIcon'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
+import {copyUrl} from '#/lib/sharing'
 import {
   shouldShowCountsMetricLabelOnly,
   shouldShowCountsMetricRow,
@@ -43,12 +45,17 @@ import * as Skele from '#/components/Skeleton'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {ReactionBar} from '#/features/bluemoji/reactions/ReactionBar'
+import {makeProfileLink} from '#/lib/routes/links'
+import {toShareUrl} from '#/lib/strings/url-helpers'
+import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
+import {IS_WEB} from '#/env'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
 import {TileInstallButton} from '#/features/tiles/components/TileInstallButton'
 import {type app} from '#/lexicons'
 import {useRunWithEphemeralAgent} from '../hooks/useRunWithEphemeralAgent'
 import {BookmarkButton} from './BookmarkButton'
 import {MetricCountLabel} from './MetricCountLabel'
+import {DislikeButton} from './DislikeButton'
 import {
   PostControlButton,
   PostControlButtonIcon,
@@ -59,6 +66,11 @@ import {useReplyIcon} from './ReplyIcon'
 import {RepostButton} from './RepostButton'
 import {ShareMenuButton} from './ShareMenu'
 import {useAutoLikeAfterRepost} from './useAutoLikeAfterRepost'
+
+// Let the stat group wrap when long counts would overlap the next control.
+const statControlFlex = IS_WEB
+  ? ({flexGrow: 1, flexShrink: 0, flexBasis: 'auto'} as const)
+  : a.flex_1
 
 function PostControlsInner({
   big,
@@ -259,6 +271,21 @@ function PostControlsInner({
       })
     }, 0)
   }
+  const copyPostLink = async () => {
+    const href = makeProfileLink(post.author, 'post', new AtUri(post.uri).rkey)
+    if (!(await copyUrl(toShareUrl(href)))) return
+
+    const loginRequired = post.author.labels?.some(
+      label => label.val === '!no-unauthenticated',
+    )
+    if (loginRequired) {
+      Toast.show(l`Note: This post is only visible to logged-in users.`, {
+        type: 'success',
+      })
+    }
+    ax.metric('share:press:copyLink', {uri: post.uri})
+    onShare()
+  }
 
   const secondaryControlSpacingStyles = useSecondaryControlSpacingStyles({
     variant,
@@ -436,6 +463,7 @@ function PostControlsInner({
           a.align_center,
           !big && a.pt_2xs,
           a.gap_md,
+          IS_WEB && {flexWrap: 'wrap', rowGap: 2},
           style,
         ]}>
         {/*
@@ -443,10 +471,16 @@ function PostControlsInner({
           after them in the same capped row rather than becoming a fourth
           flex_1, which would squeeze all four.
         */}
-        <View style={[a.flex_row, a.flex_1, a.align_center, {maxWidth: 420}]}>
+        <View
+          style={[
+            a.flex_row,
+            statControlFlex,
+            a.align_center,
+            {maxWidth: 420},
+          ]}>
           <View
             style={[
-              a.flex_1,
+              statControlFlex,
               a.align_start,
               {marginLeft: big ? -2 : -6},
               replyDisabled ? {opacity: 0.6} : undefined,
@@ -467,7 +501,7 @@ function PostControlsInner({
               renderReplyButton()
             )}
           </View>
-          <View style={[a.flex_1, a.align_start]}>
+          <View style={[statControlFlex, a.align_start]}>
             {hasAlternateAccounts && currentAccount ? (
               <EphemeralAccountSwitcherFromScope
                 selectedDid={currentAccount.did}
@@ -484,7 +518,7 @@ function PostControlsInner({
               renderRepostButton()
             )}
           </View>
-          <View style={[a.flex_1, a.align_start]}>
+          <View style={[statControlFlex, a.align_start]}>
             {hasAlternateAccounts && currentAccount ? (
               <EphemeralAccountSwitcherFromScope
                 selectedDid={currentAccount.did}
@@ -506,9 +540,23 @@ function PostControlsInner({
             big={big}
             hitSlop={{left: a.gap_xs.gap, right: a.gap_xs.gap}}
           />
+          {IS_WEB && (
+            <DislikeButton
+              style={[statControlFlex, a.align_start]}
+              uri={post.uri}
+              cid={post.cid}
+              big={big}
+              blocked={isBlocked}
+            />
+          )}
         </View>
         <View
-          style={[a.flex_row, a.justify_end, secondaryControlSpacingStyles]}>
+          style={[
+            a.flex_row,
+            a.justify_end,
+            IS_WEB && a.ml_auto,
+            secondaryControlSpacingStyles,
+          ]}>
           {hasAlternateAccounts && currentAccount ? (
             <EphemeralAccountSwitcherFromScope
               selectedDid={currentAccount.did}
@@ -547,6 +595,23 @@ function PostControlsInner({
               right: secondaryControlSpacingStyles.gap / 2,
             }}
           />
+          {IS_WEB && (
+            <PostControlButton
+              testID="postCopyLinkBtn"
+              label={l`Copy link to post`}
+              big={big}
+              hitSlop={{
+                left: secondaryControlSpacingStyles.gap / 2,
+                right: secondaryControlSpacingStyles.gap / 2,
+              }}
+              onPress={evt => {
+                evt.preventDefault()
+                evt.stopPropagation()
+                void copyPostLink()
+              }}>
+              <PostControlButtonIcon icon={ChainLinkIcon} />
+            </PostControlButton>
+          )}
           <ShareMenuButton
             testID="postShareBtn"
             post={post}
@@ -631,6 +696,11 @@ export function PostControlsSkeleton({
         </View>
       </View>
       <View style={[a.flex_row, a.justify_end, secondaryControlSpacingStyles]}>
+        {IS_WEB && (
+          <View style={itemStyles}>
+            <Skele.Circle blend size={size} />
+          </View>
+        )}
         <View style={itemStyles}>
           <Skele.Circle blend size={size} />
         </View>

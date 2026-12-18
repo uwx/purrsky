@@ -1,3 +1,4 @@
+import {DislikeButton} from '../DislikeButton'
 import {memo, useMemo, useState} from 'react'
 import {
   Platform,
@@ -114,7 +115,8 @@ import {
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
-import {IS_INTERNAL, IS_NATIVE} from '#/env'
+import {readDecoration} from '#/features/decoration/model'
+import {IS_INTERNAL, IS_NATIVE, IS_WEB} from '#/env'
 import {type BluemojiRef} from '#/features/bluemoji/util'
 import {
   useFeedFeedbackContext,
@@ -243,7 +245,7 @@ let PostMenuItems = ({
   const queryClient = useQueryClient()
 
   const onDeletePost = () => {
-    deletePostMutate({uri: postUri}).then(
+    deletePostMutate({uri: postUri, decorated: !!readDecoration(record)}).then(
       () => {
         Toast.show(l({message: 'Post deleted', context: 'toast'}))
 
@@ -948,6 +950,19 @@ let PostMenuItems = ({
         )}
 
         <Menu.Group>
+          {IS_WEB && (
+            <DislikeButton
+              menu
+              menuOnly={includeControls}
+              uri={post.uri}
+              cid={post.cid}
+              blocked={Boolean(
+                post.author.viewer?.blockedBy ||
+                post.author.viewer?.blocking ||
+                post.author.viewer?.blockingByList,
+              )}
+            />
+          )}
           {!hideInPWI || hasSession ? (
             <>
               {translationState.status === 'loading' ? (

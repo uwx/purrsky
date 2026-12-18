@@ -66,6 +66,7 @@ import {
   type ThemeView,
 } from '#/features/themes/types'
 import {ThemeQuickSelector} from './AppearanceSettings/ThemeQuickSelector'
+import {StickerPackSettings} from '#/features/decoration/StickerPackSettings'
 import * as SettingsList from './components/SettingsList'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'AppearanceSettings'>
@@ -416,6 +417,7 @@ export function AppearanceSettingsScreen({}: Props) {
                 />
               </SettingsList.Item>
             </Animated.View>
+            <StickerPackSettings />
           </SettingsList.Container>
         </Layout.Content>
         {preview && (

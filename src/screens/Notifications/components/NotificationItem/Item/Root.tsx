@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 
+import {useDecoration} from '#/features/decoration/ui'
 import {WebAuxClickWrapper} from '#/view/com/util/WebAuxClickWrapper'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {useLink} from '#/components/Link'
@@ -46,6 +47,9 @@ export function useItemContext() {
  */
 export function useRowBackgroundColor(isRead: boolean) {
   const t = useTheme()
+  const design = useDecoration()
+  if (design?.background || design?.gradient || design?.gradientPreset)
+    return isRead ? 'transparent' : 'rgba(85,146,220,0.06)'
   if (isRead) return t.atoms.bg.backgroundColor
   return t.palette.primary_50
 }

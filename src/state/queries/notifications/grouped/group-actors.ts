@@ -20,6 +20,7 @@ export type GroupNotificationView = Extract<
   {
     type:
       | 'like'
+      | 'dislike'
       | 'repost'
       | 'likeViaRepost'
       | 'repostViaRepost'

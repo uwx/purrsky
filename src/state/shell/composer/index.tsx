@@ -44,6 +44,8 @@ function cancelPurge(id: number) {
 }
 
 export interface ComposerOptsPostRef {
+  /** The replied-to record, read by decoration skins. */
+  record?: unknown
   uri: string
   cid: string
   text: string

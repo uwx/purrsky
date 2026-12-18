@@ -47,7 +47,7 @@ import {EnvelopeNotification_Filled_Corner2_Rounded as EnvelopeNotificationIcon}
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 import type * as bsky from '#/types/bsky'
 
 type Row =
@@ -86,6 +86,7 @@ export function PageList({
   seenAt,
   onFirstLoad,
   refresh,
+  onAutomaticRefresh,
   peek,
   onLoadingLatestChange,
   onScrolledDownChange,
@@ -120,6 +121,8 @@ export function PageList({
    * own refetch settles.
    */
   refresh: (feed: GroupedNotificationsFeed) => Promise<void>
+  /** Loads new rows at the top of a visible web list, preserving unread tint. */
+  onAutomaticRefresh?: (feed: GroupedNotificationsFeed) => void
   /**
    * The screen's last peek at the feed, which offers the "Refresh" pill if
    * it found anything newer than the feed has loaded.
@@ -175,6 +178,11 @@ export function PageList({
   } = useGroupedNotificationsQuery({feed, seenAt, enabled: hasBeenActive})
 
   const notifications = data?.pages.flatMap(page => page.notifications) ?? []
+  if (notifications.some(item => item.type === 'dislike')) {
+    notifications.sort(
+      (a, b) => Date.parse(b.indexedAt) - Date.parse(a.indexedAt),
+    )
+  }
 
   const isEmpty =
     isFetched && !isError && notifications.length === 0 && !hasNextPage
@@ -220,6 +228,30 @@ export function PageList({
     top,
     isFetchingTop,
   })
+  const lastAutomaticCheck = useRef(0)
+  const checkTime = Math.max(
+    lastUnreadCheck?.requestedAt ?? 0,
+    peek?.requestedAt ?? 0,
+  )
+  const refreshAutomatically = useEffectEvent(() => {
+    if (
+      !onAutomaticRefresh ||
+      document.visibilityState !== 'visible' ||
+      !document.hasFocus() ||
+      window.scrollY > 0 ||
+      checkTime <= lastAutomaticCheck.current
+    ) {
+      return
+    }
+    // If the load fails, leave the pill available and let the next check retry.
+    lastAutomaticCheck.current = checkTime
+    onAutomaticRefresh(feed)
+  })
+  useEffect(() => {
+    if (IS_WEB && showRefreshPill && !isFetching && !isScrolledDown) {
+      refreshAutomatically()
+    }
+  }, [checkTime, isFetching, isScrolledDown, showRefreshPill])
   const onPressRefreshPill = useRefreshPillMetrics({
     metric: ax.metric,
     tab: feed,

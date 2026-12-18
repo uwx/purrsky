@@ -1,3 +1,5 @@
+import {type QueryClient} from '@tanstack/react-query'
+import {dislikePage, dislikeNotices, dislikeSeenAt} from './dislikes'
 import {type Client} from '@atproto/lex'
 import {
   hasMutedWord,
@@ -19,19 +21,32 @@ import {type Notification, type UnreadCheck} from './types'
 export async function fetchUnreadCheckPage({
   client,
   limit,
+  cache,
   moderationOpts,
+  signal,
 }: {
   client: Client
+  cache?: QueryClient
   limit: number
   moderationOpts: ModerationOpts | undefined
+  signal?: AbortSignal
 }): Promise<{notifications: Notification[]}> {
-  const data = await client.call(app.bsky.notification.listNotifications, {
-    limit,
-  })
+  const data = await client.call(
+    app.bsky.notification.listNotifications,
+    {limit},
+    {signal},
+  )
+  const extra =
+    cache && !signal?.aborted
+      ? dislikeNotices(
+          await dislikePage(client, cache),
+          dislikeSeenAt(client.did, data.seenAt),
+        )
+      : []
   return {
-    notifications: data.notifications.filter(
-      notif => !shouldFilterNotif(notif, moderationOpts),
-    ),
+    notifications: [...data.notifications, ...extra]
+      .sort((a, b) => Date.parse(b.indexedAt) - Date.parse(a.indexedAt))
+      .filter(notif => !shouldFilterNotif(notif, moderationOpts)),
   }
 }
 
@@ -83,7 +98,15 @@ export function markUnreadCheckSeen(
       newestUnreadAt[feed] = undefined
     }
   }
-  return {...check, newestUnreadAt}
+  return {
+    ...check,
+    newestUnreadAt,
+    ...(check.preview && {
+      preview: check.preview.filter(
+        item => Date.parse(item.indexedAt) > seenAt,
+      ),
+    }),
+  }
 }
 
 export function shouldFilterNotif(

@@ -1,3 +1,4 @@
+import {DislikeFilled} from '#/components/PostControls/DislikeIcon'
 import {View} from 'react-native'
 import {moderateProfile} from '@bsky/sdk/moderation'
 
@@ -35,6 +36,7 @@ export type BadgeTone = 'follow' | 'conversation' | 'activity' | 'neutral'
  * avatar.
  */
 export type Glyph =
+  | 'dislike'
   | 'like'
   | 'repost'
   | 'likeViaRepost'
@@ -190,6 +192,8 @@ function GlyphIcon({glyph}: {glyph: Glyph}) {
   const t = useTheme()
 
   switch (glyph) {
+    case 'dislike':
+      return <DislikeFilled size="xl" fill={t.palette.primary_500} />
     case 'like':
       return <HeartIcon size="xl" fill={t.palette.pink} />
     case 'repost':

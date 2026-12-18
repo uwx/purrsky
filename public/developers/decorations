@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post decorations · Witchsky developer guide</title>
+<meta name="description" content="Implement Witchsky's version 1 AT Protocol decoration records or host a personal sticker pack.">
+<style>
+  :root { color-scheme:dark; font:16px/1.6 system-ui,sans-serif; background:#131d29; color:#e2ecf0; }
+  * { box-sizing:border-box; }
+  body { max-width:65rem; margin:0 auto; padding:1.5rem clamp(1rem,4vw,3rem) 5rem; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:1em; padding-bottom:1em; border-bottom:1px solid #3d5361; }
+  header a:first-child { color:#c5f5e0; font-weight:700; text-decoration:none; font-size:1.15rem; }
+  h1,h2,h3 { color:#f1f8f5; line-height:1.15; }
+  h1 { font-size:clamp(2.4rem,6vw,4rem); letter-spacing:-.055em; margin:.65em 0 .22em; }
+  h2 { font-size:1.65rem; margin:1.8em 0 .4em; letter-spacing:-.035em; }
+  h3 { font-size:1rem; margin:1em 0 .4em; }
+  p,li { max-width:76ch; }
+  a { color:#9ce7cb; text-underline-offset:3px; }
+  code { font: .9em/1.55 ui-monospace,monospace; overflow-wrap:anywhere; }
+  pre { overflow:auto; background:#0d151e; border:1px solid #364859; padding:1rem; border-radius:.5rem; }
+  pre code { overflow-wrap:normal; }
+  figure { margin:1.25rem 0; }
+  figure img { width:min(100%,600px); height:auto; display:block; }
+  figcaption { margin-top:.35em; color:#a6bac6; font-size:.9rem; }
+  nav { display:flex; gap:1.2rem; flex-wrap:wrap; }
+  dt { color:#b5e5d6; font-weight:650; }
+  dd { margin:0 0 .9rem; }
+</style>
+<header><a href="/">Witchsky</a><a href="/settings/appearance">Appearance settings</a></header>
+<main>
+<h1>Post decorations</h1>
+<p>Decorate adds color, type, text effects and stickers to a Bluesky post. The text stays readable in any client. This guide covers the version 1 wire format and viewer-installed sticker packs.</p>
+<nav aria-label="Guide sections"><a href="#records">Record pair</a><a href="#render">Rendering</a><a href="#packs">Host a pack</a><a href="/lexicons/wtf.cee.sky.decoration.json">JSON lexicon</a></nav>
+<h2 id="records">A post and its companion record</h2>
+<p>Witchsky writes both records in one <code>com.atproto.repo.applyWrites</code> call, in the author's repository, with the same TID record key. A timeline client can render the snapshot directly from the post. An indexer can watch <code>wtf.cee.sky.decoration</code> and follow its <code>subject</code> to the post. Verify the repository and record key match before associating a companion. Use the current post snapshot for display. A plain post needs only the standard post record.</p>
+<figure><img src="/developers/decoration-example.png" alt="A dark blue Witchsky post saying 🪐 Hello, orbit. A Saturn sticker sits near the upper right of the row."><figcaption>The example records rendered in Witchsky, with the default sticker art and motion paused.</figcaption></figure>
+<h3>app.bsky.feed.post</h3>
+<pre><code>{
+  "$type": "app.bsky.feed.post",
+  "text": "🪐 Hello, orbit.",
+  "createdAt": "2026-11-28T12:00:00.000Z",
+  "wtf.cee.sky.decoration": {
+    "version": 1,
+    "background": "#20344a",
+    "textColor": "#f0f7ff",
+    "iconColor": "#abdccc",
+    "stickers": [{"id": "orbit", "x": 86, "y": 32}],
+    "ranges": [{"start": 3, "end": 8, "effect": "wave"}]
+  }
+}</code></pre>
+<h3>wtf.cee.sky.decoration</h3>
+<pre><code>{
+  "$type": "wtf.cee.sky.decoration",
+  "subject": "at://did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.bsky.feed.post/3m5ow22a2222a",
+  "createdAt": "2026-11-28T12:00:00.000Z",
+  "design": {
+    "version": 1,
+    "background": "#20344a",
+    "textColor": "#f0f7ff",
+    "iconColor": "#abdccc",
+    "stickers": [{"id": "orbit", "x": 86, "y": 32}],
+    "ranges": [{"start": 3, "end": 8, "effect": "wave"}]
+  }
+}</code></pre>
+<h2 id="render">Render the row</h2>
+<dl>
+<dt>Canvas</dt><dd>Apply the design edge to edge to the post row, including its avatar and action bar. Validate the version and the design before styling. Keep moderation, reading order, links and action hit targets intact. Fall back to the ordinary post if you cannot render the design.</dd>
+<dt>Background and ink</dt><dd>A <code>gradientPreset</code> (aurora, sunset, chrome) takes precedence over a custom gradient, which takes precedence over <code>background</code>. A custom gradient uses two #RRGGBB endpoints and a CSS angle in degrees. A background can be a solid #RRGGBB or a patterned preset (nebula, mint, apricot). Optional text, inactive-icon and border colors use #RRGGBB. A custom border is 2 px. The storybook font is serif and terminal is monospace.</dd>
+<dt>Sticker placement</dt><dd>Draw up to 12 stamps in array order, clipped to the row. Each integer coordinate is 0–100. The top-left corner is (0, 0) and the coordinates locate the center of the art. Witchsky fits the artwork in a square measuring 10% of the row width, clamped to 32–64 CSS pixels, and preserves its aspect ratio. Resolve IDs against a client-controlled catalog. If artwork is missing, use the built-in asset for a known ID or omit the stamp.</dd>
+<dt>Sticker catalog</dt><dd>The <a href="/ceesky-stickers/v1/catalog.json">built-in catalog</a> maps each sticker ID to its label, search terms and animation flag. Posters live at <code>/ceesky-stickers/v1/{id}.png</code>. Entries with <code>animated: true</code> also have a <code>{id}.gif</code> in the same directory. Use the PNG when reduced motion or disabled autoplay applies. The <a href="/lexicons/wtf.cee.sky.decoration.json">lexicon</a> lists the wire IDs in <code>defs.sticker.properties.id.enum</code>.</dd>
+<dt>Text effects</dt><dd>The published text is plain Unicode. Compose-time tags become up to 100 ordered, non-overlapping ranges over the final text. Start is inclusive and end is exclusive, in UTF-16 code units. In “🪐 Hello, orbit.” the planet occupies two units, the space one, and [3, 8) selects “Hello”. Bluesky rich-text facets have their own UTF-8 byte offsets. Effects are wave, blink, rainbow, marquee, wiggle and sparkle. Keep the text legible with motion disabled.</dd>
+</dl>
+<h2 id="packs">Host a personal sticker pack</h2>
+<p>Serve a <code>pack.json</code> and its images from one HTTPS origin. If the origin differs from the client, allow CORS on the manifest and every image. Public packs can send <code>Access-Control-Allow-Origin: *</code>. Use direct URLs. The installer omits credentials and referrers and rejects redirects.</p>
+<pre><code>{
+  "version": 1,
+  "name": "Chrome bones",
+  "stickers": {
+    "discobones": {"poster": "bones.png", "gif": "bones.gif"}
+  }
+}</code></pre>
+<p>Keys are existing sticker IDs. Each entry needs a PNG poster and can supply an animated GIF. Relative paths resolve from the manifest URL. Images may be up to 512 × 512 pixels and 1 MiB each, with an 8 MiB total image download and a 32 KiB manifest. Artwork should read well at 32 px.</p>
+<p>Install the manifest URL in <strong>Settings → Appearance → Sticker packs</strong>. One pack is active per browser profile. Omitted IDs keep their default art. The browser downloads on install or refresh and commits the pack after every referenced, recognized entry succeeds. Pack URLs and files stay out of published records and shared link previews.</p>
+<p>Try the <a href="/developers/example-pack.json">Desktop swap example manifest</a> to swap the Saturn and CD-ROM artwork. In Decorate, select <strong>Preview default stickers</strong> to compare the same draft with the built-in set.</p>
+</main>
+</html>

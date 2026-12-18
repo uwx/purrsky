@@ -1,6 +1,7 @@
 import {createContext, useContext, useMemo} from 'react'
 import {type GestureResponderEvent, type Insets, type View} from 'react-native'
 
+import {useDecoration} from '#/features/decoration/ui'
 import {useHaptics} from '#/lib/haptics'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {atoms as a, useTheme} from '#/alf'
@@ -36,6 +37,7 @@ export function PostControlButton({
   hitSlop?: Insets
 }) {
   const t = useTheme()
+  const iconColor = useDecoration()?.iconColor
   const haptics = useHaptics()
 
   const enableSquareButtons = useEnableSquareButtons()
@@ -45,10 +47,13 @@ export function PostControlButton({
       big,
       active,
       color: {
-        color: activeColor && active ? activeColor : t.palette.contrast_500,
+        color:
+          activeColor && active
+            ? activeColor
+            : (iconColor ?? t.palette.contrast_500),
       },
     }),
-    [big, active, activeColor, t.palette.contrast_500],
+    [big, active, activeColor, iconColor, t.palette.contrast_500],
   )
 
   const style = useMemo(

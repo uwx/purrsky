@@ -1,10 +1,12 @@
 import {type TextInput} from 'react-native'
 import {type RichText} from '@bsky/sdk/richtext'
+import {type Effect} from '#/features/decoration/model'
 
 import {type BluemojiItem, type BluemojiRef} from '#/features/bluemoji/util'
 
 export type TextInputRef = {
   insertText: (text: string) => void
+  wrapTag?: (tag: Effect) => void
   focus: () => void
   blur: () => void
   /**

@@ -3,6 +3,7 @@ import {View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
+import {useIsFocused} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
@@ -11,6 +12,7 @@ import {
   RQKEY as FEED_RQKEY,
 } from '#/state/queries/post-feed'
 import {refreshPostFeedQueries} from '#/state/queries/refresh-post-feed'
+import {useSession} from '#/state/session'
 import {PostFeed, type PostFeedRef} from '#/view/com/posts/PostFeed'
 import {
   EmptyState,
@@ -22,7 +24,7 @@ import {LoadLatestBtn} from '#/view/com/util/load-latest/LoadLatestBtn'
 import {atoms as a, ios, useTheme} from '#/alf'
 import {EditBig_Stroke1_Corner0_Rounded as EditIcon} from '#/components/icons/EditBig'
 import {Text} from '#/components/Typography'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 import {type SectionRef} from './types'
 
 interface FeedSectionProps {
@@ -56,6 +58,10 @@ export function ProfileFeedSection({
 }: FeedSectionProps) {
   const {_} = useLingui()
   const queryClient = useQueryClient()
+  const {currentAccount} = useSession()
+  const isScreenFocused = useIsFocused()
+  const refreshOnActivate =
+    IS_WEB && !!ignoreFilterFor && currentAccount?.did === ignoreFilterFor
   const [hasNew, setHasNew] = useState(false)
   const [isScrolledDown, setIsScrolledDown] = useState(false)
   const shouldUseAdjustedNumToRender = feed.endsWith('posts_and_author_threads')
@@ -101,7 +107,8 @@ export function ProfileFeedSection({
     <View>
       <PostFeed
         testID="postsFeed"
-        enabled={isFocused}
+        enabled={isFocused && (!refreshOnActivate || isScreenFocused)}
+        refreshOnActivate={refreshOnActivate}
         feed={feed}
         scrollElRef={scrollElRef}
         onHasNew={setHasNew}

@@ -15,6 +15,7 @@ import {getCurrentRoute} from '#/lib/routes/helpers'
 import {useSession} from '#/state/session'
 import {useLogoVariant} from '#/view/icons/useLogoVariant'
 import {DesktopFeeds} from '#/view/shell/desktop/Feeds'
+import {NotificationInbox} from '#/view/shell/desktop/NotificationInbox'
 import {DesktopSearch} from '#/view/shell/desktop/Search'
 import {SidebarTrendingTopics} from '#/view/shell/desktop/SidebarTrendingTopics'
 import {
@@ -204,6 +205,7 @@ export function DesktopRightNav({
 
       {hasSession && (
         <>
+          <NotificationInbox />
           <DesktopFeeds />
           <ProgressGuideList />
         </>

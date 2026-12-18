@@ -1,5 +1,10 @@
 import {useMemo, useState} from 'react'
-import {type StyleProp, Text as NativeText, type TextStyle, View} from 'react-native'
+import {
+  type StyleProp,
+  Text as NativeText,
+  type TextStyle,
+  View,
+} from 'react-native'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
 
@@ -12,6 +17,7 @@ import {
   type Piece,
   piecesOf,
 } from '#/lib/strings/formatting'
+import {effectText, useDecoration} from '#/features/decoration/ui'
 import {isRTLText} from '#/lib/strings/text-direction'
 import {parseLinkableUrl, toShortUrl} from '#/lib/strings/url-helpers'
 import {
@@ -42,6 +48,7 @@ const WORD_WRAP = {wordWrap: 1}
 
 export type RichTextProps = TextStyleProp &
   Pick<TextProps, 'selectable' | 'onLayout' | 'onTextLayout'> & {
+    decoratedBody?: boolean
     value: RichTextAPI | string
     testID?: string
     numberOfLines?: number
@@ -90,6 +97,7 @@ export type RichTextProps = TextStyleProp &
   }
 
 export function RichText({
+  decoratedBody,
   testID,
   value,
   style,
@@ -146,6 +154,22 @@ export function RichText({
   }>()
   const {facets} = richText
   const text = htmlSegments ? segmentsToText(htmlSegments) : richText.text
+  const design = useDecoration()
+  const ranges = decoratedBody ? design?.ranges : undefined
+  const dataset = decoratedBody
+    ? {
+        ...WORD_WRAP,
+        ceBody: 1,
+        ceFont: design?.font ? 1 : undefined,
+        ceInk:
+          design?.textColor ||
+          design?.background ||
+          design?.gradient ||
+          design?.gradientPreset
+            ? 1
+            : undefined,
+      }
+    : WORD_WRAP
   const blocks = htmlSegments ? [] : codeBlocksIn(text)
   const emojiOnly = !htmlSegments && isOnlyEmojiRichText(richText)
   const fontSize =
@@ -179,8 +203,8 @@ export function RichText({
         numberOfLines={emojiOnly ? undefined : numberOfLines}
         onLayout={onLayout}
         onTextLayout={onTextLayout}
-        dataSet={WORD_WRAP}>
-        {text}
+        dataSet={dataset}>
+        {effectText(text, 0, ranges)}
         {suffix ? ' ' : null}
         {suffix}
       </Text>
@@ -211,9 +235,20 @@ export function RichText({
         mentionDids.set(segment.text, segment.mention.did)
       }
     }
+    let effectOffset = 0
     for (const segment of htmlSegments) {
-      let content: React.ReactNode = segment.text
-      if (!segment.link && !segment.mention && !segment.tag && !segment.code && bridgedEmoji.size) {
+      let content: React.ReactNode = effectText(
+        segment.text,
+        effectOffset,
+        ranges,
+      )
+      if (
+        !segment.link &&
+        !segment.mention &&
+        !segment.tag &&
+        !segment.code &&
+        bridgedEmoji.size
+      ) {
         const matches = [...segment.text.matchAll(/:[a-zA-Z0-9_+-]+:/g)]
         const children: React.ReactNode[] = []
         let offset = 0
@@ -229,7 +264,8 @@ export function RichText({
               fallbackText={match[0]}
               size={customEmojiSize}
               baselineOffset={
-                IS_NATIVE && nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
+                IS_NATIVE &&
+                nativeEmojiMeasurement?.fontSize === nativeEmojiFontSize
                   ? nativeEmojiMeasurement.descender
                   : undefined
               }
@@ -315,6 +351,7 @@ export function RichText({
       } else {
         els.push(content)
       }
+      effectOffset += segment.text.length
       key++
     }
     if (htmlSegments.some(segment => segment.quote)) {
@@ -357,7 +394,10 @@ export function RichText({
           onLayout={onLayout}
           style={
             numberOfLines
-              ? {maxHeight: numberOfLines * scaledLineHeight, overflow: 'hidden'}
+              ? {
+                  maxHeight: numberOfLines * scaledLineHeight,
+                  overflow: 'hidden',
+                }
               : undefined
           }>
           {groups.map((group, index) => (
@@ -374,7 +414,10 @@ export function RichText({
               <Text
                 emoji
                 selectable={selectable}
-                style={[plainStyles, index === groups.length - 1 && suffixStyles]}
+                style={[
+                  plainStyles,
+                  index === groups.length - 1 && suffixStyles,
+                ]}
                 onTextLayout={onTextLayout}
                 dataSet={WORD_WRAP}>
                 {group.children}
@@ -440,7 +483,9 @@ export function RichText({
             {revealed => (
               <Text
                 accessibilityElementsHidden={!revealed}
-                importantForAccessibility={revealed ? 'auto' : 'no-hide-descendants'}
+                importantForAccessibility={
+                  revealed ? 'auto' : 'no-hide-descendants'
+                }
                 {...web({'aria-hidden': !revealed})}
                 style={!revealed && {opacity: 0}}>
                 {group.map(piece => (
@@ -469,7 +514,9 @@ export function RichText({
       const tag = features.find(feature =>
         bsky.isType(app.bsky.richtext.facet.tag, feature),
       )
-      const bluemojiFeature = features.find(feature => getBluemojiFacet(feature))
+      const bluemojiFeature = features.find(feature =>
+        getBluemojiFacet(feature),
+      )
       const bluemoji = getBluemojiFacet(bluemojiFeature)
       const formatting = formatStyles(segment.kinds)
       const pieceStyles = [interactiveStyles, formatting]
@@ -576,6 +623,7 @@ export function RichText({
           />,
         )
       } else {
+        const effected = effectText(segment.text, segment.start, ranges)
         els.push(
           segment.kinds.length ? (
             <Text
@@ -583,10 +631,10 @@ export function RichText({
               emoji
               selectable={selectable}
               style={[plainStyles, formatting]}>
-              {segment.text}
+              {effected}
             </Text>
           ) : (
-            segment.text
+            effected
           ),
         )
       }
@@ -661,7 +709,7 @@ export function RichText({
       numberOfLines={emojiOnly ? undefined : numberOfLines}
       onLayout={onLayout}
       onTextLayout={onTextLayout}
-      dataSet={WORD_WRAP}>
+      dataSet={dataset}>
       {els}
       {suffix ? ' ' : null}
       {suffix}
@@ -748,7 +796,9 @@ function withCodeBlocks(
       facetedBlocks.push({start: first.start, end, code, language: ''})
     }
   }
-  candidates = [...candidates, ...facetedBlocks].sort((a, b) => a.start - b.start)
+  candidates = [...candidates, ...facetedBlocks].sort(
+    (a, b) => a.start - b.start,
+  )
   const spoilers = richText.facets?.filter(facet =>
     facet.features.some(feature => kindOf(feature) === 'spoiler'),
   )
@@ -774,7 +824,10 @@ function withCodeBlocks(
           ...piece,
           start,
           end: block.start,
-          text: piece.text.slice(start - piece.start, block.start - piece.start),
+          text: piece.text.slice(
+            start - piece.start,
+            block.start - piece.start,
+          ),
         })
       }
       start = Math.max(start, block.end)

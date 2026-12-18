@@ -2,6 +2,7 @@ import {memo, type ReactNode, useCallback, useMemo} from 'react'
 import {View} from 'react-native'
 import {type StyleProp, type ViewStyle} from 'react-native'
 import {AtUri} from '@atproto/syntax'
+import {PostSkin} from '#/features/decoration/ui'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans} from '@lingui/react/macro'
 
@@ -92,14 +93,16 @@ export function ThreadItemPost({
 
   return (
     <ReportDialogMetadataContext.Provider key={postShadow.uri}>
-      <ThreadItemPostInner
-        item={item}
-        postShadow={postShadow}
-        threadgateRecord={threadgateRecord}
-        overrides={overrides}
-        hoverStyle={hoverStyle}
-        onPostSuccess={onPostSuccess}
-      />
+      <PostSkin record={item.value.post.record} moderation={item.moderation}>
+        <ThreadItemPostInner
+          item={item}
+          postShadow={postShadow}
+          threadgateRecord={threadgateRecord}
+          overrides={overrides}
+          hoverStyle={hoverStyle}
+          onPostSuccess={onPostSuccess}
+        />
+      </PostSkin>
     </ReportDialogMetadataContext.Provider>
   )
 }
@@ -300,6 +303,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
       replyTo: {
         uri: post.uri,
         cid: post.cid,
+        record,
         text: record.text,
         author: post.author,
         embed: post.embed,
@@ -420,6 +424,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
               {htmlSegments?.length || richText?.text ? (
                 <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
                   <RichText
+                    decoratedBody
                     enableTags
                     value={richText}
                     htmlSegments={htmlSegments}

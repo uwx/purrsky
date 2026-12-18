@@ -7,6 +7,8 @@ export type Notification = app.bsky.notification.listNotifications.Notification
  * What the last unread check found, for the Notifications screen's "Refresh" pill.
  */
 export interface UnreadCheck {
+  /** The moderated, unread items already fetched by the desktop badge poll. */
+  preview?: Notification[]
   /**
    * When the check asked the server, in ms since the epoch.
    */
@@ -27,6 +29,7 @@ export type NotificationType =
   | 'starterpack-joined'
   | 'post-like'
   | 'post-bite'
+  | 'post-dislike'
   | 'repost'
   | 'mention'
   | 'reply'

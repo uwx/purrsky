@@ -46,9 +46,11 @@ import {ThreadItemAnchorFollowButton} from '#/screens/PostThread/components/Thre
 import {
   LINEAR_AVI_WIDTH,
   OUTER_SPACE,
+  READER_PART_PADDING,
   REPLY_LINE_WIDTH,
 } from '#/screens/PostThread/const'
-import {atoms as a, useTheme, web} from '#/alf'
+import {getReaderModeration} from '#/screens/PostThread/reader'
+import {atoms as a, tokens, useTheme, web} from '#/alf'
 import {Button} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {CalendarClock_Stroke2_Corner0_Rounded as CalendarClockIcon} from '#/components/icons/Calendar'
@@ -231,6 +233,9 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   const feedItem = useFeedItemFeedback()
   const compactPosts = useCompactPosts()
   const isCompactPosts = !!compactPosts
+  // The first Reader block already includes its own top padding.
+  const authorGap = isCompactPosts ? tokens.space.sm : tokens.space.md
+  const readerInset = readerHeader ? READER_PART_PADDING : 0
   const avatarSize = isCompactPosts ? 34 : 42
   const sidePadding = isCompactPosts ? OUTER_SPACE - 2 : OUTER_SPACE
 
@@ -382,7 +387,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               a.flex_row,
               hideDisplayNames ? a.align_center : a.align_start,
               isCompactPosts ? a.gap_sm : a.gap_md,
-              isCompactPosts ? a.pb_sm : a.pb_md,
+              {paddingBottom: authorGap - readerInset},
             ]}>
             <View collapsable={false}>
               <PreviewableUserAvatar
@@ -473,7 +478,13 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               />
             </View>
           </View>
-          {!readerHeader && (
+          {readerHeader ? (
+            <PostAlerts
+              modui={getReaderModeration(moderation.ui('contentView'), 'author')}
+              view="compact"
+              style={isCompactPosts ? [a.pt_xs, a.pb_2xs] : [a.pt_2xs, a.pb_xs]}
+            />
+          ) : (
             <View style={[isCompactPosts ? a.pb_2xs : a.pb_sm]}>
               <ContentHider
                 modui={moderation.ui('contentView')}

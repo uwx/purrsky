@@ -5,6 +5,7 @@ export const TREE_AVI_WIDTH = 24
 export const LINEAR_AVI_WIDTH = 42
 export const REPLY_LINE_WIDTH = 2
 export const OUTER_SPACE = tokens.space.lg
+export const READER_PART_PADDING = tokens.space.sm
 
 /**
  * Links the reader thread's posts to the reader bar for keyboard shortcuts,

@@ -77,6 +77,7 @@ import {
 import {measureViewRect} from '#/screens/PostThread/measure'
 import {
   buildReaderThread,
+  getReaderModeration,
   getReaderRoot,
   getReaderThreadCount,
   hasReaderThread,
@@ -115,7 +116,7 @@ function isPlainTextPart(item: ThreadPostItem, renderBridgedHtml: boolean) {
   if (record.tags?.length || post.labels?.length) return false
   if (pollPostParts(record)) return false
   if (renderBridgedHtml && getBridgedHtml(record)) return false
-  const ui = item.moderation.ui('contentView')
+  const ui = getReaderModeration(item.moderation.ui('contentView'), 'post')
   return !ui.blur && !ui.alert && !ui.inform
 }
 

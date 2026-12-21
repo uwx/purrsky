@@ -2595,6 +2595,31 @@ let ComposerPost = memo(function ComposerPost({
           )}
         </View>
 
+        {post.shortenedGraphemeLength > MAX_GRAPHEME_LENGTH && (
+          <Admonition.Outer type="warning" style={[a.mt_sm]}>
+            <Admonition.Row>
+              <Admonition.Icon />
+              <Admonition.Content>
+                <Admonition.Text>
+                  <Trans>This post is over the character limit.</Trans>
+                </Admonition.Text>
+              </Admonition.Content>
+              <Admonition.Button
+                testID="splitPostBtn"
+                label={l`Split into thread`}
+                accessibilityHint={l`Splits this post at paragraph, sentence, and word boundaries into multiple posts`}
+                color="primary"
+                onPress={() =>
+                  dispatch({type: 'split_post', postId: post.id})
+                }>
+                <ButtonText>
+                  <Trans>Split into thread</Trans>
+                </ButtonText>
+              </Admonition.Button>
+            </Admonition.Row>
+          </Admonition.Outer>
+        )}
+
         {canRemovePost && isActive && (
           <>
             <View style={[a.absolute, styles.postControls]}>

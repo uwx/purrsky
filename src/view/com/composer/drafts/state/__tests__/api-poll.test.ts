@@ -38,6 +38,8 @@ jest.mock('#/state/queries/threadgate/util', () => ({
 jest.mock('#/state/gallery', () => ({}))
 jest.mock('#/view/com/composer/state/composer', () => ({
   LEGACY_IMAGES_EMBED_MAX: 4,
+}))
+jest.mock('#/view/com/composer/state/shortened-length', () => ({
   getShortenedLength: (rt: RichText) => rt.graphemeLength,
 }))
 

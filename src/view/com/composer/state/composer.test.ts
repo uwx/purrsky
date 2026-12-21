@@ -1,4 +1,5 @@
 import {RichText} from '@bsky/sdk/richtext'
+import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
 import {
   composerReducer,
   createComposerState,
@@ -402,5 +403,76 @@ describe('composerReducer polls', () => {
     state = updatePost(state, {type: 'poll_add'})
 
     expect(state.thread.posts[0].poll).toBeUndefined()
+  })
+})
+
+describe('composerReducer split_post', () => {
+  it('splits an over-limit post into a thread and keeps attachments on the first post', () => {
+    let state = createComposerState({
+      initText: 'word '.repeat(80).trim(),
+      initMention: undefined,
+      initImageUris: undefined,
+      initQuoteUri: undefined,
+      initInteractionSettings: undefined,
+    })
+    const first = state.thread.posts[0]
+    const decoration = {version: 1 as const, stickers: [], tags: true}
+    first.decoration = decoration
+    first.embed.link = {type: 'link', uri: 'https://example.com'}
+    first.labels = ['nudity']
+    first.tags = ['tag']
+    first.bluemoji = {':wave:': {did: 'did:plc:alice', name: ':wave:'}}
+    state = composerReducer(state, {type: 'add_post'})
+    const trailingId = state.thread.posts[1].id
+
+    const next = composerReducer(state, {
+      type: 'split_post',
+      postId: first.id,
+    })
+
+    expect(next.thread.posts.at(-1)?.id).toBe(trailingId)
+    const splitPosts = next.thread.posts.slice(0, -1)
+    expect(splitPosts.length).toBeGreaterThan(1)
+    const [splitFirst, ...continuations] = splitPosts
+    expect(splitFirst.id).toBe(first.id)
+    expect(splitFirst.embed.link?.uri).toBe('https://example.com')
+    expect(splitFirst.labels).toEqual(['nudity'])
+    expect(splitFirst.tags).toEqual(['tag'])
+    expect(splitFirst.decoration).toEqual(decoration)
+    for (const post of splitPosts) {
+      expect(post.richtext.text.length).toBeGreaterThan(0)
+      expect(post.shortenedGraphemeLength).toBeLessThanOrEqual(
+        MAX_GRAPHEME_LENGTH,
+      )
+    }
+    for (const post of continuations) {
+      expect(post.embed).toEqual({
+        quote: undefined,
+        media: undefined,
+        link: undefined,
+      })
+      expect(post.labels).toEqual([])
+      expect(post.tags).toEqual([])
+      expect(post.decoration).toEqual(decoration)
+      expect(post.bluemoji).toEqual(first.bluemoji)
+    }
+    expect(next.activePostIndex).toBe(continuations.length + 1)
+    expect(next.isDirty).toBe(true)
+  })
+
+  it('ignores split_post for a post within the limit', () => {
+    const state = createComposerState({
+      initText: 'short post',
+      initMention: undefined,
+      initImageUris: undefined,
+      initQuoteUri: undefined,
+      initInteractionSettings: undefined,
+    })
+    expect(
+      composerReducer(state, {
+        type: 'split_post',
+        postId: state.thread.posts[0].id,
+      }),
+    ).toBe(state)
   })
 })

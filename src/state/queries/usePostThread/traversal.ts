@@ -444,6 +444,14 @@ export function sortAndAnnotateThreadItems(
            * Calculate the final UI state for the thread item.
            */
           item.ui = getThreadPostUI(metadata)
+          if (
+            i > 0 &&
+            prevItem?.type === 'threadPost' &&
+            prevItem.uri === metadata.parentMetadata?.postData.uri &&
+            prevItem.value.post.author.did === item.value.post.author.did
+          ) {
+            item.ui.followsSameAuthor = true
+          }
         }
       }
     }

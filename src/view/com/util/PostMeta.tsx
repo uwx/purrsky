@@ -38,6 +38,7 @@ interface PostMetaOpts {
   linkDisabled?: boolean
   narrowLayout?: boolean
   constrainWidth?: boolean
+  accountLabels?: React.ReactNode
   showAvatar?: boolean
   showPronouns?: boolean
   avatarSize?: number
@@ -214,6 +215,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
             )}
           </View>
         </ProfileHoverCard>
+        {opts.accountLabels}
 
         <TimeElapsed timestamp={opts.timestamp}>
           {({timeElapsed}) => (

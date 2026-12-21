@@ -30,7 +30,7 @@ import {atoms as a, useTheme} from '#/alf'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {GalleryBleed} from '#/components/images/Gallery'
 import {ContentHider} from '#/components/moderation/ContentHider'
-import {PostAlerts} from '#/components/moderation/PostAlerts'
+import {PostAlerts, usePostLabels} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {AtCard} from '#/components/Post/Embed/AtCard'
 import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
@@ -577,6 +577,8 @@ export function QuoteEmbed({
   const moderation = useMemo(() => {
     return moderationOpts ? moderatePost(quote, moderationOpts) : undefined
   }, [quote, moderationOpts])
+  const quoteUI = moderation?.ui('contentView')
+  const labels = usePostLabels(quoteUI, post?.author.did === quote.author.did)
 
   const t = useTheme()
   const queryClient = useQueryClient()
@@ -626,6 +628,7 @@ export function QuoteEmbed({
       {/* Quotes have no avatar column, so the thread position ends the header */}
       <View style={[a.flex_row, a.align_center, a.gap_sm]}>
         <PostMeta
+          accountLabels={labels?.header}
           author={quote.author}
           moderation={moderation}
           showAvatar
@@ -641,10 +644,10 @@ export function QuoteEmbed({
         {/* Matches PostMeta's bottom padding, to centre on the same line */}
         <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
       </View>
-      {moderation ? (
+      {quoteUI ? (
         <PostAlerts
           post={quote}
-          modui={moderation.ui('contentView')}
+          modui={labels?.row ?? quoteUI}
           style={[a.py_xs]}
         />
       ) : null}

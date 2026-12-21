@@ -18,6 +18,7 @@ import {Button} from '#/components/Button'
 import * as Pills from '#/components/Pills'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
+import {type com} from '#/lexicons'
 import {
   accountLabelLayout,
   COUNT_GAP,
@@ -79,6 +80,62 @@ export function ModerationLabels({
           expandedPost={expandedPost}
         />
       )}
+    </>
+  )
+}
+
+export function QuietAccountLabels({
+  labels,
+}: {
+  labels: com.atproto.label.defs.Label[]
+}) {
+  const {t: l} = useLingui()
+  const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const control = useLabelsDialogControl()
+  const {labelers} = useLabelDefinitions()
+  // Keep room for the author and timestamp even on deeply nested replies.
+  const sources = [...new Set(labels.map(label => label.src))].slice(0, 3)
+  const profiles = sources
+    .map(src => labelers.find(l => l.creator.did === src)?.creator)
+    .filter(p => p !== undefined)
+  return (
+    <>
+      <Button
+        testID="quietAccountLabels"
+        label={l`${plural(labels.length, {one: '# account label', other: '# account labels'})}`}
+        accessibilityHint={l`Show all account labels and their sources`}
+        style={[
+          a.self_center,
+          a.ml_xs,
+          a.flex_shrink_0,
+          t.atoms.bg_contrast_25,
+          getShapeStyle(shape, a.rounded_xs, a.rounded_full),
+          {gap: COUNT_GAP, paddingRight: COUNT_PADDING},
+        ]}
+        hitSlop={{top: 4, bottom: 4}}
+        hoverStyle={t.atoms.bg_contrast_50}
+        onPress={e => {
+          e.preventDefault()
+          e.stopPropagation()
+          control.open()
+        }}>
+        <AvatarStack
+          profiles={profiles}
+          size={SOURCE_SIZE}
+          numPending={sources.length}
+        />
+        <Text
+          style={[
+            a.text_xs,
+            a.font_semi_bold,
+            a.leading_tight,
+            t.atoms.text_contrast_medium,
+          ]}>
+          {labels.length}
+        </Text>
+      </Button>
+      <LabelsDialog control={control} type="account" labels={labels} />
     </>
   )
 }

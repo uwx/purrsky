@@ -84,7 +84,7 @@ const semanticColorsSchema = z.object({
 })
 const semanticColorOverridesSchema = semanticColorsSchema.partial()
 
-const themeRecordSchema = z.object({
+export const themeRecordSchema = z.object({
   $type: z.literal('app.witchsky.theme.colors').optional(),
   name: z.string(),
   description: z.string().optional(),
@@ -371,6 +371,8 @@ const schema = z.object({
   showPostTags: z.boolean().optional(),
   discoverContextEnabled: z.boolean().optional(),
   compactPosts: z.boolean().optional(),
+  longPressDelay: z.number().int().min(1).max(5000).optional(),
+  compactAccountLabels: z.boolean().optional(),
   mediaGridView: z.boolean().optional(),
   blurHiddenAttachments: z.boolean().optional(),
   /** Render group chat messages from accounts that block the viewer. */
@@ -636,6 +638,8 @@ export const defaults: Schema = {
   showPostTags: true,
   discoverContextEnabled: false,
   compactPosts: false,
+  longPressDelay: 500,
+  compactAccountLabels: true,
   mediaGridView: false,
   blurHiddenAttachments: false,
   showBlockedMessages: true,

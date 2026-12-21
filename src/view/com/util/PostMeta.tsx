@@ -16,7 +16,7 @@ import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {useDisplayHandle} from '#/state/queries/bridged-handle'
 import {unstableCacheProfileView} from '#/state/queries/profile'
-import {atoms as a, platform, useBreakpoints, useTheme, web} from '#/alf'
+import {atoms as a, platform, useTheme, web} from '#/alf'
 import {WebOnlyInlineLinkText} from '#/components/Link'
 import {EditedIcon} from '#/components/Post/Edited'
 import {ProfileBadgesFromProfileShadow} from '#/components/ProfileBadges'
@@ -40,13 +40,14 @@ interface PostMetaOpts {
   author: bsky.profile.AnyProfileView
   moderation: ModerationDecision | undefined
   postHref: string
-  postUri: string
+  postUri: string;
   record?: {tags?: string[]; reply?: unknown}
   timestamp: string
   editedAt?: string
   linkDisabled?: boolean
   narrowLayout?: boolean
   constrainWidth?: boolean
+  accountLabels?: React.ReactNode
   showAvatar?: boolean
   showPronouns?: boolean
   avatarSize?: number
@@ -84,12 +85,11 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
   }, [queryClient, author])
 
   const timestampLabel = niceDate(i18n, opts.timestamp)
-  const {gtMobile} = useBreakpoints()
   /*
-   * On Android and phone-width web the time sits at the far end of the row,
-   * away from the handle, so it drops the dot that would join them.
+   * On Android the time sits at the far end of the row, away from the handle,
+   * so it drops the dot that would join them.
    */
-  const timeAtEnd = IS_ANDROID || (IS_WEB && !gtMobile)
+  const timeAtEnd = IS_ANDROID
   const authorFillsRow = timeAtEnd && !opts.narrowLayout && !opts.showPronouns
   const {isActive: live} = useActorStatus(author)
 
@@ -230,6 +230,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
             )}
           </View>
         </ProfileHoverCard>
+        {opts.accountLabels}
 
         {/* EUROSKY: "› Topic", the topic the post chose */}
         <PostTopic

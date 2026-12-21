@@ -16,11 +16,14 @@ import {RichText} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
+import {SHARP_CORNERS} from '#/lib/shapes'
 import {
   applyFacetSyntax,
   applyMarkdownLinkFacets,
 } from '#/lib/strings/rich-text-manip'
+import {userStyle} from '#/lib/userstyles'
 import {useDialogStateControlContext} from '#/state/dialogs'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {toPostLanguages} from '#/state/preferences/languages'
 import {useProfileQuery} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
@@ -111,6 +114,7 @@ function Inner({
   const [initialLangs] = useState(() => record.langs ?? [])
   const [initialImages] = useState(() => getEditableImages(post, record))
   const [richtext, setRichText] = useState(() => {
+    // As the post composer prepares its initial text
     const rt = new RichText({text: initialText})
     rt.detectFacetsWithoutResolution()
     applyMarkdownLinkFacets(rt)
@@ -176,7 +180,11 @@ function Inner({
     }
   }
 
-  useImperativeHandle(cancelRef, () => ({onPressCancel, onPressMinimize: () => {}}))
+  // The edit composer can't be minimized, so minimizing goes through cancel
+  useImperativeHandle(cancelRef, () => ({
+    onPressCancel,
+    onPressMinimize: onPressCancel,
+  }))
 
   useEffect(() => {
     if (!IS_ANDROID) return
@@ -270,7 +278,7 @@ function Inner({
         behavior={IS_IOS ? 'padding' : 'height'}
         keyboardVerticalOffset={useKeyboardVerticalOffset()}
         automaticOffset={IS_IPAD}
-        style={a.flex_1}>
+        style={[a.flex_1, userStyle('wsky-composer')]}>
         <View
           style={[
             a.flex_1,
@@ -287,6 +295,7 @@ function Inner({
               a.align_center,
               a.gap_sm,
               IS_LIQUID_GLASS ? [a.px_lg, a.pt_lg, a.pb_md] : [a.p_sm],
+              userStyle('wsky-composer__topbar'),
             ]}>
             <Button
               label={l`Cancel`}
@@ -324,7 +333,7 @@ function Inner({
               </Text>
               {isPending ? (
                 <View style={styles.saveBtn}>
-                  <ActivityIndicator />
+                  <ActivityIndicator color={t.palette.primary_500} />
                 </View>
               ) : (
                 <Button
@@ -374,6 +383,7 @@ function Inner({
                   onNewLink={() => {}}
                   onError={err => Toast.show(err, {type: 'error'})}
                   onPressPublish={onPressSave}
+                  // Edits are to a single post, so there's no thread to navigate
                   canAddPost={false}
                   canMovePostUp={false}
                   canMovePostDown={false}
@@ -569,6 +579,7 @@ function EditableImageItem({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const shape = useEnableSquareButtons()
   const control = Dialog.useDialogControl()
 
   const onPress = () => {
@@ -584,7 +595,7 @@ function EditableImageItem({
         accessibilityLabel={alt ? l`Edit alt text` : l`Add alt text`}
         accessibilityHint=""
         onPress={onPress}
-        style={styles.altTextControl}>
+        style={[styles.altTextControl, shape === 'sharp' && SHARP_CORNERS]}>
         {alt ? (
           <CheckIcon width={10} style={{color: t.palette.white}} />
         ) : (
@@ -599,7 +610,11 @@ function EditableImageItem({
         onPress={onPress}
         style={[a.absolute, a.inset_0]}>
         <Image
-          style={[styles.image, {width: side, height: side}]}
+          style={[
+            styles.image,
+            shape === 'sharp' && SHARP_CORNERS,
+            {width: side, height: side},
+          ]}
           source={{uri: image.thumb}}
           accessibilityIgnoresInvertColors
           contentFit="cover"
@@ -643,7 +658,6 @@ function useKeyboardVerticalOffset() {
 
 const styles = StyleSheet.create({
   saveBtn: {
-    borderRadius: 20,
     paddingHorizontal: 20,
     paddingVertical: 6,
   },

@@ -15,6 +15,7 @@ import {native} from '#/alf'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRightIcon} from '#/components/icons/ArrowShareRight'
 import * as Menu from '#/components/Menu'
 import {useMenuControl} from '#/components/Menu'
+import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {useFeedFeedbackContext} from '#/features/feedFeedback'
 import {type app} from '#/lexicons'
@@ -90,8 +91,12 @@ let ShareMenuButton = ({
     const url = toShareUrl(href)
     if (copyLinks) {
       ax.metric('share:press:copyLink', {uri: post.uri})
-      await copyUrl(url)
-      onShare()
+      try {
+        await copyUrl(url)
+        onShare()
+      } catch {
+        Toast.show(_(msg`Could not copy link`), {type: 'error'})
+      }
       return
     }
     ax.metric('share:press:nativeShare', {

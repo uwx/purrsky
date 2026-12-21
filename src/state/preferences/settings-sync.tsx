@@ -106,6 +106,7 @@ export const SYNCED_PREFS_KEYS = [
   'showBlockedMessages',
   'showHiddenLists',
   'showMdniBadge',
+  'compactAccountLabels',
   'enableSquareAvatars',
   'enableSquareButtons',
   ...PLATFORM_SYNCED_PREFS_KEYS,

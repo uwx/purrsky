@@ -50,7 +50,7 @@ import {useUnreadNotifications} from '#/state/queries/notifications/unread'
 import {type SessionAccount, useSession, useSessionApi} from '#/state/session'
 import {useSortedAccountItems} from '#/state/session/sorting'
 import {useThemePrefs} from '#/state/shell'
-import {useComposerState} from '#/state/shell/composer'
+import {useComposerControls, useComposerState} from '#/state/shell/composer'
 import {useLoggedOutViewControls} from '#/state/shell/logged-out'
 import {useSelectedFeed} from '#/state/shell/selected-feed'
 import {useCloseAllActiveElements} from '#/state/util'
@@ -99,6 +99,7 @@ import {
   Folder_Filled_Corner0_Rounded as DriveFilledIcon,
   Folder_Stroke2_Corner0_Rounded as DriveIcon,
 } from '#/components/icons/Folder'
+import {EditBigFilledPen_Stroke2_Corner2_Rounded as StartedPostIcon} from '#/components/icons/EditBigFilledPen'
 import {
   Hashtag_Filled_Corner0_Rounded as HashtagFilledIcon,
   Hashtag_Stroke2_Corner0_Rounded as HashtagIcon,
@@ -750,6 +751,7 @@ function NavItem({
 
 function ComposeBtn({minimal}: {minimal: boolean}) {
   const composer = useComposerState()
+  const {restoreComposer} = useComposerControls()
   const {currentAccount} = useSession()
   const {getState} = useNavigation()
   const {openComposer} = useOpenComposer()
@@ -803,12 +805,19 @@ function ComposeBtn({minimal}: {minimal: boolean}) {
     })
   }
 
-  const onPressCompose = async () =>
+  const onPressCompose = async () => {
+    // Always resume a minimized post as it was, without adding a mention
+    if (composer?.isMinimized) {
+      restoreComposer()
+      return
+    }
+    
     openComposer({
       mention: await getProfileHandle(),
       ...getComposeStart(),
       logContext: 'Fab',
     })
+  }
 
   const layout = getComposeButtonLayout({minimal, isNative: IS_NATIVE})
 
@@ -825,7 +834,11 @@ function ComposeBtn({minimal}: {minimal: boolean}) {
           layout.button,
           getShapeStyle(enableSquareButtons, a.rounded_sm, a.rounded_full),
         ]}>
-        <ButtonIcon icon={EditBigIcon} size={minimal ? 'lg' : 'sm'} />
+        <ButtonIcon
+          // The pencil filled in, for a post already started
+          icon={composer?.isMinimized ? StartedPostIcon : EditBigIcon}
+          size={minimal ? 'lg' : 'sm'}
+        />
         {!minimal && (
           <ButtonText>
             {composer ? (

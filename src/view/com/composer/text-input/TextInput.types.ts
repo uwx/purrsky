@@ -24,26 +24,26 @@ export type TextInputRef = {
 }
 
 export type TextInputProps = {
-  ref: React.Ref<TextInputRef>
-  richtext: RichText
-  bluemoji?: Record<string, BluemojiRef>
-  bluemojiRepo?: string
-  onSelectBluemoji?: (item: BluemojiItem) => string
-  webForceMinHeight: boolean
-  hasRightPadding: boolean
-  isActive: boolean
-  setRichText: (v: RichText) => void
-  onPhotoPasted: (uri: string) => void
-  onPressPublish: (richtext: RichText) => void
-  onNewLink: (uri: string) => void
-  onError: (err: string) => void
-  onFocus: () => void
-  canAddPost: boolean
-  canMovePostUp: boolean
-  canMovePostDown: boolean
-  onBackspaceEmpty: () => boolean
-  onAddPost: () => void
-  onFocusPost: (direction: 'up' | 'down') => void
+  ref: React.Ref<TextInputRef>;
+  richtext: RichText;
+  bluemoji?: Record<string, BluemojiRef>;
+  bluemojiRepo?: string;
+  onSelectBluemoji?: (item: BluemojiItem) => string;
+  webForceMinHeight: boolean;
+  hasRightPadding: boolean;
+  isActive: boolean;
+  setRichText: (v: RichText) => void;
+  onPhotoPasted: (uri: string) => void;
+  onPressPublish: (richtext: RichText) => void;
+  onNewLink: (uri: string) => void;
+  onError: (err: string) => void;
+  onFocus: () => void;
+  canAddPost: boolean;
+  canMovePostUp: boolean;
+  canMovePostDown: boolean;
+  onBackspaceEmpty: () => boolean;
+  onAddPost: () => void;
+  onFocusPost: (direction: 'up' | 'down') => void;
   onMovePost: (direction: 'up' | 'down') => void
 } & Pick<
   React.ComponentProps<typeof TextInput>,

@@ -15670,21 +15670,9 @@ msgstr ""
 msgid "Time remaining: {0, plural, one {# second} other {# seconds}}"
 msgstr ""
 
-<<<<<<< HEAD
 #: src/screens/ModerationInbox/components/AccountActionTimeline.tsx:24
 msgid "Timeline"
 msgstr ""
-||||||| parent of 2b90bc3445 (deploy (#366))
-#: src/components/SendErrorReportDialog.tsx:68
-#: src/features/profileLinks/components/LinkFormDialog.tsx:378
-msgid "Title"
-msgstr ""
-=======
-#: src/components/SendErrorReportDialog.tsx:68
-#: src/features/profileLinks/components/LinkFormDialog.tsx:378
-msgid "Title"
-msgstr "Titre"
->>>>>>> 2b90bc3445 (deploy (#366))
 
 #: src/components/SendErrorReportDialog.tsx:68
 #: src/features/profileLinks/components/LinkFormDialog.tsx:370
@@ -15772,23 +15760,12 @@ msgstr ""
 
 #: src/Navigation.tsx:575
 msgid "Topic"
-<<<<<<< HEAD
-msgstr "Sujet"
-||||||| parent of 2b90bc3445 (deploy (#366))
-msgstr ""
-
-#. Description of a feature flag (Moderation inbox)
-#: src/analytics/features/index.ts:155
-msgid "Track your reports, review moderation decisions, and submit appeals."
-msgstr ""
-=======
 msgstr "Sujet"
 
 #. Description of a feature flag (Moderation inbox)
 #: src/analytics/features/index.ts:155
 msgid "Track your reports, review moderation decisions, and submit appeals."
 msgstr ""
->>>>>>> 2b90bc3445 (deploy (#366))
 
 #: src/components/dms/MessageContextMenu.tsx:190
 #: src/components/dms/MessageContextMenu.tsx:193

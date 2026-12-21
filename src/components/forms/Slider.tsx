@@ -7,6 +7,7 @@ import {useTheme, web} from '#/alf'
 interface SliderProps {
   value: number
   onValueChange: (value: number) => void
+  onSlidingComplete?: (value: number) => void
   minimumValue?: number
   maximumValue?: number
   step?: number
@@ -22,6 +23,7 @@ interface SliderProps {
 export function Slider({
   value,
   onValueChange,
+  onSlidingComplete,
   minimumValue = 0,
   maximumValue = 1,
   step = 1,
@@ -58,6 +60,7 @@ export function Slider({
       if (debounceFull) {
         onValueChange(values[0])
       }
+      onSlidingComplete?.(values[0])
     },
     [debounceFull, onValueChange],
   )

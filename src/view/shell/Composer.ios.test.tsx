@@ -13,8 +13,7 @@ const mockMinimize = jest.fn()
 const mockMount = jest.fn()
 const mockUnmount = jest.fn()
 let mockComposerState:
-  | {isMinimized?: boolean; editPost?: {uri: string}}
-  | undefined = {}
+  | {isMinimized?: boolean; editPost?: {uri: string}}| object | undefined = {}
 
 jest.mock('#/env', () => ({
   __esModule: true,
@@ -44,6 +43,9 @@ jest.mock('#/view/com/composer/Composer', () => ({
 jest.mock('#/features/editPost/EditPostComposer', () => ({
   EditPostComposer: () => null,
 }))
+jest.mock('#/features/editPost/EditPostComposer', () => ({
+  EditPostComposer: () => null,
+}))
 jest.mock('#/alf', () => {
   const {createContext} = jest.requireActual<typeof import('react')>('react')
   return {
@@ -57,7 +59,6 @@ jest.mock('#/components/Tooltip', () => ({
 }))
 
 afterEach(() => {
-  mockComposerState = {}
   jest.restoreAllMocks()
   jest.clearAllMocks()
   mockComposerState = {}
@@ -141,10 +142,11 @@ it('keeps the edit composer mounted while the sheet closes', () => {
   result.rerender(<Composer />)
   expect(result.UNSAFE_getByType(Modal).props.visible).toBe(false)
   expect(modalRenders(result, EditPostComposer)).toBe(true)
-  expect(modalRenders(result, ComposePost)).toBe(false)
+  expect(mockMount).not.toHaveBeenCalled()
 
   mockComposerState = {}
   result.rerender(<Composer />)
   expect(result.UNSAFE_getByType(ComposePost)).toBeTruthy()
   expect(modalRenders(result, EditPostComposer)).toBe(false)
+  expect(mockMount).toHaveBeenCalledTimes(1)
 })

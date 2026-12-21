@@ -22,15 +22,14 @@ import {useSession} from '#/state/session'
 import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PostMeta} from '#/view/com/util/PostMeta'
-import {
-  POST_NUMBER_INLINE_OFFSET,
-  ThreadItemPostNumber,
-  useHasThreadItemPostNumber,
-} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {
   OUTER_SPACE,
   REPLY_LINE_WIDTH,
+  TREE_AVI_GAP,
   TREE_AVI_WIDTH,
+  TREE_BRANCH_GAP,
+  TREE_BRANCH_WIDTH,
   TREE_INDENT,
 } from '#/screens/PostThread/const'
 import {atoms as a, useTheme} from '#/alf'
@@ -38,7 +37,7 @@ import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
 import {GalleryBleed} from '#/components/images/Gallery'
-import {PostAlerts} from '#/components/moderation/PostAlerts'
+import {PostAlerts, usePostLabels} from '#/components/moderation/PostAlerts'
 import {PostHider} from '#/components/moderation/PostHider'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
@@ -57,10 +56,47 @@ import {PostPoll} from '#/features/pollblue/components/PostPoll'
 import {pollPostParts} from '#/features/pollblue/parse'
 import {type app} from '#/lexicons'
 
-/**
- * Mimic the space in PostMeta
- */
-const TREE_AVI_PLUS_SPACE = TREE_AVI_WIDTH + a.gap_xs.gap
+/** Attach to the header midpoint even when larger fonts exceed the avatar. */
+function TreeBranch({item}: {item: Extract<ThreadItem, {type: 'threadPost'}>}) {
+  const t = useTheme()
+  if (item.depth <= 1) return null
+  if (item.ui.straightReply) {
+    return (
+      <View
+        pointerEvents="none"
+        style={[
+          a.absolute,
+          t.atoms.border_contrast_low,
+          {
+            left: (TREE_AVI_WIDTH - REPLY_LINE_WIDTH) / 2,
+            top: -OUTER_SPACE / 2,
+            height: OUTER_SPACE / 2 - TREE_BRANCH_GAP,
+            borderLeftWidth: REPLY_LINE_WIDTH,
+          },
+        ]}
+      />
+    )
+  }
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        a.absolute,
+        t.atoms.border_contrast_low,
+        {
+          left: -TREE_BRANCH_WIDTH - TREE_BRANCH_GAP,
+          top: -OUTER_SPACE / 2,
+          bottom: '50%',
+          marginBottom: -REPLY_LINE_WIDTH / 2,
+          width: TREE_BRANCH_WIDTH,
+          borderLeftWidth: REPLY_LINE_WIDTH,
+          borderBottomWidth: REPLY_LINE_WIDTH,
+          borderBottomLeftRadius: a.rounded_sm.borderRadius,
+        },
+      ]}
+    />
+  )
+}
 
 export function ThreadItemTreePost({
   item,
@@ -115,9 +151,10 @@ function ThreadItemTreePostDeleted({
             {
               gap: 6,
               paddingHorizontal: OUTER_SPACE / 2,
-              height: TREE_AVI_WIDTH,
+              minHeight: TREE_AVI_WIDTH,
             },
           ]}>
+          <TreeBranch item={item} />
           <TrashIcon style={[t.atoms.text]} width={14} />
           <Text style={[t.atoms.text_contrast_medium, a.mt_2xs]}>
             <Trans>Post has been deleted</Trans>
@@ -154,7 +191,7 @@ const ThreadItemTreePostOuterWrapper = memo(
           style={[
             userStyle('wsky-post', 'wsky-post__surface'),
             a.flex_row,
-            item.ui.indent === 1 &&
+            item.depth === 1 &&
               !item.ui.showParentReplyLine && [
                 a.border_t,
                 t.atoms.border_contrast_low,
@@ -169,8 +206,8 @@ const ThreadItemTreePostOuterWrapper = memo(
                   t.atoms.border_contrast_low,
                   {
                     borderRightWidth: isSkipped ? 0 : REPLY_LINE_WIDTH,
-                    width: TREE_INDENT + TREE_AVI_WIDTH / 2,
-                    left: 1,
+                    width: TREE_INDENT,
+                    left: REPLY_LINE_WIDTH / 2,
                   },
                 ]}
               />
@@ -191,7 +228,6 @@ const ThreadItemTreePostInnerWrapper = memo(
     item: Extract<ThreadItem, {type: 'threadPost'}>
     children: React.ReactNode
   }) {
-    const t = useTheme()
     /*
      * Do not give this wrapper (or the column inside it) `flex: 1`. In a
      * column, `flex: 1` means `flexBasis: 0`, so Yoga sizes the wrapper from
@@ -207,7 +243,7 @@ const ThreadItemTreePostInnerWrapper = memo(
             paddingHorizontal: OUTER_SPACE,
             paddingTop: OUTER_SPACE / 2,
           },
-          item.ui.indent === 1 && [
+          item.depth === 1 && [
             !item.ui.showParentReplyLine && {paddingTop: OUTER_SPACE / 1.5},
             !item.ui.showChildReplyLine && a.pb_sm,
           ],
@@ -218,24 +254,6 @@ const ThreadItemTreePostInnerWrapper = memo(
               },
             ],
         ]}>
-        {item.ui.indent > 1 && (
-          <View
-            style={[
-              a.absolute,
-              t.atoms.border_contrast_low,
-              {
-                left: -1,
-                top: 0,
-                height:
-                  TREE_AVI_WIDTH / 2 + REPLY_LINE_WIDTH / 2 + OUTER_SPACE / 2,
-                width: OUTER_SPACE,
-                borderLeftWidth: REPLY_LINE_WIDTH,
-                borderBottomWidth: REPLY_LINE_WIDTH,
-                borderBottomLeftRadius: a.rounded_sm.borderRadius,
-              },
-            ]}
-          />
-        )}
         {children}
       </View>
     )
@@ -250,13 +268,16 @@ const ThreadItemTreeReplyChildReplyLine = memo(
   }) {
     const t = useTheme()
     return (
-      <View style={[a.relative, a.pt_2xs, {width: TREE_AVI_PLUS_SPACE}]}>
+      <View style={[a.pt_xs, {width: TREE_AVI_WIDTH + TREE_AVI_GAP}]}>
         {item.ui.showChildReplyLine && (
           <View
             style={[
               a.flex_1,
               t.atoms.border_contrast_low,
-              {borderRightWidth: 2, width: '50%', left: -1},
+              {
+                borderLeftWidth: REPLY_LINE_WIDTH,
+                marginLeft: (TREE_AVI_WIDTH - REPLY_LINE_WIDTH) / 2,
+              },
             ]}
           />
         )}
@@ -287,8 +308,9 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
   const post = item.value.post
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
-  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
+  const contentUI = moderation.ui('contentList')
+  const labels = usePostLabels(contentUI, !!item.ui.followsSameAuthor)
   const richText = useMemo(
     () =>
       new RichTextAPI({
@@ -364,30 +386,36 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
           }}
           href={postHref}
           disabled={overrides?.moderation === true}
-          modui={moderation.ui('contentList')}
+          modui={contentUI}
           iconSize={42}
           iconStyles={{marginLeft: 2, marginRight: 2}}
           profile={post.author}
           interpretFilterAsBlur>
           <ThreadItemTreePostInnerWrapper item={item}>
             <View style={[userStyle('wsky-post__content')]}>
-              <PostMeta
-                author={post.author}
-                moderation={moderation}
-                timestamp={post.indexedAt}
-                editedAt={postShadow.editedAt}
-                postHref={postHref}
-                postUri={post.uri}
-                avatarSize={TREE_AVI_WIDTH}
-                style={[a.pb_0]}
-                showAvatar
-              />
+              {/* The avatar is in the header, so the thread position ends it */}
+              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+                <TreeBranch item={item} />
+                <PostMeta
+                  accountLabels={labels?.header}
+                  author={post.author}
+                  moderation={moderation}
+                  timestamp={post.indexedAt}
+                  editedAt={postShadow.editedAt}
+                  postHref={postHref}
+                  postUri={post.uri}
+                  avatarSize={TREE_AVI_WIDTH}
+                  style={[a.flex_1, a.pb_0]}
+                  showAvatar
+                />
+                <ThreadItemPostNumberText value={postNumbering} />
+              </View>
               <View style={[a.flex_row]}>
                 <ThreadItemTreeReplyChildReplyLine item={item} />
-                <View style={[a.flex_1, a.pl_2xs]}>
+                <View style={[a.flex_1]}>
                   <PostAlerts
                     post={post}
-                    modui={moderation.ui('contentList')}
+                    modui={labels?.row ?? contentUI}
                     style={[a.pb_2xs]}
                     additionalCauses={additionalPostAlerts}
                   />
@@ -403,32 +431,15 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
                         numberOfLines={limitLines ? MAX_POST_LINES : undefined}
                         authorHandle={post.author.handle}
                         shouldProxyLinks={true}
-                        suffixOffset={POST_NUMBER_INLINE_OFFSET}
-                        suffix={
-                          !limitLines && showPostNumber ? (
-                            <ThreadItemPostNumber value={postNumbering} />
-                          ) : undefined
-                        }
                       />
                       {limitLines && (
-                        <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-                          <ShowMoreTextButton
-                            style={[a.text_md]}
-                            onPress={onPressShowMore}
-                          />
-                          <ThreadItemPostNumber
-                            inline={false}
-                            value={postNumbering}
-                          />
-                        </View>
+                        <ShowMoreTextButton
+                          style={[a.text_md]}
+                          onPress={onPressShowMore}
+                        />
                       )}
                     </View>
-                  ) : (
-                    <ThreadItemPostNumber
-                      inline={false}
-                      value={postNumbering}
-                    />
-                  )}
+                  ) : null}
                   <PostPoll post={post} />
                   <TranslatedPost hideTranslateLink post={post} />
                   {post.embed && (
@@ -491,7 +502,7 @@ export function ThreadItemTreePostSkeleton({index}: {index: number}) {
         a.border_t,
         t.atoms.border_contrast_low,
       ]}>
-      <Skele.Row style={[a.align_start, a.gap_xs]}>
+      <Skele.Row style={[a.align_start, {gap: TREE_AVI_GAP}]}>
         <Skele.Circle
           size={TREE_AVI_WIDTH}
           style={{borderRadius: getShapeRadius(enableSquareAvatars, 8, 999)}}

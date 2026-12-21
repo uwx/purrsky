@@ -50,7 +50,7 @@ import * as Dialog from '#/components/Dialog'
 import * as Toggle from '#/components/forms/Toggle'
 import {BellRinging_Stroke2_Corner0_Rounded as BellRingingIcon} from '#/components/icons/BellRinging'
 import {BubbleQuestion_Stroke2_Corner0_Rounded as TranslateIcon} from '#/components/icons/Bubble'
-import {CodeBrackets_Stroke2_Corner2_Rounded as CodeBracketsIcon} from '#/components/icons/CodeBrackets'
+import {CodeBrackets_Stroke2_Corner2_Rounded as CodeBracketsIcon} from '#/components/icons/Code'
 import {Bite as BiteIcon} from '#/components/icons/Cookie'
 import {Envelope_Stroke2_Corner2_Rounded as EnvelopeIcon} from '#/components/icons/Envelope'
 import {Explosion_Stroke2_Corner0_Rounded as ExplosionIcon} from '#/components/icons/Explosion'
@@ -64,6 +64,7 @@ import {PageText_Stroke2_Corner0_Rounded as PageTextIcon} from '#/components/ico
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {useDevMode} from '#/storage/hooks/dev-mode'
+import {LongPressDelay} from './components/LongPressDelay'
 import {RunesScreenLayout} from './components/RunesScreenLayout'
 import {MymemoryEmailDialog} from './MymemoryEmailDialog'
 
@@ -183,6 +184,7 @@ export function RunesExtraSettingsScreen() {
           <Toggle.Platform />
         </SettingsList.Item>
       </Toggle.Item>
+      <LongPressDelay />
       <Toggle.Item
         name="auto_like_on_repost"
         label={l`Auto-like what you repost`}

@@ -359,6 +359,7 @@ export function usePointerHandlers({
       cancel()
       el.removeAttribute('data-carousel-scroll')
       cancelRef.current = null
+      el.removeAttribute('data-carousel-scroll')
       el.style.cursor = ''
     }
   }, [

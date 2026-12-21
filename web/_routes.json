@@ -4,6 +4,7 @@
     "/__embed/profile/*",
     "/profile/*/theme/*",
     "/profile/*/emoji-pack/*",
+    "/profile/*/themes/*",
     "/theme-og/*",
     "/game/*/*",
     "/video/*/*",

@@ -96,8 +96,9 @@ it('writes a MASL record whose resources are the PDS blob refs', async () => {
 
 it('refuses a resource over the loader limit', async () => {
   const big = new Uint8Array(10 * 1024 * 1024 + 1)
+  const {client: pdsClient} = client()
   await expect(
-    publishTile(client(), {
+    publishTile(pdsClient, {
       manifest: {name: 'Big'},
       resources: {'/big.wasm': {bytes: big}},
     }),

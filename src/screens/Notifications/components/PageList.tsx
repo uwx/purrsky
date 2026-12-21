@@ -13,6 +13,7 @@ import {userStyle} from '#/lib/userstyles'
 import {logger} from '#/logger'
 import {listenSoftReset} from '#/state/events'
 import {
+  GROUPED_NOTIFICATIONS_PAGE_SIZE,
   type GroupedNotificationsFeed,
   type GroupedNotificationsPeek,
   type LoadedGroupedNotificationsPage,
@@ -20,6 +21,7 @@ import {
   useGroupedNotificationsQuery,
 } from '#/state/queries/notifications/grouped'
 import {useLastUnreadCheck} from '#/state/queries/notifications/unread'
+import {useAutoPagination} from '#/state/queries/util'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List, type ListMethods} from '#/view/com/util/List'
 import {LoadMoreRetryBtn} from '#/view/com/util/LoadMoreRetryBtn'
@@ -165,6 +167,11 @@ export function PageList({
     setHasBeenActive(true)
   }
 
+  const query = useGroupedNotificationsQuery({
+    feed,
+    seenAt,
+    enabled: hasBeenActive,
+  })
   const {
     data,
     isFetched,
@@ -175,7 +182,7 @@ export function PageList({
     isFetchingNextPage,
     fetchNextPage,
     refetch,
-  } = useGroupedNotificationsQuery({feed, seenAt, enabled: hasBeenActive})
+  } = query
 
   const notifications = data?.pages.flatMap(page => page.notifications) ?? []
   if (notifications.some(item => item.type === 'dislike')) {
@@ -262,14 +269,19 @@ export function PageList({
     onPress: () => loadLatest('pill'),
   })
 
-  let rows: Row[]
+  const rows = notifications.length ? buildRows(notifications, feed) : []
+  /*
+   * A follow group can add several people or none if they already appeared.
+   * Count the actual rows, excluding the "Followed you" header.
+   */
+  const itemCount =
+    feed === 'followers' ? Math.max(0, rows.length - 1) : notifications.length
+  useAutoPagination(query, itemCount, GROUPED_NOTIFICATIONS_PAGE_SIZE)
+
   if (notifications.length === 0) {
-    rows = [getPlaceholderRow({isError, isEmpty})]
-  } else {
-    rows = buildRows(notifications, feed)
-    if (isError) {
-      rows.push({type: 'loadMoreError', key: 'loadMoreError'})
-    }
+    rows.push(getPlaceholderRow({isError, isEmpty}))
+  } else if (isError) {
+    rows.push({type: 'loadMoreError', key: 'loadMoreError'})
   }
 
   const onRefresh = async () => {

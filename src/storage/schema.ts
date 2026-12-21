@@ -60,6 +60,11 @@ export type Device = {
 
   featureGateOverrides?: Record<string, boolean>
 
+  /**
+   * Whether lists of accounts (likes, reposts) show as a grid of avatars.
+   */
+  profileListGrid?: boolean
+
   trendingBetaEnabled: boolean
   keyboardShortcutsEnabled?: boolean
   /** Copy share links instead of opening the native share sheet. */
@@ -71,6 +76,7 @@ export type Device = {
   deerGateCache: string
   activitySubscriptionsNudged?: boolean
   threadgateNudged?: boolean
+  themeGalleryNudged?: boolean
   inviteFriendsFollowersPromoDismissed?: boolean
   /**
    * The device has been told what a tile is (code run from a post, which may

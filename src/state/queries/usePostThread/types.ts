@@ -62,6 +62,8 @@ export type ThreadItem =
         showParentReplyLine: boolean
         showChildReplyLine: boolean
         indent: number
+        straightReply: boolean
+        followsSameAuthor?: boolean
         isLastChild: boolean
         skippedIndentIndices: Set<number>
         precedesChildReadMore: boolean
@@ -106,6 +108,7 @@ export type ThreadItem =
        * Read more replies, downwards in the thread.
        */
       type: 'readMore'
+      indent: number
       key: string
       depth: number
       href: string
@@ -142,6 +145,8 @@ export type TraversalMetadata = {
    * calculated on the server.
    */
   depth: number
+  /** Visual column in tree view, counting forks rather than replies. */
+  indent: number
   /**
    * Indicates if this item is a "read more" link preceding this post that
    * continues the thread upwards.

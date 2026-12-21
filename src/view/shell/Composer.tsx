@@ -31,34 +31,27 @@ export function Composer() {
     return null
   }
 
-  if (state.editPost) {
-    return open ? (
+  const renderPresentation = (children: React.ReactNode) =>
+    open ? (
       <Animated.View
         style={[a.absolute, a.inset_0, t.atoms.bg]}
         entering={SlideInDown.duration(300).easing(Easing.out(Easing.exp))}
         exiting={SlideOutDown.duration(200).easing(Easing.in(Easing.quad))}
         aria-modal
         accessibilityViewIsModal>
-        <EditPostComposer post={state.editPost} />
+        {children}
       </Animated.View>
     ) : null
+
+  if (state.editPost) {
+    return renderPresentation(<EditPostComposer post={state.editPost} />)
   }
 
   return (
     <ComposePost
+      key={state.sessionKey}
       {...state}
-      renderPresentation={children =>
-        open ? (
-          <Animated.View
-            style={[a.absolute, a.inset_0, t.atoms.bg]}
-            entering={SlideInDown.duration(300).easing(Easing.out(Easing.exp))}
-            exiting={SlideOutDown.duration(200).easing(Easing.in(Easing.quad))}
-            aria-modal
-            accessibilityViewIsModal>
-            {children}
-          </Animated.View>
-        ) : null
-      }
+      renderPresentation={renderPresentation}
     />
   )
 }

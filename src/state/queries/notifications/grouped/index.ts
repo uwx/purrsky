@@ -37,7 +37,6 @@ import {
   didOrHandleUriMatches,
   embedViewRecordToPostView,
   getEmbeddedPost,
-  useAutoPagination,
 } from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
 import {useThreadgateHiddenReplyUris} from '#/state/threadgate-hidden-replies'
@@ -56,7 +55,7 @@ export type {
 type ProfileView = app.bsky.actor.defs.ProfileViewBasic
 type PostView = app.bsky.feed.defs.PostView
 
-const PAGE_SIZE = 30
+export const GROUPED_NOTIFICATIONS_PAGE_SIZE = 30
 
 const groupedNotificationsQueryKeyRoot = 'grouped-notifications'
 
@@ -179,7 +178,7 @@ export function useGroupedNotificationsQuery({
    */
   const seenAtMs = seenAt?.getTime()
 
-  const query = useInfiniteQuery({
+  return useInfiniteQuery({
     // Wait for moderation, so unmoderated rows never flash up
     enabled: enabled && !!moderationOpts,
     staleTime: STALE.INFINITY,
@@ -200,7 +199,7 @@ export function useGroupedNotificationsQuery({
           ? hydratePage(
               await client.call(app.bsky.notification.getGroupedNotifications, {
                 feed,
-                limit: PAGE_SIZE,
+                limit: GROUPED_NOTIFICATIONS_PAGE_SIZE,
                 cursor: nativeCursor,
               }),
               {viewerDid},
@@ -249,15 +248,6 @@ export function useGroupedNotificationsQuery({
       })
     },
   })
-
-  const itemCount =
-    query.data?.pages.reduce(
-      (count, page) => count + page.notifications.length,
-      0,
-    ) ?? 0
-  useAutoPagination(query, itemCount, PAGE_SIZE)
-
-  return query
 }
 
 type SelectArgs = NotificationModerationArgs & {

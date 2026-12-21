@@ -50,15 +50,18 @@ import {Provider as LanguagesProvider} from './languages'
 import {Provider as LargeAltBadgeProvider} from './large-alt-badge'
 import {Provider as LoadSmallPNGsProvider} from './load-small-pngs'
 import {Provider as LocalAltTextProvider} from './local-alt-text'
+import {Provider as LongPressDelayProvider} from './long-press-delay'
 import {Provider as MediaGridViewProvider} from './media-grid-view'
 import {MetricsDisplayPreferencesProvider} from './metrics-display-preference'
 import {Provider as MuffinProvider} from './muffin'
 import {Provider as NameOutlinesProvider} from './name-outlines'
 import {Provider as NoDiscoverProvider} from './no-discover-fallback'
 import {Provider as OmitViaFieldProvider} from './omit-via-field'
+import {Provider as OnekoProvider} from './oneko'
 import {Provider as OpenRouterProvider} from './openrouter'
 import {Provider as PasteToLinkEnabledProvider} from './paste-to-link-enabled'
 import {Provider as PdsLabelProvider} from './pds-label'
+import {Provider as PetCompanionProvider} from './pet-companion'
 import {Provider as PlcDirectoryProvider} from './plc-directory'
 import {Provider as PostNameReplacementProvider} from './post-name-replacement.tsx'
 import {Provider as ProfileThemesProvider} from './profile-themes'
@@ -66,11 +69,6 @@ import {Provider as RenderBridgedHtmlProvider} from './render-bridged-html'
 import {Provider as ReplyIconIndicatorsProvider} from './reply-icon-indicators'
 import {Provider as RepostCarouselProvider} from './repost-carousel-enabled'
 import {Provider as SeeThroughBlocksProvider} from './see-through-blocks'
-import {Provider as TealNowPlayingProvider} from './teal-now-playing'
-export {useOneko, useSetOneko} from './oneko'
-export {usePetCompanion, useSetPetCompanion} from './pet-companion'
-import {Provider as OnekoProvider} from './oneko'
-import {Provider as PetCompanionProvider} from './pet-companion'
 import {Provider as SeenPostsProvider} from './seen-posts'
 import {Provider as SettingsSyncProvider} from './settings-sync'
 import {Provider as ShowAvatarFollowButtonProvider} from './show-avatar-follow-button'
@@ -91,6 +89,7 @@ import {Provider as SixSevenCelebrationProvider} from './six-seven-celebration'
 import {Provider as SlingshotInstanceProvider} from './slingshot-instance'
 import {Provider as SubtitlesProvider} from './subtitles'
 import {Provider as TagSearchInstanceProvider} from './tag-search-instance'
+import {Provider as TealNowPlayingProvider} from './teal-now-playing'
 import {Provider as ThumbnailFormatProvider} from './thumbnail-format'
 import {Provider as TidSuffixProvider} from './tid-suffix'
 import {Provider as TokimekiInstanceProvider} from './tokimeki-instance'
@@ -161,6 +160,7 @@ export {useMediaGridView, useSetMediaGridView} from './media-grid-view'
 export {useMuffin, useSetMuffin} from './muffin'
 export {useSetShowNameOutlines, useShowNameOutlines} from './name-outlines'
 export {useOmitViaField, useSetOmitViaField} from './omit-via-field'
+export {useOneko, useSetOneko} from './oneko'
 export {
   useOpenRouterApiKey,
   useOpenRouterConfigured,
@@ -172,6 +172,7 @@ export {
   usePasteToLinkEnabled,
   useSetPasteToLinkEnabled,
 } from './paste-to-link-enabled'
+export {usePetCompanion, useSetPetCompanion} from './pet-companion'
 export {
   readPlcDirectory,
   usePlcDirectory,
@@ -322,6 +323,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                                                                                                                                                                 <ShowPostTagsProvider>
                                                                                                                                                                   <EmojiFontProvider>
                                                                                                                                                                     <PasteToLinkEnabledProvider>
+<LongPressDelayProvider>
                                                                                                                                                                       <TagSearchInstanceProvider>
                                                                                                                                                                         <DeckLayoutProvider>
                                                                                                                                                                           <ShowThreadPostNumbersProvider>
@@ -345,7 +347,8 @@ export function Provider({children}: PropsWithChildren<{}>) {
                                                                                                                                                                           </ShowThreadPostNumbersProvider>
                                                                                                                                                                         </DeckLayoutProvider>
                                                                                                                                                                       </TagSearchInstanceProvider>
-                                                                                                                                                                    </PasteToLinkEnabledProvider>
+                                                                                                                                                                    </LongPressDelayProvider>
+</PasteToLinkEnabledProvider>
                                                                                                                                                                   </EmojiFontProvider>
                                                                                                                                                                 </ShowPostTagsProvider>
                                                                                                                                                               </ReplyIconIndicatorsProvider>

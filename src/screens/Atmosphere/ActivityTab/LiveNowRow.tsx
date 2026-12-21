@@ -13,8 +13,15 @@ import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
+import {getShapeStyle, SHARP_CORNERS} from '#/lib/shapes'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
@@ -35,6 +42,7 @@ import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {contrastForeground} from '#/features/themes/accentForeground'
 import {type Livestream} from './useActivityFeedQuery'
 
 /** Fits one item with the next peeking in on phones. */
@@ -141,6 +149,8 @@ function LiveNowItemInner({
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
   const logProfilePress = useLogProfilePress('liveNowRow')
   const logPress = useLogContentPress()
   const author = getAssociatedProfile(view.associatedProfiles)
@@ -150,7 +160,9 @@ function LiveNowItemInner({
       ? moderateProfile(author, moderationOpts)
       : undefined
   const handle = author && sanitizeHandle(author.handle, '@')
+  const hideDisplayNames = useHideDisplayNames()
   const displayName =
+    !hideDisplayNames &&
     author &&
     sanitizeDisplayName(
       author.displayName ?? '',
@@ -162,6 +174,7 @@ function LiveNowItemInner({
   return (
     <View
       testID="activityFeedLiveNowItem"
+      {...{dataSet: {keyboardNavigationItem: 'true'}}}
       style={[a.flex_row, a.align_center, a.gap_md]}>
       <Link
         testID="activityFeedLiveNowThumbnail"
@@ -174,13 +187,13 @@ function LiveNowItemInner({
         onFocus={focusProps?.onFocus}
         style={[
           a.overflow_hidden,
-          a.rounded_md,
+          getShapeStyle(shape, a.rounded_md, a.rounded_md),
           t.atoms.bg_contrast_25,
           {width: thumbnailWidth, aspectRatio: 16 / 9},
         ]}>
         {!!view.image && (
           <Image
-            source={{uri: view.image}}
+            source={{uri: maybeModifyImageCdnHost(view.image, imageCdnHost)}}
             contentFit="cover"
             accessible={false}
             style={[a.absolute, a.inset_0]}
@@ -261,6 +274,8 @@ function LiveBadge({
   single: boolean
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const liveForeground = contrastForeground(t.palette.negative_500)
   const reducedMotion = useReducedMotion()
   const opacity = useSharedValue(1)
   const dotStyle = useAnimatedStyle(() => ({opacity: opacity.get()}))
@@ -293,6 +308,7 @@ function LiveBadge({
           borderBottomLeftRadius: 10,
           backgroundColor: 'rgba(0, 0, 0, 0.8)',
         },
+        shape === 'sharp' && SHARP_CORNERS,
       ]}>
       <View
         testID="activityFeedLiveNowStatus"
@@ -308,8 +324,8 @@ function LiveBadge({
         <Animated.View
           testID="activityFeedLiveNowDot"
           style={[
-            a.rounded_full,
-            {width: 5, height: 5, backgroundColor: 'white'},
+            getShapeStyle(shape, a.rounded_xs, a.rounded_full),
+            {width: 5, height: 5, backgroundColor: liveForeground},
             dotStyle,
           ]}
         />
@@ -319,7 +335,7 @@ function LiveBadge({
             style={[
               a.text_xs,
               a.font_semi_bold,
-              {color: 'white', textTransform: 'uppercase'},
+              {color: liveForeground, textTransform: 'uppercase'},
             ]}>
             <Trans comment="Badge on a livestream thumbnail while it is streaming. Keep it very short.">
               Live

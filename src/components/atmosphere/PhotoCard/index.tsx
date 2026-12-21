@@ -8,8 +8,15 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
-import {sanitizeDisplayName} from '#/lib/strings/display-names'
+import {getShapeStyle} from '#/lib/shapes'
+import {getAuthorPrimaryName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
@@ -52,6 +59,8 @@ export function PhotoCard({
    */
   const t = useTheme('dark')
   const appTheme = useTheme()
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   const images = getGalleryImages(view)
@@ -65,6 +74,8 @@ export function PhotoCard({
   })
 
   if (!images.length || !author) return null
+
+  const coverUri = maybeModifyImageCdnHost(images[0].thumbnail, imageCdnHost)
 
   const linkProps = {
     to: view.uri,
@@ -89,10 +100,11 @@ export function PhotoCard({
     <ThemeProvider theme="dark">
       <View
         testID="photoCard"
+        {...{dataSet: {keyboardNavigationItem: 'true'}}}
         style={[
           a.w_full,
           a.overflow_hidden,
-          a.rounded_lg,
+          getShapeStyle(shape, a.rounded_lg, a.rounded_lg),
           a.border,
           appTheme.atoms.bg_contrast_25,
           appTheme.atoms.border_contrast_low,
@@ -110,7 +122,7 @@ export function PhotoCard({
             }
             style={[a.absolute, a.inset_0]}>
             <Image
-              source={{uri: images[0].thumbnail}}
+              source={{uri: coverUri}}
               contentFit="cover"
               accessibilityIgnoresInvertColors
               style={[a.absolute, a.inset_0]}
@@ -118,7 +130,7 @@ export function PhotoCard({
             <PhotoStack images={images} photoCount={photoCount} />
           </Link>
         </View>
-        <PhotoCardBlur uri={images[0].thumbnail} enabled={blur} />
+        <PhotoCardBlur uri={coverUri} enabled={blur} />
 
         <View
           style={[
@@ -217,6 +229,8 @@ function PhotoStack({
   photoCount: number
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
   const reducedMotion = useReducedMotion()
   const [spread, setSpread] = useState(false)
   const previews = images.slice(1, 4)
@@ -235,7 +249,7 @@ function PhotoStack({
     return [
       a.absolute,
       a.overflow_hidden,
-      a.rounded_sm,
+      getShapeStyle(shape, a.rounded_sm, a.rounded_sm),
       {
         left: index * 14,
         width: 32,
@@ -276,7 +290,9 @@ function PhotoStack({
           key={`${index}:${image.thumbnail}`}
           style={tileStyle(index, index * 6 - 10)}>
           <Image
-            source={{uri: image.thumbnail}}
+            source={{
+              uri: maybeModifyImageCdnHost(image.thumbnail, imageCdnHost),
+            }}
             contentFit="cover"
             accessibilityIgnoresInvertColors
             style={[a.absolute, a.inset_0]}
@@ -311,10 +327,11 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
     : undefined
   const onAuthorPress = useCardAuthorPress()
   const handle = sanitizeHandle(profile.handle, '@')
-  const name = sanitizeDisplayName(
-    profile.displayName || sanitizeHandle(profile.handle),
-    moderation?.ui('displayName'),
-  )
+  const hideDisplayNames = useHideDisplayNames()
+  const name = getAuthorPrimaryName(profile, {
+    hideDisplayNames,
+    moderation: moderation?.ui('displayName'),
+  })
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
@@ -337,7 +354,7 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
         <Text emoji style={[a.text_md, a.font_bold]}>
           {name}
         </Text>
-        {profile.displayName && (
+        {!hideDisplayNames && profile.displayName && (
           <Text style={[a.text_sm, {color: t.palette.contrast_800}]}>
             {` ${handle}`}
           </Text>

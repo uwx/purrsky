@@ -481,6 +481,7 @@ let PostMenuItems = ({
       },
       quote: quotePost,
       replyTo,
+      redraftOf: postUri,
     })
   }
 

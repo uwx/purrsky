@@ -2,5 +2,7 @@
   Cache-Control: no-cache
 /static/iframe/vnds/sw.js
   Cache-Control: no-cache
+/opensearch.xml
+  Content-Type: application/opensearchdescription+xml
 /pwa/manifest.webmanifest
   Cache-Control: no-cache

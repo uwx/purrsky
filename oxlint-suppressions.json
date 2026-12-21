@@ -559,14 +559,6 @@
       "count": 1
     }
   },
-  "metro.config.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
-    "typescript/no-unsafe-call": {
-      "count": 1
-    }
-  },
   "modules/bottom-sheet/src/BottomSheetNativeComponent.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
@@ -1809,7 +1801,7 @@
   },
   "src/features/decoration/ui.web.tsx": {
     "bsky-internal/avoid-unwrapped-text": {
-      "count": 25
+      "count": 23
     }
   },
   "src/features/editPost/useEditPostMutation.ts": {
@@ -2188,9 +2180,6 @@
     }
   },
   "src/screens/PostThread/components/ThreadItemAnchor.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
     "simple-import-sort/imports": {
       "count": 1
     }
@@ -2266,11 +2255,6 @@
   "src/screens/ProfileList/components/SubscribeMenu.tsx": {
     "typescript/no-misused-promises": {
       "count": 2
-    }
-  },
-  "src/screens/SavedFeeds.tsx": {
-    "simple-import-sort/imports": {
-      "count": 1
     }
   },
   "src/screens/Search/modules/ExploreTrendingTopics.tsx": {
@@ -2591,11 +2575,6 @@
     }
   },
   "src/view/com/composer/ExternalEmbed.tsx": {
-    "simple-import-sort/imports": {
-      "count": 1
-    }
-  },
-  "src/view/com/composer/GifAltText.tsx": {
     "simple-import-sort/imports": {
       "count": 1
     }

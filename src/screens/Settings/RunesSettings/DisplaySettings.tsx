@@ -24,6 +24,10 @@ import {
   useSetBlurHiddenAttachments,
 } from '#/state/preferences/blur-hidden-attachments'
 import {
+  setCompactAccountLabels,
+  useCompactAccountLabels,
+} from '#/state/preferences/compact-account-labels'
+import {
   useDownloadFormat,
   useSetDownloadFormat,
 } from '#/state/preferences/download-format'
@@ -67,10 +71,11 @@ import * as Toggle from '#/components/forms/Toggle'
 import {Celebrate_Stroke2_Corner0_Rounded as CelebrateIcon} from '#/components/icons/Celebrate'
 import {EmojiSmile_Stroke2_Corner0_Rounded as EmojiIcon} from '#/components/icons/Emoji'
 import {Heart2_Stroke2_Corner0_Rounded as HeartIcon} from '#/components/icons/Heart2'
-import {Image_Stroke1_Corner0_Rounded as ImageIcon} from '#/components/icons/Image'
+import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
 import {MusicNote_Stroke2_Corner0_Rounded as MusicNoteIcon} from '#/components/icons/MusicNote'
 import {PageText_Stroke2_Corner0_Rounded as PageTextIcon} from '#/components/icons/Page'
-import {Pencil_Stroke2_Corner0_Rounded as PencilIcon} from '#/components/icons/Pencil'
+import {PencilLine_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
+import {Shield_Stroke2_Corner0_Rounded as ShieldIcon} from '#/components/icons/Shield'
 import {Tag_Stroke2_Corner2_Rounded as TagIcon} from '#/components/icons/Tag'
 import {UFO_Stroke2_Corner0_Rounded as UfoIcon} from '#/components/icons/UFO'
 import {Window_Stroke2_Corner2_Rounded as WindowIcon} from '#/components/icons/Window'
@@ -92,6 +97,7 @@ export function RunesDisplaySettingsScreen() {
   const blurHiddenAttachments = useBlurHiddenAttachments()
   const setBlurHiddenAttachments = useSetBlurHiddenAttachments()
 
+  const compactAccountLabels = useCompactAccountLabels()
   const showPostTags = useShowPostTags()
   const setShowPostTags = useSetShowPostTags()
   const hideBluemojiReactions = useHideBluemojiReactions()
@@ -150,6 +156,20 @@ export function RunesDisplaySettingsScreen() {
           <SettingsList.ItemIcon icon={UfoIcon} />
           <SettingsList.ItemText>
             <Trans>Compact posts</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+      <Toggle.Item
+        testID="compactAccountLabelsToggle"
+        name="compact_account_labels"
+        label={l`Compact account labels`}
+        value={compactAccountLabels}
+        onChange={setCompactAccountLabels}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={ShieldIcon} />
+          <SettingsList.ItemText>
+            <Trans>Compact account labels</Trans>
           </SettingsList.ItemText>
           <Toggle.Platform />
         </SettingsList.Item>

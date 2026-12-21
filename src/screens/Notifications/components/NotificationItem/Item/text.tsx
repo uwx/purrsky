@@ -1,8 +1,10 @@
 import {type StyleProp, type TextStyle} from 'react-native'
 import {moderateProfile} from '@bsky/sdk/moderation'
+import {type I18n} from '@lingui/core'
+import {defineMessage} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
-import {formatTimeAgo} from '#/lib/hooks/useTimeAgo'
+import {dateDiff, formatDateDiff} from '#/lib/hooks/useTimeAgo'
 import {makeProfileLink} from '#/lib/routes/links'
 import {forceLTR} from '#/lib/strings/bidi'
 import {getAuthorPrimaryName} from '#/lib/strings/display-names'
@@ -12,6 +14,7 @@ import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {atoms as a, select, useTheme, web} from '#/alf'
+import {HoverTooltip} from '#/components/HoverTooltip'
 import {InlineLinkText} from '#/components/Link'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
@@ -140,8 +143,26 @@ export function Name({profile}: {profile: bsky.profile.AnyProfileView}) {
 }
 
 /**
- * Relative time a notification happened, e.g. "7m ago". Shows the full date
- * on hover on web.
+ * How long ago a notification happened, as narrowly as possible to fit
+ * under the row's avatar, e.g. "7m" or "2y".
+ */
+function formatTimeNarrow(i18n: I18n, timestamp: string) {
+  const diff = dateDiff(timestamp, Date.now())
+  if (diff.unit === 'month' && diff.value >= 12) {
+    const years = Math.floor(diff.value / 12)
+    return i18n._(
+      defineMessage({
+        message: `${years}y`,
+        comment: 'How many years have passed, displayed in a narrow form',
+      }),
+    )
+  }
+  return formatDateDiff({diff, i18n})
+}
+
+/**
+ * Relative time a notification happened, e.g. "7m", shown under the row's
+ * avatar or icon. Shows the full date on hover on web.
  */
 export function Timestamp({date}: {date: string}) {
   const t = useTheme()
@@ -157,13 +178,20 @@ export function Timestamp({date}: {date: string}) {
   })
 
   return (
-    <TimeElapsed timestamp={date} timeToString={formatTimeAgo}>
+    <TimeElapsed timestamp={date} timeToString={formatTimeNarrow}>
       {({timeElapsed}) => (
-        <Text
-          title={niceDate(i18n, date)}
-          style={[a.self_start, a.text_sm, t.atoms.text_contrast_low, {color}]}>
-          {timeElapsed}
-        </Text>
+        <HoverTooltip label={niceDate(i18n, date)}>
+          <Text
+            numberOfLines={1}
+            style={[
+              a.text_sm,
+              a.text_center,
+              t.atoms.text_contrast_low,
+              {color},
+            ]}>
+            {timeElapsed}
+          </Text>
+        </HoverTooltip>
       )}
     </TimeElapsed>
   )

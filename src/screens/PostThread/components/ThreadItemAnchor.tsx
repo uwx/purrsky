@@ -1,7 +1,6 @@
 import {memo, useMemo, useState} from 'react'
 import {Text as RNText, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
-import {PostSkin} from '#/features/decoration/ui'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
@@ -43,22 +42,19 @@ import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {PostViewCount} from '#/screens/PostThread/components/PostViewCount'
-import {ReaderSeam} from '#/screens/PostThread/components/ReaderSeam'
-import {ReaderBracket} from '#/screens/PostThread/components/ReaderSeamControls'
 import {ThreadItemAnchorFollowButton} from '#/screens/PostThread/components/ThreadItemAnchorFollowButton'
+import {
+  LINEAR_AVI_WIDTH,
+  OUTER_SPACE,
+  READER_PART_PADDING,
+  REPLY_LINE_WIDTH,
+} from '#/screens/PostThread/const'
 import {
   POST_NUMBER_INLINE_OFFSET,
   ThreadItemPostNumber,
   useHasThreadItemPostNumber,
 } from '#/screens/PostThread/components/ThreadItemPostNumber'
-import {
-  LINEAR_AVI_WIDTH,
-  OUTER_SPACE,
-  READER_LINE_INDENT,
-  READER_SEAM_HEIGHT,
-  REPLY_LINE_WIDTH,
-} from '#/screens/PostThread/const'
-import {type ReaderSeam as ReaderSeamData} from '#/screens/PostThread/reader'
+import {getReaderModeration} from '#/screens/PostThread/reader'
 import {atoms as a, tokens, useTheme, web} from '#/alf'
 import {Button} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
@@ -93,18 +89,14 @@ import {useFeedItemFeedback} from '#/features/feedFeedback'
 import {useActorStatus} from '#/features/liveNow'
 import {PostPoll} from '#/features/pollblue/components/PostPoll'
 import {pollPostParts} from '#/features/pollblue/parse'
+import {PostTopic} from '#/features/topics/components/PostTopic'
+import {PostSkin} from '#/features/decoration/ui'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
-import {PostTopic} from '#/features/topics/components/PostTopic'
-
-export type ThreadItemAnchorReaderSeam = ReaderSeamData & {
-  onToggle: () => void
-  sort: string
-}
 
 export function ThreadItemAnchor({
   item,
-  readerSeam,
+  readerHeader = false,
   showViewCount = false,
   hideAttachments = false,
   onPostSuccess,
@@ -112,10 +104,10 @@ export function ThreadItemAnchor({
 }: {
   item: Extract<ThreadItem, {type: 'threadPost'}>
   /**
-   * Set in reader view: renders a bracket in the gutter and moves the anchor's
-   * controls and replies into a seam below the post body.
+   * Set in reader view, where the post's body renders as the first part of
+   * the reader thread: renders only the author header.
    */
-  readerSeam?: ThreadItemAnchorReaderSeam
+  readerHeader?: boolean
   showViewCount?: boolean
   /** Hide media already displayed in the surrounding media viewer. */
   hideAttachments?: boolean
@@ -138,7 +130,7 @@ export function ThreadItemAnchor({
           showViewCount={showViewCount}
           hideAttachments={hideAttachments}
           isRoot={isRoot}
-          readerSeam={readerSeam}
+          readerHeader={readerHeader}
           postShadow={postShadow}
           onPostSuccess={onPostSuccess}
           threadgateRecord={threadgateRecord}
@@ -235,7 +227,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   showViewCount,
   hideAttachments,
   isRoot,
-  readerSeam,
+  readerHeader,
   postShadow,
   onPostSuccess,
   threadgateRecord,
@@ -244,12 +236,11 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   showViewCount: boolean
   hideAttachments: boolean
   isRoot: boolean
-  readerSeam?: ThreadItemAnchorReaderSeam
+  readerHeader: boolean
   postShadow: Shadow<app.bsky.feed.defs.PostView>
   onPostSuccess?: (data: OnPostSuccessData) => void
   threadgateRecord?: app.bsky.feed.threadgate.Main
 }) {
-  const inReader = !!readerSeam
   const t = useTheme()
   const [nameRowHeight, setNameRowHeight] = useState<number>()
   const ax = useAnalytics()
@@ -259,15 +250,13 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   const feedItem = useFeedItemFeedback()
   const compactPosts = useCompactPosts()
   const isCompactPosts = !!compactPosts
+  // The first Reader block already includes its own top padding.
+  const authorGap = isCompactPosts ? tokens.space.sm : tokens.space.md
+  const readerInset = readerHeader ? READER_PART_PADDING : 0
   const avatarSize = isCompactPosts ? 34 : 42
   const sidePadding = isCompactPosts ? OUTER_SPACE - 2 : OUTER_SPACE
 
   const post = postShadow
-  const hasEngagement =
-    post.repostCount !== 0 ||
-    post.likeCount !== 0 ||
-    post.quoteCount !== 0 ||
-    post.bookmarkCount !== 0
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
@@ -399,15 +388,18 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   return (
     <View
       {...{
-        dataSet: {
-          keyboardNavigationPost: post.uri,
-          keyboardNavigationHref: makeProfileLink(
-            post.author,
-            'post',
-            new AtUri(post.uri).rkey,
-          ),
-          keyboardNavigationClickable: 'false',
-        },
+        // In reader view, the post's body is the keyboard stop instead
+        dataSet: readerHeader
+          ? undefined
+          : {
+              keyboardNavigationPost: post.uri,
+              keyboardNavigationHref: makeProfileLink(
+                post.author,
+                'post',
+                new AtUri(post.uri).rkey,
+              ),
+              keyboardNavigationClickable: 'false',
+            },
       }}>
       <ThreadItemAnchorParentReplyLine
         isRoot={isRoot}
@@ -427,7 +419,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               a.flex_row,
               hideDisplayNames ? a.align_center : a.align_start,
               isCompactPosts ? a.gap_sm : a.gap_md,
-              isCompactPosts ? a.pb_sm : a.pb_md,
+              {paddingBottom: authorGap - readerInset},
             ]}>
             <View collapsable={false}>
               <PreviewableUserAvatar
@@ -488,31 +480,31 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                         {displayName}
                       </Text>
 
-                      <ProfileBadges
-                        profile={authorShadow}
-                        size="md"
-                        interactive
-                        style={[a.pl_xs, isCompactPosts && {marginTop: 1}]}
-                      />
-                      {post.author.pronouns && (
-                        <View style={[a.pl_xs, a.flex_shrink_0]}>
-                          <PronounPill pronouns={post.author.pronouns} />
-                        </View>
-                      )}
-                    </View>
-                    {!hideDisplayNames && (
-                      <Text
-                        style={[
-                          isCompactPosts ? a.text_sm : a.text_md,
-                          a.leading_snug,
-                          t.atoms.text_contrast_medium,
-                        ]}
-                        numberOfLines={1}>
-                        {sanitizeHandle(post.author.handle, '@')}
-                      </Text>
+                    <ProfileBadges
+                      profile={authorShadow}
+                      size="md"
+                      interactive
+                      style={[a.pl_xs, isCompactPosts && {marginTop: 1}]}
+                    />
+                    {post.author.pronouns && (
+                      <View style={[a.pl_xs, a.flex_shrink_0]}>
+                        <PronounPill pronouns={post.author.pronouns} />
+                      </View>
                     )}
-                  </ProfileHoverCard>
-                </View>
+                  </View>
+                  {!hideDisplayNames && (
+                    <Text
+                      style={[
+                        isCompactPosts ? a.text_sm : a.text_md,
+                        a.leading_snug,
+                        t.atoms.text_contrast_medium,
+                      ]}
+                      numberOfLines={1}>
+                      {sanitizeHandle(post.author.handle, '@')}
+                    </Text>
+                  )}
+                </ProfileHoverCard>
+              </View>
               </Link>
               {/* EUROSKY: "› Topic" under the author, outside the author's link */}
               <PostTopic record={record} />
@@ -524,20 +516,14 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               />
             </View>
           </View>
-          <View>
-            {inReader && (
-              <ReaderBracket
-                left={-(sidePadding - READER_LINE_INDENT)}
-                bottom={
-                  readerSeam?.isThreadEnd && !readerSeam?.expanded
-                    ? tokens.space.sm + READER_SEAM_HEIGHT / 2
-                    : readerSeam?.expanded
-                      ? OUTER_SPACE
-                      : READER_SEAM_HEIGHT / 2
-                }
-              />
-            )}
-            <View style={[!inReader && (isCompactPosts ? a.pb_2xs : a.pb_sm)]}>
+          {readerHeader ? (
+            <PostAlerts
+              modui={getReaderModeration(moderation.ui('contentView'), 'author')}
+              view="compact"
+              style={isCompactPosts ? [a.pt_xs, a.pb_2xs] : [a.pt_2xs, a.pb_xs]}
+            />
+          ) : (
+            <View style={[isCompactPosts ? a.pb_2xs : a.pb_sm]}>
               <LabelsOnMyPost
                 post={post}
                 style={[isCompactPosts ? a.pb_2xs : a.pb_sm]}
@@ -584,13 +570,11 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 {!hideAttachments && post.embed && (
                   <View
                     style={[
-                      inReader
-                        ? a.pb_2xs
-                        : richText?.text
-                          ? isCompactPosts
-                            ? a.py_2xs
-                            : a.py_xs
-                          : [],
+                      richText?.text
+                        ? isCompactPosts
+                          ? a.py_2xs
+                          : a.py_xs
+                        : [],
                     ]}>
                     <Embed
                       embed={post.embed}
@@ -604,129 +588,114 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 )}
                 <PostTags post={post} style={[a.pb_0]} />
               </ContentHider>
-              {!inReader && (
-                <>
-                  <ExpandedPostDetails
-                    post={item.value.post}
-                    isThreadAuthor={isThreadAuthor}
-                    editedAt={post.editedAt}
-                    showViewCount={showViewCount}
-                  />
-                  {showExpandedMetrics ? (
-                    // Show this section unless we're *sure* it has no engagement.
-                    <View
-                      style={[
-                        a.flex_row,
-                        a.flex_wrap,
-                        a.align_center,
-                        {
-                          rowGap: a.gap_sm.gap,
-                          columnGap: a.gap_lg.gap,
-                        },
-                        a.border_t,
-                        a.mt_md,
-                        a.py_sm,
-                        t.atoms.border_contrast_low,
-                      ]}>
-                      {shouldShowThreadExpandedMetric(
-                        repostsMetricsDisplay,
-                        post.repostCount,
-                      ) ? (
-                        <Link to={repostsHref} label={l`Reposts of this post`}>
-                          <ThreadExpandedMetricText
-                            testID="repostCount-expanded"
-                            display={repostsMetricsDisplay}
-                            count={post.repostCount!}
-                            one="repost"
-                            other="reposts"
-                          />
-                        </Link>
-                      ) : null}
-                      {shouldShowThreadExpandedMetric(
-                        quotesMetricsDisplay,
-                        post.quoteCount,
-                      ) ? (
-                        <Link to={quotesHref} label={l`Quotes of this post`}>
-                          <ThreadExpandedMetricText
-                            testID="quoteCount-expanded"
-                            display={quotesMetricsDisplay}
-                            count={post.quoteCount!}
-                            one="quote"
-                            other="quotes"
-                          />
-                        </Link>
-                      ) : null}
-                      {shouldShowThreadExpandedMetric(
-                        likesMetricsDisplay,
-                        post.likeCount,
-                      ) ? (
-                        <Link to={likesHref} label={l`Likes on this post`}>
-                          <ThreadExpandedMetricText
-                            testID="likeCount-expanded"
-                            display={likesMetricsDisplay}
-                            count={post.likeCount!}
-                            one="like"
-                            other="likes"
-                          />
-                        </Link>
-                      ) : null}
-                      {shouldShowThreadExpandedMetric(
-                        savesMetricsDisplay,
-                        post.bookmarkCount,
-                      ) ? (
-                        <ThreadExpandedMetricText
-                          testID="bookmarkCount-expanded"
-                          display={savesMetricsDisplay}
-                          count={post.bookmarkCount!}
-                          one="save"
-                          other="saves"
-                        />
-                      ) : null}
-                    </View>
-                  ) : null}
-                  <KnownLikers
-                    post={post}
-                    feature={Features.PostThreadKnownLikersEnable}
-                    outerStyle={[a.pt_xs, a.pb_sm]}
-                  />
+              <>
+                <ExpandedPostDetails
+                  post={item.value.post}
+                  editedAt={post.editedAt}
+                  isThreadAuthor={isThreadAuthor}
+                  showViewCount={showViewCount}
+                />
+                {showExpandedMetrics ? (
+                  // Show this section unless we're *sure* it has no engagement.
                   <View
                     style={[
-                      !showExpandedMetrics && a.pt_sm,
-                      a.pb_2xs,
-                      !isCompactPosts && {
-                        marginLeft: -5,
+                      a.flex_row,
+                      a.flex_wrap,
+                      a.align_center,
+                      {
+                        rowGap: a.gap_sm.gap,
+                        columnGap: a.gap_lg.gap,
                       },
+                      a.border_t,
+                      a.mt_md,
+                      a.py_sm,
+                      t.atoms.border_contrast_low,
                     ]}>
-                    <PostControls
-                      big={!isCompactPosts}
-                      variant={isCompactPosts ? 'compact' : undefined}
-                      post={postShadow}
-                      record={record}
-                      richText={richText}
-                      onPressReply={onPressReply}
-                      logContext="PostThreadItem"
-                      threadgateRecord={threadgateRecord}
-                    />
+                    {shouldShowThreadExpandedMetric(
+                      repostsMetricsDisplay,
+                      post.repostCount,
+                    ) ? (
+                      <Link to={repostsHref} label={l`Reposts of this post`}>
+                        <ThreadExpandedMetricText
+                          testID="repostCount-expanded"
+                          display={repostsMetricsDisplay}
+                          count={post.repostCount!}
+                          one="repost"
+                          other="reposts"
+                        />
+                      </Link>
+                    ) : null}
+                    {shouldShowThreadExpandedMetric(
+                      quotesMetricsDisplay,
+                      post.quoteCount,
+                    ) ? (
+                      <Link to={quotesHref} label={l`Quotes of this post`}>
+                        <ThreadExpandedMetricText
+                          testID="quoteCount-expanded"
+                          display={quotesMetricsDisplay}
+                          count={post.quoteCount!}
+                          one="quote"
+                          other="quotes"
+                        />
+                      </Link>
+                    ) : null}
+                    {shouldShowThreadExpandedMetric(
+                      likesMetricsDisplay,
+                      post.likeCount,
+                    ) ? (
+                      <Link to={likesHref} label={l`Likes on this post`}>
+                        <ThreadExpandedMetricText
+                          testID="likeCount-expanded"
+                          display={likesMetricsDisplay}
+                          count={post.likeCount!}
+                          one="like"
+                          other="likes"
+                        />
+                      </Link>
+                    ) : null}
+                    {shouldShowThreadExpandedMetric(
+                      savesMetricsDisplay,
+                      post.bookmarkCount,
+                    ) ? (
+                      <ThreadExpandedMetricText
+                        testID="bookmarkCount-expanded"
+                        display={savesMetricsDisplay}
+                        count={post.bookmarkCount!}
+                        one="save"
+                        other="saves"
+                      />
+                    ) : null}
                   </View>
-                </>
-              )}
+                ) : null}
+                <KnownLikers
+                  post={post}
+                  feature={Features.PostThreadKnownLikersEnable}
+                  outerStyle={[a.pt_xs, a.pb_sm]}
+                />
+                <View
+                  style={[
+                    !showExpandedMetrics && a.pt_sm,
+                    a.pb_2xs,
+                    !isCompactPosts && {
+                      marginLeft: -5,
+                    },
+                  ]}>
+                  <PostControls
+                    big={!isCompactPosts}
+                    variant={isCompactPosts ? 'compact' : undefined}
+                    post={postShadow}
+                    record={record}
+                    richText={richText}
+                    onPressReply={onPressReply}
+                    logContext="PostThreadItem"
+                    threadgateRecord={threadgateRecord}
+                    postNumbering={postNumbering}
+                  />
+                </View>
+              </>
               <DebugFieldDisplay subject={post} />
             </View>
-            {readerSeam && (
-              <ReaderSeam
-                post={item}
-                expanded={readerSeam.expanded}
-                hiddenReplyCount={readerSeam.hiddenReplyCount}
-                continuationUri={readerSeam.continuationUri}
-                href={readerSeam.href}
-                sort={readerSeam.sort}
-                isThreadEnd={readerSeam.isThreadEnd}
-                onToggle={readerSeam.onToggle}
-                onPostSuccess={onPostSuccess}
-                threadgateRecord={threadgateRecord}
-              />
-            )}
-          </View>
+          )}
         </View>
       </GalleryBleed>
     </View>
@@ -770,7 +739,7 @@ function ExpandedPostDetails({
 
   /*
    * The via client is left out of the date's measured width and is capped
-   * to whatever room the reply setting and view count leave, so a long
+   * to whatever room the reply setting and post meta leave, so a long
    * client name gets cut off rather than wrapping them onto a new line.
    * Native layout snaps sizes to the pixel grid, so onLayout can report a
    * fraction less than a sibling really takes; the spare point keeps that

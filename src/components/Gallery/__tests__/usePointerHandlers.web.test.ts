@@ -91,6 +91,7 @@ describe('usePointerHandlers (web)', () => {
     drag(100)
     expect(scrollTo).not.toHaveBeenCalled()
   })
+
   it('cancels a settle for a dot reveal and allows subsequent drags', () => {
     const {result} = setup()
     mouseDown(text)

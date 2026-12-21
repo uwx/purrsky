@@ -25,11 +25,7 @@ import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
-import {
-  POST_NUMBER_INLINE_OFFSET,
-  ThreadItemPostNumber,
-  useHasThreadItemPostNumber,
-} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {ThreadItemPostNumberUnderAvatar} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {
   LINEAR_AVI_WIDTH,
   OUTER_SPACE,
@@ -44,7 +40,7 @@ import {
   maybeApplyGalleryOffsetStyles,
 } from '#/components/images/Gallery'
 import {LabelsOnMyPost} from '#/components/moderation/LabelsOnMe'
-import {PostAlerts} from '#/components/moderation/PostAlerts'
+import {PostAlerts, usePostLabels} from '#/components/moderation/PostAlerts'
 import {PostHider} from '#/components/moderation/PostHider'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
@@ -250,8 +246,9 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
   const post = item.value.post
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
-  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
+  const contentUI = moderation.ui('contentList')
+  const labels = usePostLabels(contentUI, !!item.ui.followsSameAuthor)
   const richText = useMemo(
     () =>
       new RichTextAPI({
@@ -336,7 +333,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
             paddingBottom: bottomPadding,
           }}
           disabled={overrides?.moderation === true}
-          modui={moderation.ui('contentList')}
+          modui={contentUI}
           hiderStyle={[
             a.bg_transparent,
             {
@@ -365,6 +362,10 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 moderation={moderation.ui('avatar')}
                 type={post.author.associated?.labeler ? 'labeler' : 'user'}
                 live={live}
+              />
+              <ThreadItemPostNumberUnderAvatar
+                value={postNumbering}
+                avatarSize={avatarSize}
               />
 
               {(item.ui.showChildReplyLine ||
@@ -396,6 +397,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 </Text>
               )}
               <PostMeta
+                accountLabels={labels?.header}
                 author={post.author}
                 moderation={moderation}
                 timestamp={post.indexedAt}
@@ -406,7 +408,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                   compactPosts ? a.pb_0 : a.pb_xs,
                   maybeApplyGalleryOffsetStyles('meta', {
                     post,
-                    modui: moderation.ui('contentList'),
+                    modui: labels?.row ?? contentUI,
                     additionalCauses: additionalPostAlerts,
                   }),
                 ]}
@@ -417,7 +419,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
               />
               <PostAlerts
                 post={post}
-                modui={moderation.ui('contentList')}
+                modui={labels?.row ?? contentUI}
                 style={[a.pb_2xs]}
                 additionalCauses={additionalPostAlerts}
               />
@@ -433,29 +435,15 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                     numberOfLines={limitLines ? MAX_POST_LINES : undefined}
                     authorHandle={post.author.handle}
                     shouldProxyLinks={true}
-                    suffixOffset={POST_NUMBER_INLINE_OFFSET}
-                    suffix={
-                      !limitLines && showPostNumber ? (
-                        <ThreadItemPostNumber value={postNumbering} />
-                      ) : undefined
-                    }
                   />
                   {limitLines && (
-                    <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-                      <ShowMoreTextButton
-                        style={[a.text_md]}
-                        onPress={onPressShowMore}
-                      />
-                      <ThreadItemPostNumber
-                        inline={false}
-                        value={postNumbering}
-                      />
-                    </View>
+                    <ShowMoreTextButton
+                      style={[a.text_md]}
+                      onPress={onPressShowMore}
+                    />
                   )}
                 </View>
-              ) : (
-                <ThreadItemPostNumber inline={false} value={postNumbering} />
-              )}
+              ) : null}
               <PostPoll post={post} />
               <TranslatedPost hideTranslateLink post={post} />
               {post.embed && (
@@ -464,7 +452,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                     userStyle('wsky-post__embed'),
                     maybeApplyGalleryOffsetStyles('embed', {
                       post,
-                      modui: moderation.ui('contentList'),
+                      modui: labels?.row ?? contentUI,
                       additionalCauses: additionalPostAlerts,
                     }),
                     a.pb_xs,

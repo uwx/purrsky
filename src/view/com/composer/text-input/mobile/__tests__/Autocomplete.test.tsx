@@ -9,8 +9,8 @@ import {
 import {Autocomplete, type AutocompleteSelection} from '../Autocomplete'
 
 const mockUseAutocomplete = jest.fn<typeof useAutocomplete>()
-const mockFetchBluemojiSuggestions = jest.fn((): Promise<unknown[]> =>
-  Promise.resolve([]),
+const mockFetchBluemojiSuggestions = jest.fn(
+  (..._args: unknown[]): Promise<unknown[]> => Promise.resolve([]),
 )
 
 jest.mock('#/components/Autocomplete', () => ({

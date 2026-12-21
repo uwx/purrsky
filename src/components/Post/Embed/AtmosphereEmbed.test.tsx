@@ -32,6 +32,7 @@ jest.mock('#/analytics', () => ({
 }))
 jest.mock('#/alf', () => ({
   atoms: {mt_sm: {marginTop: 8}},
+  tokens: {TRACKING: 0},
   web: () => undefined,
   platform: (options: {[key: string]: unknown}) =>
     options.default ?? options.web,
@@ -39,12 +40,27 @@ jest.mock('#/alf', () => ({
 jest.mock('#/state/preferences/see-through-blocks', () => ({
   useSeeThroughBlocks: () => false,
 }))
+jest.mock('#/features/decoration/ui', () => ({
+  PostSkin: ({children}: {children: unknown}) => children,
+}))
+jest.mock('#/features/frontpages/components/FrontpageLinkChip', () => ({
+  FrontpageLinkChip: () => null,
+}))
+jest.mock('#/features/frontpages/legacy/NewsroomLinkChip', () => ({
+  NewsroomLinkChip: () => null,
+}))
 jest.mock('#/state/queries/see-through-blocks', () => ({
   blockCausesFromViewer: () => [],
   useUnblockedPostQuery: () => ({data: undefined}),
 }))
+jest.mock('#/state/preferences/direct-fetch-records', () => ({
+  useDirectFetchRecords: () => false,
+}))
 jest.mock('#/components/Post/Embed/ThemeEmbed', () => ({
   ThemeEmbed: () => null,
+}))
+jest.mock('#/components/Post/Embed/ThemeEmbed/utils', () => ({
+  isThemeEmbed: () => false,
 }))
 jest.mock('#/features/bluemoji/packs/PackEmbed', () => ({
   PackEmbed: () => null,
@@ -55,8 +71,17 @@ jest.mock('#/features/tiles/components/TileEmbed', () => ({
 jest.mock('#/features/tokimeki/components/TokimekiPollEmbed', () => ({
   TokimekiPollEmbed: () => null,
 }))
+jest.mock('#/features/tokimeki/parse', () => ({
+  parseTokimekiPollUrl: () => undefined,
+  tokimekiPollFromRefs: () => undefined,
+}))
+jest.mock('#/features/pollblue/components/PostPoll', () => ({}))
 jest.mock('#/features/events/components/EventEmbed', () => ({
   EventEmbed: () => null,
+}))
+jest.mock('#/features/events/url', () => ({
+  eventFromRefs: () => undefined,
+  parseEventUrl: () => undefined,
 }))
 jest.mock('#/components/PostTags', () => ({
   PostTags: () => null,

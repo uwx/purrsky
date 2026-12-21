@@ -1,7 +1,11 @@
 import {memo, useMemo, useState} from 'react'
 import {StyleSheet, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
-import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
+import {
+  moderatePost,
+  type ModerationDecision,
+  type ModerationUI,
+} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
@@ -36,9 +40,8 @@ import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {
-  POST_NUMBER_INLINE_OFFSET,
-  ThreadItemPostNumber,
-  useHasThreadItemPostNumber,
+  ThreadItemPostNumberText,
+  ThreadItemPostNumberUnderAvatar,
 } from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {atoms as a, select, useTheme} from '#/alf'
 import {
@@ -47,7 +50,7 @@ import {
 } from '#/components/images/Gallery'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {LabelsOnMyPost} from '#/components/moderation/LabelsOnMe'
-import {PostAlerts} from '#/components/moderation/PostAlerts'
+import {PostAlerts, usePostLabels} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
 import {Embed} from '#/components/Post/Embed'
@@ -259,6 +262,15 @@ let FeedItemInner = ({
   const {currentAccount} = useSession()
   const compactPosts = useCompactPosts()
 
+  const contentUI = moderation.ui('contentList')
+  const labels = usePostLabels(
+    contentUI,
+    Boolean(
+      isThreadChild &&
+      record.reply?.parent.uri.startsWith(`at://${post.author.did}/`),
+    ),
+  )
+  const labelUI = labels?.row ?? contentUI
   const [hover, setHover] = useState(false)
 
   const [href] = useMemo(() => {
@@ -490,6 +502,10 @@ let FeedItemInner = ({
                 live={live}
               />
             </AviFollowButton>
+            <ThreadItemPostNumberUnderAvatar
+              value={postNumbering}
+              avatarSize={compactPosts ? 34 : 42}
+            />
             {isThreadParent && (
               <View
                 style={[
@@ -513,27 +529,56 @@ let FeedItemInner = ({
             isCarouselItem && IS_NATIVE && styles.layoutContentCarousel,
             maybeApplyGalleryOffsetStyles('meta', {
               post,
-              modui: moderation.ui('contentList'),
+              modui: labelUI,
               additionalCauses: additionalPostAlerts,
             }),
           ]}>
-          <PostMeta
-            author={post.author}
-            moderation={moderation}
-            timestamp={post.indexedAt}
-            editedAt={post.editedAt}
-            postHref={href}
-            postUri={post.uri}
-            record={record}
-            onOpenAuthor={onOpenAuthor}
-            showAvatar={isCarouselItem}
-            avatarSize={16}
-            narrowLayout={isCarouselItem}
-            constrainWidth={isCarouselItem && IS_NATIVE}
-            style={
-              isCarouselItem && IS_NATIVE ? styles.postMetaCarousel : undefined
-            }
-          />
+          {isCarouselItem ? (
+            // No avatar column here, so the thread position ends the header
+            <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+              <PostMeta
+                accountLabels={labels?.header}
+                author={post.author}
+                moderation={moderation}
+                timestamp={post.indexedAt}
+                editedAt={post.editedAt}
+                postHref={href}
+                postUri={post.uri}
+                record={record}
+                onOpenAuthor={onOpenAuthor}
+                showAvatar={isCarouselItem}
+                avatarSize={16}
+                narrowLayout={isCarouselItem}
+                constrainWidth={isCarouselItem && IS_NATIVE}
+                style={
+                  isCarouselItem && IS_NATIVE
+                    ? styles.postMetaCarousel
+                    : undefined
+                }
+              />
+              {/* Matches PostMeta's bottom padding, to centre on the same line */}
+              <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
+            </View>
+          ) : (
+            <PostMeta
+              accountLabels={labels?.header}
+              author={post.author}
+              moderation={moderation}
+              timestamp={post.indexedAt}
+              editedAt={post.editedAt}
+              postHref={href}
+              postUri={post.uri}
+              record={record}
+              onOpenAuthor={onOpenAuthor}
+              showAvatar={isCarouselItem}
+              avatarSize={16}
+              narrowLayout={isCarouselItem}
+              constrainWidth={isCarouselItem && IS_NATIVE}
+              style={
+                isCarouselItem && IS_NATIVE ? styles.postMetaCarousel : undefined
+              }
+            />
+          )}
           {showReplyTo &&
             (parentAuthor || isParentBlocked || isParentNotFound) && (
               <PostRepliedTo
@@ -555,11 +600,11 @@ let FeedItemInner = ({
             </Text>
           )}
           <PostContent
+            labelUI={labelUI}
             compactPosts={!!compactPosts}
             isCarouselItem={isCarouselItem}
             moderation={moderation}
             richText={richText}
-            postNumbering={postNumbering}
             postEmbed={post.embed}
             postAuthor={post.author}
             onOpenEmbed={onOpenEmbed}
@@ -599,10 +644,10 @@ let FeedItemInner = ({
 FeedItemInner = memo(FeedItemInner)
 
 let PostContent = ({
+  labelUI,
   compactPosts,
   isCarouselItem,
   post,
-  postNumbering,
   moderation,
   richText,
   postEmbed,
@@ -614,12 +659,12 @@ let PostContent = ({
   compactPosts: boolean
   isCarouselItem?: boolean
   moderation: ModerationDecision
+  labelUI: ModerationUI
   richText: RichTextAPI
   postEmbed: app.bsky.feed.defs.PostView['embed']
   postAuthor: app.bsky.feed.defs.PostView['author']
   onOpenEmbed: () => void
   post: app.bsky.feed.defs.PostView
-  postNumbering: FeedPostNumbering | undefined
   additionalPostAlerts?: AppModerationCause[]
   feedDescriptor?: string
 }): React.ReactNode => {
@@ -628,7 +673,6 @@ let PostContent = ({
     richText.text,
     htmlSegments,
   )
-  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
 
   const record = useMemo<app.bsky.feed.post.Main | undefined>(
     () =>
@@ -651,7 +695,7 @@ let PostContent = ({
       ]}>
       <PostAlerts
         post={post}
-        modui={moderation.ui('contentList')}
+        modui={labelUI}
         style={[a.pb_xs]}
         additionalCauses={additionalPostAlerts}
       />
@@ -668,28 +712,14 @@ let PostContent = ({
             style={[isCarouselItem ? a.text_md : [a.flex_1, a.text_md]]}
             authorHandle={postAuthor.handle}
             shouldProxyLinks={true}
-            suffixOffset={POST_NUMBER_INLINE_OFFSET}
-            suffix={
-              !limitLines && showPostNumber ? (
-                <ThreadItemPostNumber value={postNumbering} />
-              ) : undefined
-            }
           />
           {limitLines && (
-            <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-              <ShowMoreTextButton
-                style={[a.text_md]}
-                onPress={onPressShowMore}
-              />
-              <ThreadItemPostNumber inline={false} value={postNumbering} />
-            </View>
+            <ShowMoreTextButton style={[a.text_md]} onPress={onPressShowMore} />
           )}
         </View>
-      ) : (
-        <ThreadItemPostNumber inline={false} value={postNumbering} />
-      )}
+      ) : null}
       <PostPoll post={post} />
-      {record && <TranslatedPost post={post} />}
+      {record && <TranslatedPost hideTranslateLink post={post} />}
       {postEmbed ? (
         <View
           style={[
@@ -697,7 +727,7 @@ let PostContent = ({
             a.pb_xs,
             maybeApplyGalleryOffsetStyles('embed', {
               post,
-              modui: moderation.ui('contentList'),
+              modui: labelUI,
               additionalCauses: additionalPostAlerts,
             }),
           ]}>

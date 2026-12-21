@@ -53,6 +53,13 @@ import {
 } from '#/features/bluemoji/util'
 import {type Gif} from '#/features/gifPicker/types'
 import {
+  addPollOption,
+  createPollDraft,
+  type PollDraft as BskyPollDraft,
+  removePollOption,
+  updatePollOption,
+} from '#/features/polls/state'
+import {
   chosenTopic,
   followFirstHashtag,
   NEW_TOPIC_DRAFT,
@@ -119,11 +126,19 @@ type Link = {
   uri: UriString
 }
 
+type QuoteLink = Link & {
+  /**
+   * Whether it came from a post link in the text, so removing it loses
+   * nothing: the link is still there.
+   */
+  fromText?: boolean
+}
+
 // This structure doesn't exactly correspond to the data model.
 // Instead, it maps to how the UI is organized, and how we present a post.
 export type EmbedDraft = {
   // We'll always submit quote and actual media (images, video, gifs) chosen by the user.
-  quote: Link | undefined
+  quote: QuoteLink | undefined
   media:
     ImagesMedia | GalleryMedia | VideoMedia | GifMedia | GameMedia | undefined
   // This field may end up ignored if we have more important things to display than a link card:
@@ -143,6 +158,11 @@ export type PostDraft = {
    */
   tags: string[]
   embed: EmbedDraft
+  /**
+   * Upstream's Bluesky poll, separate from Witchsky's `embed.poll`. A post
+   * holds a poll or an embed, not both.
+   */
+  poll?: BskyPollDraft
   shortenedGraphemeLength: number
 }
 
@@ -186,6 +206,11 @@ export type PostAction =
   | {type: 'embed_update_event'; patch: Partial<EventDraft>}
   | {type: 'embed_set_event_record'; record: {uri: string; cid: string}}
   | {type: 'embed_remove_event'}
+  | {type: 'poll_add'}
+  | {type: 'poll_remove'}
+  | {type: 'poll_add_option'}
+  | {type: 'poll_remove_option'; optionId: string}
+  | {type: 'poll_update_option'; optionId: string; text: string}
 
 export function postHasAttachment(post: PostDraft): boolean {
   return Boolean(
@@ -193,7 +218,8 @@ export function postHasAttachment(post: PostDraft): boolean {
     post.embed.link ||
     post.embed.quote ||
     post.embed.poll ||
-    post.embed.event,
+    post.embed.event ||
+    post.poll,
   )
 }
 
@@ -631,6 +657,9 @@ function startingTopic(
 const pad2 = (n: number) => String(n).padStart(2, '0')
 
 function postReducer(state: PostDraft, action: PostAction): PostDraft {
+  if (state.poll && isEmbedAddAction(action)) {
+    return state
+  }
   switch (action.type) {
     case 'decorate': {
       return {
@@ -830,6 +859,7 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
           nextQuote = {
             type: 'link',
             uri: action.uri,
+            fromText: true,
           }
         }
       } else {
@@ -1143,7 +1173,53 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
         },
       }
     }
+    case 'poll_add': {
+      if (state.poll || hasEmbed(state.embed)) {
+        return state
+      }
+      return {...state, poll: createPollDraft()}
+    }
+    case 'poll_remove': {
+      return {...state, poll: undefined}
+    }
+    case 'poll_add_option': {
+      if (!state.poll) return state
+      return {...state, poll: addPollOption(state.poll)}
+    }
+    case 'poll_remove_option': {
+      if (!state.poll) return state
+      return {...state, poll: removePollOption(state.poll, action.optionId)}
+    }
+    case 'poll_update_option': {
+      if (!state.poll) return state
+      return {
+        ...state,
+        poll: updatePollOption(state.poll, action.optionId, action.text),
+      }
+    }
   }
+}
+
+function hasEmbed(embed: EmbedDraft) {
+  return !!(
+    embed.media ||
+    embed.quote ||
+    embed.link ||
+    embed.poll ||
+    embed.event
+  )
+}
+
+function isEmbedAddAction(action: PostAction) {
+  return (
+    action.type === 'embed_add_images' ||
+    action.type === 'embed_add_video' ||
+    action.type === 'embed_add_uri' ||
+    action.type === 'embed_add_gif' ||
+    action.type === 'embed_add_poll' ||
+    action.type === 'embed_add_event' ||
+    action.type === 'embed_add_game'
+  )
 }
 
 export function createComposerState({

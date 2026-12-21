@@ -182,6 +182,9 @@ export function useComposeIntent() {
 
       // Shared links go in without their tracking params
       text = text && untrackedText(text)
+
+      // Shared links go in without their tracking params
+      text = text && untrackedText(text)
       // Anything that isn't a post at-uri is ignored
       const quoteUri = parsePostAtUri(atUri)
       // EUROSKY: or a tile's, which the composer attaches after its checks.

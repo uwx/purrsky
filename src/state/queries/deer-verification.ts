@@ -5,15 +5,23 @@ import {
 } from '@atproto/api'
 import {type QueryClient, useQuery} from '@tanstack/react-query'
 
+import {
+  EUROSKY_DEFAULT_VERIFIER_LIST_URI,
+  PUBLIC_BSKY_SERVICE,
+  STARTER_PACK_MAX_SIZE,
+} from '#/lib/constants'
 import {useDeferredEnable} from '#/lib/hooks/useDeferredEnable'
+import {createServiceClient} from '#/lib/lexClient'
 import * as persisted from '#/state/persisted'
 import {STALE} from '#/state/queries'
+import {app} from '#/lexicons'
 import {type AnyProfileView} from '#/types/bsky/profile'
 import {useConstellationInstance} from '../preferences/constellation-instance'
 import {
   useDeerVerificationEnabled,
   useDeerVerificationTrustAppView,
   useDeerVerificationTrusted,
+  useEuroskyDefaultVerifiers,
 } from '../preferences/deer-verification'
 import {
   asUri,
@@ -33,6 +41,39 @@ export const RQKEY = (did: string, trusted: Set<string>) => [
   did,
   Array.from(trusted).sort(),
 ]
+
+const EUROSKY_VERIFIER_LIST_CREATOR = new AtUri(
+  EUROSKY_DEFAULT_VERIFIER_LIST_URI,
+).host
+const EUROSKY_VERIFIERS_QUERY_KEY = [
+  'eurosky-default-verifiers',
+  EUROSKY_DEFAULT_VERIFIER_LIST_URI,
+] as const
+
+async function fetchEuroskyVerifierDids(): Promise<string[]> {
+  const client = createServiceClient(PUBLIC_BSKY_SERVICE)
+  const dids: string[] = []
+  const seenCursors = new Set<string>()
+  let cursor: string | undefined
+  do {
+    const page = await client.call(app.bsky.graph.getList, {
+      list: EUROSKY_DEFAULT_VERIFIER_LIST_URI,
+      limit: 100,
+      cursor,
+    })
+    dids.push(...page.items.map(item => item.subject.did))
+    cursor = page.cursor
+    if (
+      cursor &&
+      dids.length < STARTER_PACK_MAX_SIZE &&
+      seenCursors.has(cursor)
+    ) {
+      throw new Error('Repeated cursor while fetching Eurosky verifier list')
+    }
+    if (cursor) seenCursors.add(cursor)
+  } while (cursor && dids.length < STARTER_PACK_MAX_SIZE)
+  return dids
+}
 
 type LinkedRecord = {
   link: ConstellationLink
@@ -186,9 +227,25 @@ export function useDeerVerificationLookup({
   isPending: boolean
 } {
   const instance = useConstellationInstance()
-  const trusted = useDeerVerificationTrusted()
+  const localTrusted = useDeerVerificationTrusted()
   const trustAppView = useDeerVerificationTrustAppView()
-  const deferredEnabled = useDeferredEnable(Boolean(enabled && profile))
+  const euroskyDefaultVerifiers = useEuroskyDefaultVerifiers()
+  const active = Boolean((enabled || euroskyDefaultVerifiers) && profile)
+  const deferredEnabled = useDeferredEnable(active)
+
+  const euroskyVerifiers = useQuery<string[]>({
+    queryKey: EUROSKY_VERIFIERS_QUERY_KEY,
+    queryFn: fetchEuroskyVerifierDids,
+    staleTime: STALE.HOURS.ONE,
+    retry: 2,
+    enabled: euroskyDefaultVerifiers && !!profile,
+    subscribed: euroskyDefaultVerifiers && !!profile,
+  })
+  const trusted = new Set(enabled ? localTrusted : undefined)
+  if (euroskyDefaultVerifiers) {
+    trusted.add(EUROSKY_VERIFIER_LIST_CREATOR)
+    for (const did of euroskyVerifiers.data ?? []) trusted.add(did)
+  }
 
   const linkedRecords = useQuery<LinkedRecord[] | undefined>({
     staleTime: STALE.HOURS.ONE,
@@ -202,26 +259,31 @@ export function useDeerVerificationLookup({
         trusted,
       )
     },
-    enabled: deferredEnabled,
-    subscribed: Boolean(enabled && profile),
+    enabled: deferredEnabled && trusted.size > 0,
+    subscribed: active && trusted.size > 0,
   })
 
-  if (profile === undefined) return {state: undefined, isPending: false}
+  if (!active || profile === undefined) {
+    return {state: profile?.verification, isPending: false}
+  }
+  const includeAppView = !enabled || trustAppView
   const deerVerifications = createVerificationViews(
     linkedRecords.data ?? [],
     profile,
   )
   const verificationState = createVerificationState(
-    trustAppView ? (profile.verification?.verifications ?? []) : [],
+    includeAppView ? (profile.verification?.verifications ?? []) : [],
     deerVerifications,
     profile,
     trusted,
-    trustAppView,
+    includeAppView,
   )
 
   return {
     state: verificationState,
-    isPending: Boolean(enabled) && linkedRecords.isPending,
+    isPending:
+      (euroskyDefaultVerifiers && euroskyVerifiers.isPending) ||
+      (trusted.size > 0 && linkedRecords.isPending),
   }
 }
 
@@ -245,14 +307,33 @@ export async function fetchDeerVerificationState(
 ): Promise<AppBskyActorDefs.VerificationState | undefined> {
   const settings =
     persisted.get('deerVerification') ?? persisted.defaults.deerVerification!
-  if (!settings.enabled) return profile.verification
+  const euroskyDefaultVerifiers = settings.euroskyDefaultVerifiers ?? false
+  if (!settings.enabled && !euroskyDefaultVerifiers) {
+    return profile.verification
+  }
 
   const instance =
     persisted.get('constellationInstance') ??
     persisted.defaults.constellationInstance!
   const trustAppView = settings.trustAppView ?? true
-  const trusted = new Set(settings.trusted)
-  if ((settings.trustedSelf ?? true) && viewerDid) trusted.add(viewerDid)
+  const trusted = new Set(settings.enabled ? settings.trusted : [])
+  if (settings.enabled && (settings.trustedSelf ?? true) && viewerDid) {
+    trusted.add(viewerDid)
+  }
+  if (euroskyDefaultVerifiers) {
+    trusted.add(EUROSKY_VERIFIER_LIST_CREATOR)
+    try {
+      const dids = await queryClient.fetchQuery({
+        queryKey: EUROSKY_VERIFIERS_QUERY_KEY,
+        queryFn: fetchEuroskyVerifierDids,
+        staleTime: STALE.HOURS.ONE,
+        retry: 2,
+      })
+      for (const did of dids) trusted.add(did)
+    } catch {
+      /* The list creator remains trusted while the list is unavailable. */
+    }
+  }
 
   const linkedRecords = await queryClient.fetchQuery<
     LinkedRecord[] | undefined
@@ -262,12 +343,13 @@ export async function fetchDeerVerificationState(
     queryFn: () =>
       getDeerVerificationLinkedRecords(instance, profile.did, trusted),
   })
+  const includeAppView = !settings.enabled || trustAppView
   return createVerificationState(
-    trustAppView ? (profile.verification?.verifications ?? []) : [],
+    includeAppView ? (profile.verification?.verifications ?? []) : [],
     createVerificationViews(linkedRecords ?? [], profile),
     profile,
     trusted,
-    trustAppView,
+    includeAppView,
   )
 }
 
@@ -275,12 +357,13 @@ export function useDeerVerificationProfileOverlay<V extends AnyProfileView>(
   profile: V,
 ): V {
   const enabled = useDeerVerificationEnabled()
+  const euroskyDefaultVerifiers = useEuroskyDefaultVerifiers()
   const verificationState = useDeerVerificationState({
     profile,
     enabled,
   })
 
-  return enabled
+  return enabled || euroskyDefaultVerifiers
     ? {
         ...profile,
         verification: verificationState,
@@ -292,6 +375,7 @@ export function useMaybeDeerVerificationProfileOverlay<
   V extends AnyProfileView,
 >(profile: V | undefined): V | undefined {
   const enabled = useDeerVerificationEnabled()
+  const euroskyDefaultVerifiers = useEuroskyDefaultVerifiers()
   const verificationState = useDeerVerificationState({
     profile,
     enabled,
@@ -299,7 +383,7 @@ export function useMaybeDeerVerificationProfileOverlay<
 
   if (!profile) return undefined
 
-  return enabled
+  return enabled || euroskyDefaultVerifiers
     ? {
         ...profile,
         verification: verificationState,

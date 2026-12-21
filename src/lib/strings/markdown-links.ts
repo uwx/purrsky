@@ -1,4 +1,5 @@
 import {isValidDid, isValidHandle} from '@atproto/syntax'
+import {UnicodeString} from '@bsky/sdk/richtext'
 
 const labelPattern = String.raw`\[[^\]]+\][ \t]*\(`
 const angleDestinationPattern = String.raw`<[^<>\r\n]+>`
@@ -20,17 +21,40 @@ export const ESCAPED_MARKDOWN_LINK_PATTERN = new RegExp(
 export const MARKDOWN_ESCAPE_PATTERN =
   /\\([!"#$%&'()*+,\-./:;<=>?@[\]\\^_`{|}~])/g
 
-/** Remove destination delimiters and Markdown punctuation escapes. */
-export function normalizeMarkdownLinkDestination(destination: string): string {
-  const uri = (
+export function unwrapMarkdownDestination(destination: string): string {
+  return (
     destination.startsWith('<') ? destination.slice(1, -1).trim() : destination
   ).replace(MARKDOWN_ESCAPE_PATTERN, '$1')
+}
+
+/** Remove destination delimiters and Markdown punctuation escapes. */
+export function normalizeMarkdownLinkDestination(destination: string): string {
+  const uri = unwrapMarkdownDestination(destination)
   // A bare hostname with a numeric port is still a web destination.
   const isHostWithPort =
     /^(?:localhost|[^/:?#]+\.[^/:?#]+):\d+(?:[/?#]|$)/i.test(uri)
   return !isHostWithPort && /^[a-z][a-z0-9+.-]*:/i.test(uri)
     ? uri
     : `https://${uri}`
+}
+
+/** Tags are at most this many graphemes long, as the lexicon allows. */
+const MAX_TAG_GRAPHEMES = 64
+
+/**
+ * The tag a masked link's destination names, if it's a hashtag rather than a
+ * URL, e.g. "meow" for `[text](#meow)`.
+ */
+export function getMarkdownTagDestination(
+  destination: string,
+): string | undefined {
+  if (destination.startsWith('<')) return undefined
+  const value = destination.replace(MARKDOWN_ESCAPE_PATTERN, '$1')
+  const tag = /^#([^\s#]\S*)$/u.exec(value)?.[1]
+  if (!tag || new UnicodeString(tag).graphemeLength > MAX_TAG_GRAPHEMES) {
+    return undefined
+  }
+  return tag
 }
 
 /** Keep parentheses in a URL from closing a generated masked link. */
@@ -62,9 +86,7 @@ export function isEmojiDestination(destination: string) {
 export function getMarkdownMentionDestination(
   destination: string,
 ): string | undefined {
-  const value = (
-    destination.startsWith('<') ? destination.slice(1, -1).trim() : destination
-  ).replace(MARKDOWN_ESCAPE_PATTERN, '$1')
+  const value = unwrapMarkdownDestination(destination)
   if (value.startsWith('@') && isValidHandle(value.slice(1))) {
     return value.slice(1).toLowerCase()
   }

@@ -27,6 +27,12 @@ export const BSKY_SERVICE = 'https://bsky.social'
 export const BSKY_SERVICE_DID = 'did:web:bsky.social'
 export const PUBLIC_BSKY_SERVICE =
   ENV_PUBLIC_BSKY_SERVICE || 'https://public.api.bsky.app'
+/**
+ * Eurosky's public list of default trusted verifiers. Its creator is trusted
+ * even if the list cannot be fetched.
+ */
+export const EUROSKY_DEFAULT_VERIFIER_LIST_URI =
+  'at://did:plc:ooensn4mr5mhznzypvxelfa3/app.bsky.graph.list/3mogaw2g4an23'
 /** ozone.eurosky.social; its DID document resolves the labeler service endpoint. */
 export const EUROSKY_LABELER_DID = 'did:plc:h5cmg4t64mj4pxmqaiaoam7c'
 /**

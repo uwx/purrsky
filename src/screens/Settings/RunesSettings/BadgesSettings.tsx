@@ -11,6 +11,7 @@ import {
   useDeerVerificationEnabled,
   useDeerVerificationTrustAppView,
   useDeerVerificationTrusted,
+  useEuroskyDefaultVerifiers,
   useSetDeerVerification,
   useSetDeerVerificationEnabled,
   useSetDeerVerificationTrust,
@@ -64,6 +65,7 @@ export function RunesBadgesSettingsScreen() {
   const deerVerification = useDeerVerification()
   const deerVerificationEnabled = useDeerVerificationEnabled()
   const trustAppView = useDeerVerificationTrustAppView()
+  const euroskyDefaultVerifiers = useEuroskyDefaultVerifiers()
   const setDeerVerification = useSetDeerVerification()
   const setDeerVerificationEnabled = useSetDeerVerificationEnabled()
 
@@ -88,6 +90,23 @@ export function RunesBadgesSettingsScreen() {
           style={[a.w_full]}>
           <Toggle.LabelText style={[a.flex_1]}>
             <Trans>Use own selection of trusted verifiers</Trans>
+          </Toggle.LabelText>
+          <Toggle.Platform />
+        </Toggle.Item>
+        <Toggle.Item
+          testID="euroskyDefaultVerifiersToggle"
+          name="eurosky_default_verifiers"
+          label={l`Trust default Eurosky verifiers`}
+          value={euroskyDefaultVerifiers}
+          onChange={value =>
+            setDeerVerification({
+              ...deerVerification,
+              euroskyDefaultVerifiers: value,
+            })
+          }
+          style={[a.w_full]}>
+          <Toggle.LabelText style={[a.flex_1]}>
+            <Trans>Trust default Eurosky verifiers</Trans>
           </Toggle.LabelText>
           <Toggle.Platform />
         </Toggle.Item>

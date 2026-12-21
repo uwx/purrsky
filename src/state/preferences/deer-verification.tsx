@@ -59,6 +59,10 @@ export function useDeerVerificationTrustAppView() {
   return useDeerVerification().trustAppView ?? true
 }
 
+export function useEuroskyDefaultVerifiers() {
+  return useDeerVerification().euroskyDefaultVerifiers ?? false
+}
+
 export function useDeerVerificationTrusted() {
   const deerVerification = useDeerVerification()
   const {currentAccount} = useSession()

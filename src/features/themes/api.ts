@@ -21,6 +21,7 @@ import {useMaterialYouPalette} from '#/alf/util/materialYou'
 import {IS_WEB} from '#/env'
 import {DEFAULT_ACTIVE_THEME, FEATURED_THEMES} from './catalog'
 import {materialYouStyleForSet, resolveMaterialYouRecord} from './materialYou'
+import {MU_THEME_COLLECTION, MU_THEMES} from './muTheme'
 import {
   type ActiveTheme,
   FEATURED_THEME_COLLECTION_URIS,
@@ -392,7 +393,7 @@ export function useThemeLibrary() {
         seen.add(theme.uri)
         return true
       })
-      const featuredCollections = remoteCollections.length
+      const remoteFeatured = remoteCollections.length
         ? remoteCollections
         : [
             {
@@ -401,6 +402,13 @@ export function useThemeLibrary() {
               themes: FEATURED_THEMES,
             },
           ]
+      const muThemeUris = new Set(MU_THEMES.map(theme => theme.uri))
+      const hasMuThemes = remoteFeatured.some(collection =>
+        collection.themes.some(theme => muThemeUris.has(theme.uri)),
+      )
+      const featuredCollections = hasMuThemes
+        ? remoteFeatured
+        : [...remoteFeatured, MU_THEME_COLLECTION]
       return {
         own,
         saved: uniqueSavedThemes,

@@ -16,6 +16,7 @@ import {
 import {userStyle} from '#/lib/userstyles'
 import {type Shadow} from '#/state/cache/types'
 import {useAutoLikeOnRepost} from '#/state/preferences/auto-like-on-repost'
+import {useMuffin} from '#/state/preferences/muffin'
 import {
   useLikesMetricsDisplay,
   useQuotesMetricsDisplay,
@@ -48,6 +49,7 @@ import {ReactionBar} from '#/features/bluemoji/reactions/ReactionBar'
 import {makeProfileLink} from '#/lib/routes/links'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
+import {MuffinIcon} from '#/components/icons/Muffin'
 import {IS_WEB} from '#/env'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
 import {TileInstallButton} from '#/features/tiles/components/TileInstallButton'
@@ -105,6 +107,7 @@ function PostControlsInner({
   const ax = useAnalytics()
   const t = useTheme()
   const {t: l} = useLingui()
+  const muffin = useMuffin()
   const {openComposer} = useOpenComposer()
   const feedItem = useFeedItemFeedback()
   const {feedDescriptor} = feedItem
@@ -586,6 +589,19 @@ function PostControlsInner({
                 right: secondaryControlSpacingStyles.gap / 2,
               }}
             />
+          )}
+          {muffin && (
+            <PostControlButton
+              testID="postMuffinBtn"
+              big={big}
+              label={l`Muffin`}
+              onPress={() => Toast.show(l`Muffin!`)}
+              hitSlop={{
+                left: secondaryControlSpacingStyles.gap / 2,
+                right: secondaryControlSpacingStyles.gap / 2,
+              }}>
+              <PostControlButtonIcon icon={MuffinIcon} />
+            </PostControlButton>
           )}
           {/* EUROSKY: a post that carries a tile can install it; renders nothing otherwise. */}
           <TileInstallButton

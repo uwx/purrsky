@@ -2,7 +2,10 @@ import {createElement} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {renderToStaticMarkup} from 'react-dom/server'
 
-import {useDeerVerificationTrustAppView} from '#/state/preferences/deer-verification'
+import {
+  useDeerVerificationTrustAppView,
+  useEuroskyDefaultVerifiers,
+} from '#/state/preferences/deer-verification'
 import {type AnyProfileView} from '#/types/bsky/profile'
 import {useDeerVerificationState} from './deer-verification'
 
@@ -17,6 +20,7 @@ jest.mock('#/state/preferences/constellation-instance', () => ({
 jest.mock('#/state/preferences/deer-verification', () => ({
   useDeerVerificationTrusted: () => new Set(['did:plc:trusted']),
   useDeerVerificationTrustAppView: jest.fn(() => true),
+  useEuroskyDefaultVerifiers: jest.fn(() => false),
 }))
 jest.mock('./direct-fetch-record', () => ({LRU: class {}}))
 jest.mock('./resolve-identity', () => ({resolvePdsServiceUrl: jest.fn()}))
@@ -47,6 +51,7 @@ beforeEach(() => {
     .mocked(useQuery)
     .mockReturnValue({data: undefined} as ReturnType<typeof useQuery>)
   jest.mocked(useDeerVerificationTrustAppView).mockReturnValue(true)
+  jest.mocked(useEuroskyDefaultVerifiers).mockReturnValue(false)
 })
 
 it('keeps existing badges while a navigation defers the lookup', () => {
@@ -86,10 +91,41 @@ it('uses cached verification records even before interactions settle', () => {
   expect(renderVerificationState()).toEqual(profile.verification)
 })
 
-function renderVerificationState() {
+it('trusts members of the Eurosky default verifier list when enabled', () => {
+  const listCreator = 'did:plc:ooensn4mr5mhznzypvxelfa3'
+  const listMember = 'did:plc:listmember'
+  jest.mocked(useEuroskyDefaultVerifiers).mockReturnValue(true)
+  jest.mocked(useQuery).mockImplementation(((options: {
+    queryKey?: readonly unknown[]
+  }) => {
+    if (options.queryKey?.[0] === 'eurosky-default-verifiers') {
+      return {data: [listMember], isPending: false}
+    }
+    return {data: undefined, isPending: false}
+  }) as typeof useQuery)
+  const member = {
+    ...profile,
+    did: listMember,
+    verification: {...profile.verification!, trustedVerifierStatus: 'none'},
+  } satisfies AnyProfileView
+
+  expect(renderVerificationState(member, false)).toMatchObject({
+    trustedVerifierStatus: 'valid',
+  })
+  expect(useQuery).toHaveBeenCalledWith(
+    expect.objectContaining({
+      queryKey: ['deer-verification', listMember, [listCreator, listMember].sort()],
+    }),
+  )
+})
+
+function renderVerificationState(
+  profileView: AnyProfileView = profile,
+  enabled = true,
+) {
   let result: ReturnType<typeof useDeerVerificationState>
   function Probe() {
-    result = useDeerVerificationState({profile, enabled: true})
+    result = useDeerVerificationState({profile: profileView, enabled})
     return null
   }
   renderToStaticMarkup(createElement(Probe))

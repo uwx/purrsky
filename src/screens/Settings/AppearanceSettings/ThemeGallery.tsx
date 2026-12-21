@@ -21,6 +21,7 @@ import {
   materialYouSetForStyle,
   resolveMaterialYouRecord,
 } from '#/features/themes/materialYou'
+import {MU_THEME_COLLECTION} from '#/features/themes/muTheme'
 import {ThemeCard} from '#/features/themes/ThemeCard'
 import {
   FEATURED_THEME_COLLECTION_URI,
@@ -71,6 +72,7 @@ export function ThemeGalleryScreen({route, navigation}: Props) {
       name: 'Featured themes',
       themes: FEATURED_THEMES,
     },
+    MU_THEME_COLLECTION,
   ]
   const collectionSections = remoteCollections
     .map(collection => ({

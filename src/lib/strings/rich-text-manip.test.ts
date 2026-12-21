@@ -39,6 +39,43 @@ function facetTexts(rt: RichText, onlyLinks = false) {
 }
 
 describe('facet syntax', () => {
+  it('turns a masked hashtag destination into a tag', () => {
+    expect(parseMarkdownLinks('so [cute cats](#meow)!')).toEqual({
+      text: 'so cute cats!',
+      facets: [
+        {
+          index: {byteStart: 3, byteEnd: 12},
+          features: [{$type: 'app.bsky.richtext.facet#tag', tag: 'meow'}],
+        },
+      ],
+    })
+    expect(parseMarkdownLinks('[x]($TSLA)').facets[0].features[0]).toEqual({
+      $type: 'app.bsky.richtext.facet#tag',
+      tag: '$TSLA',
+    })
+    // Not a tag: still a link, as before.
+    expect(parseMarkdownLinks('[x](#two words)').facets[0].features[0]).toEqual(
+      {
+        $type: 'app.bsky.richtext.facet#link',
+        uri: 'https://#two words',
+      },
+    )
+  })
+
+  it('highlights a complete masked tag in the editor', () => {
+    const text = '🌟 [cute cats](#meow)'
+    const rt = new RichText({text})
+    rt.detectFacetsWithoutResolution()
+    applyMarkdownLinkFacets(rt)
+    applyFacetSyntax(rt)
+
+    expect(rt.text).toBe(text)
+    expect(rt.facets?.flatMap(facet => facet.features)).toContainEqual({
+      $type: 'app.bsky.richtext.facet#tag',
+      tag: 'meow',
+    })
+  })
+
   it.each(['example.com', 'example.com:8080/path', 'localhost:3000/path'])(
     'continues to add HTTPS to a bare web destination: %s',
     destination => {

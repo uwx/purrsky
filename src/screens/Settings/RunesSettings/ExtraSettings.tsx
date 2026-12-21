@@ -19,6 +19,7 @@ import {
   useDiscoverContextEnabled,
   useSetDiscoverContextEnabled,
 } from '#/state/preferences/discover-context-enabled'
+import {useMuffin, useSetMuffin} from '#/state/preferences/muffin'
 import {
   useOmitViaField,
   useSetOmitViaField,
@@ -58,6 +59,7 @@ import {Fediverse as FediverseIcon} from '#/components/icons/Fediverse'
 import {Hashtag_Stroke2_Corner0_Rounded as HashtagIcon} from '#/components/icons/Hashtag'
 import {LikeRepost_Stroke2_Corner2_Rounded as LikeRepostIcon} from '#/components/icons/Heart2'
 import {Lab_Stroke2_Corner0_Rounded as BeakerIcon} from '#/components/icons/Lab'
+import {MuffinIcon} from '#/components/icons/Muffin'
 import {PageText_Stroke2_Corner0_Rounded as PageTextIcon} from '#/components/icons/Page'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
@@ -90,6 +92,8 @@ export function RunesExtraSettingsScreen() {
   const setRenderBridgedHtml = useSetRenderBridgedHtml()
   const showBiteButton = useShowBiteButton()
   const setShowBiteButton = useSetShowBiteButton()
+  const muffin = useMuffin()
+  const setMuffin = useSetMuffin()
   const tidSuffix = useTidSuffix()
   const setTidSuffixControl = Dialog.useDialogControl()
   const autoTranslate = useAutoTranslatePosts()
@@ -122,6 +126,20 @@ export function RunesExtraSettingsScreen() {
           <SettingsList.ItemIcon icon={BiteIcon} />
           <SettingsList.ItemText>
             <Trans>Show bite, poke and explode in menus</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+      <Toggle.Item
+        testID="muffinToggle"
+        name="muffin"
+        label={l`Muffin button`}
+        value={muffin}
+        onChange={setMuffin}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={MuffinIcon} />
+          <SettingsList.ItemText>
+            <Trans>Show a muffin button on posts</Trans>
           </SettingsList.ItemText>
           <Toggle.Platform />
         </SettingsList.Item>

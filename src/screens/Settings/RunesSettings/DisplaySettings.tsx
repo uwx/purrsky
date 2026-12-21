@@ -14,7 +14,9 @@ import {
   useReplyIconIndicators,
   useSetCompactPosts,
   useSetReplyIconIndicators,
+  useSetShowTealNowPlaying,
   useSetShowThreadPostNumbers,
+  useShowTealNowPlaying,
   useShowThreadPostNumbers,
 } from '#/state/preferences'
 import {
@@ -66,6 +68,7 @@ import {Celebrate_Stroke2_Corner0_Rounded as CelebrateIcon} from '#/components/i
 import {EmojiSmile_Stroke2_Corner0_Rounded as EmojiIcon} from '#/components/icons/Emoji'
 import {Heart2_Stroke2_Corner0_Rounded as HeartIcon} from '#/components/icons/Heart2'
 import {Image_Stroke1_Corner0_Rounded as ImageIcon} from '#/components/icons/Image'
+import {MusicNote_Stroke2_Corner0_Rounded as MusicNoteIcon} from '#/components/icons/MusicNote'
 import {PageText_Stroke2_Corner0_Rounded as PageTextIcon} from '#/components/icons/Page'
 import {Pencil_Stroke2_Corner0_Rounded as PencilIcon} from '#/components/icons/Pencil'
 import {Tag_Stroke2_Corner2_Rounded as TagIcon} from '#/components/icons/Tag'
@@ -100,6 +103,8 @@ export function RunesDisplaySettingsScreen() {
   const setReplyIconIndicators = useSetReplyIconIndicators()
   const showThreadPostNumbers = useShowThreadPostNumbers()
   const setShowThreadPostNumbers = useSetShowThreadPostNumbers()
+  const showTealNowPlaying = useShowTealNowPlaying()
+  const setShowTealNowPlaying = useSetShowTealNowPlaying()
 
   const sixSevenCelebration = useSixSevenCelebration()
   const setSixSevenCelebration = useSetSixSevenCelebration()
@@ -163,6 +168,26 @@ export function RunesDisplaySettingsScreen() {
               <Trans>
                 Show blurred previews instead of collapsing attachments behind
                 content warnings. Tap to reveal them.
+              </Trans>
+            }
+          />
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+      <Toggle.Item
+        testID="showTealNowPlayingToggle"
+        name="show_teal_now_playing"
+        label={l`Show teal.fm song status`}
+        value={showTealNowPlaying}
+        onChange={setShowTealNowPlaying}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={MusicNoteIcon} />
+          <ItemTextWithSubtitle
+            titleText={<Trans>Show teal.fm song status</Trans>}
+            subtitleText={
+              <Trans>
+                Show what song a user is listening to on teal.fm on their
+                profile.
               </Trans>
             }
           />

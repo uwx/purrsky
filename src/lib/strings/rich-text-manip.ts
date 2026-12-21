@@ -10,10 +10,12 @@ import {
   ESCAPED_MARKDOWN_LINK_PATTERN,
   getMarkdownLinkHighlightRanges,
   getMarkdownMentionDestination,
+  getMarkdownTagDestination,
   isEmojiDestination,
   MARKDOWN_ESCAPE_PATTERN,
   MARKDOWN_LINK_PATTERN,
   normalizeMarkdownLinkDestination,
+  unwrapMarkdownDestination,
 } from './markdown-links'
 import {toShortUrl} from './url-helpers'
 
@@ -521,11 +523,27 @@ function collectFacetSyntax(rt: RichText): number[] {
   return deletionPoints
 }
 
+/** Detect a hashtag or cashtag that fills the entire destination. */
+export function getMarkdownTagFeature(destination: string) {
+  const value = unwrapMarkdownDestination(destination)
+  if (!/^[#＃$]/u.test(value)) return
+  const facet = firstDetectedFacet(value)
+  if (facet?.index.byteEnd === new UnicodeString(value).length) {
+    const tag = facet.features.find(AppBskyRichtextFacet.isTag)
+    if (tag) return tag
+  }
+  const tag = getMarkdownTagDestination(destination)
+  if (tag) return {$type: 'app.bsky.richtext.facet#tag' as const, tag}
+}
+
 /**
- * Use a mention facet for identity destinations and a link facet otherwise.
- * Emoji destinations never reach this: they are masked emoji, not facets.
+ * Use a tag facet for masked hashtags and cashtags, a mention facet for
+ * identity destinations, and a link facet otherwise. Emoji destinations never
+ * reach this: they are masked emoji, not facets.
  */
 function getMarkdownDestinationFeature(destination: string) {
+  const tag = getMarkdownTagFeature(destination)
+  if (tag) return tag
   const did = getMarkdownMentionDestination(destination)
   return did
     ? {$type: 'app.bsky.richtext.facet#mention' as const, did}

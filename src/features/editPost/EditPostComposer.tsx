@@ -16,7 +16,10 @@ import {RichText} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
-import {shortenLinks} from '#/lib/strings/rich-text-manip'
+import {
+  applyFacetSyntax,
+  applyMarkdownLinkFacets,
+} from '#/lib/strings/rich-text-manip'
 import {useDialogStateControlContext} from '#/state/dialogs'
 import {toPostLanguages} from '#/state/preferences/languages'
 import {useProfileQuery} from '#/state/queries/profile'
@@ -30,6 +33,7 @@ import {OpenCameraBtn} from '#/view/com/composer/photos/OpenCameraBtn'
 import {SelectGifBtn} from '#/view/com/composer/photos/SelectGifBtn'
 import {PostLanguageSelect} from '#/view/com/composer/select-language/PostLanguageSelect'
 import {SelectMediaButton} from '#/view/com/composer/SelectMediaButton'
+import {getShortenedLength} from '#/view/com/composer/state/composer'
 import {TextInput} from '#/view/com/composer/text-input/TextInput'
 import {type TextInputRef} from '#/view/com/composer/text-input/TextInput.types'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
@@ -109,6 +113,8 @@ function Inner({
   const [richtext, setRichText] = useState(() => {
     const rt = new RichText({text: initialText})
     rt.detectFacetsWithoutResolution()
+    applyMarkdownLinkFacets(rt)
+    applyFacetSyntax(rt)
     return rt
   })
   const [initialLabels] = useState(() => getSelfLabels(record))
@@ -125,7 +131,7 @@ function Inner({
   const altsChanged = alts.some((alt, i) => alt !== initialImages[i]?.alt)
   const labelsChanged = labels.some(label => !initialLabels.includes(label))
   const isChanged = textChanged || langsChanged || altsChanged || labelsChanged
-  const graphemeLength = shortenLinks(richtext).graphemeLength
+  const graphemeLength = getShortenedLength(richtext)
   const hasContent = richtext.text.trim().length > 0 || !!record.embed
   const getSessionMetric = () => ({
     uri: post.uri,

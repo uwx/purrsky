@@ -90,7 +90,7 @@ export function richTextToRedraftString(
     const link = facet.features.find(AppBskyRichtextFacet.isLink)
     if (
       link &&
-      segment.text === toShortUrl(link.uri) &&
+      isShortenedUrl(segment.text, link.uri) &&
       /(^|\s|\()$/.test(rt.unicodeText.slice(0, facet.index.byteStart))
     ) {
       result += link.uri
@@ -118,12 +118,42 @@ export function richTextToRedraftString(
       continue
     }
 
+    const mention = facet.features.find(AppBskyRichtextFacet.isMention)
+    if (mention) {
+      result += `[${segment.text}](${mention.did})`
+      continue
+    }
+
+    const tag = facet.features.find(AppBskyRichtextFacet.isTag)
+    if (tag) {
+      result += `[${segment.text}](${tagDestination(tag.tag)})`
+      continue
+    }
+
     result += link
       ? `[${segment.text}](${formatMarkdownLinkDestination(link.uri)})`
       : segment.text
   }
 
   return result
+}
+
+function tagDestination(tag: string) {
+  return formatMarkdownLinkDestination(tag.startsWith('$') ? tag : `#${tag}`)
+}
+
+/**
+ * Whether a link's text is its URL as clients display it: without the
+ * protocol, and maybe cut short with an ellipsis. Clients shorten differently,
+ * so this accepts any prefix rather than only our `toShortUrl`.
+ */
+function isShortenedUrl(text: string, uri: string): boolean {
+  if (text === toShortUrl(uri)) return true
+  const bare = uri.replace(/^https?:\/\//i, '')
+  if (bare === uri || !text) return false
+  const prefix = text.replace(/(?:\.\.\.|…)$/, '')
+  if (prefix === text) return bare === text || bare === `${text}/`
+  return prefix.length > 0 && bare.startsWith(prefix)
 }
 
 /** Rebuild source syntax from overlapping facets, including markerless foreign facets. */
@@ -176,11 +206,25 @@ function redraftFormatting(rt: RichText): string {
           start, end, open: '[',
           close: `](${formatMarkdownLinkDestination(feature.uri)})`,
         })
-      } else if (
-        AppBskyRichtextFacet.isMention(feature) ||
-        AppBskyRichtextFacet.isTag(feature)
-      ) {
-        wrappers.push({start, end, open: '<', close: '>'})
+      } else if (AppBskyRichtextFacet.isTag(feature)) {
+        const enclosed = getEnclosedFacet(plain.slice(start, end))
+        wrappers.push(
+          enclosed && sharesFeature(facet, enclosed)
+            ? {start, end, open: '<', close: '>'}
+            : {
+                start,
+                end,
+                open: '[',
+                close: `](${tagDestination(feature.tag)})`,
+              },
+        )
+      } else if (AppBskyRichtextFacet.isMention(feature)) {
+        const enclosed = getEnclosedFacet(plain.slice(start, end))
+        wrappers.push(
+          enclosed && sharesFeature(facet, enclosed)
+            ? {start, end, open: '<', close: '>'}
+            : {start, end, open: '[', close: `](${feature.did})`},
+        )
       }
     }
   }

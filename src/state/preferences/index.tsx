@@ -52,6 +52,7 @@ import {Provider as LoadSmallPNGsProvider} from './load-small-pngs'
 import {Provider as LocalAltTextProvider} from './local-alt-text'
 import {Provider as MediaGridViewProvider} from './media-grid-view'
 import {MetricsDisplayPreferencesProvider} from './metrics-display-preference'
+import {Provider as MuffinProvider} from './muffin'
 import {Provider as NameOutlinesProvider} from './name-outlines'
 import {Provider as NoDiscoverProvider} from './no-discover-fallback'
 import {Provider as OmitViaFieldProvider} from './omit-via-field'
@@ -157,6 +158,7 @@ export {
   useSetLocalAltTextEnabled,
 } from './local-alt-text'
 export {useMediaGridView, useSetMediaGridView} from './media-grid-view'
+export {useMuffin, useSetMuffin} from './muffin'
 export {useSetShowNameOutlines, useShowNameOutlines} from './name-outlines'
 export {useOmitViaField, useSetOmitViaField} from './omit-via-field'
 export {
@@ -247,6 +249,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                       <RenderBridgedHtmlProvider>
                         <SeeThroughBlocksProvider>
                         <TealNowPlayingProvider>
+                        <MuffinProvider>
                         <OnekoProvider>
                         <PetCompanionProvider>
                           <ConstellationProvider>
@@ -414,6 +417,7 @@ export function Provider({children}: PropsWithChildren<{}>) {
                           </ConstellationProvider>
                         </PetCompanionProvider>
                         </OnekoProvider>
+                        </MuffinProvider>
                         </TealNowPlayingProvider>
                         </SeeThroughBlocksProvider>
                       </RenderBridgedHtmlProvider>

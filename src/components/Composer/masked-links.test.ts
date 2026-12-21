@@ -30,6 +30,30 @@ function createTapper() {
 }
 
 describe('composer masked link facets', () => {
+  it('commits masked hashtags and cashtags as tag facets', () => {
+    const hashtagTapper = createTapper()
+    const commitTag = jest.fn()
+    hashtagTapper.on('facetCommitted', facet =>
+      commitTag(normalizeComposerLink(facet)),
+    )
+    hashtagTapper.handleTextChange('[cute cats](#meow) ')
+
+    expect(commitTag).toHaveBeenLastCalledWith(
+      expect.objectContaining({type: 'tag', value: 'meow'}),
+    )
+
+    const cashtagTapper = createTapper()
+    const commitCashtag = jest.fn()
+    cashtagTapper.on('facetCommitted', facet =>
+      commitCashtag(normalizeComposerLink(facet)),
+    )
+    cashtagTapper.handleTextChange('[money]($TSLA) ')
+
+    expect(commitCashtag).toHaveBeenLastCalledWith(
+      expect.objectContaining({type: 'cashtag', value: 'TSLA'}),
+    )
+  })
+
   it.each([
     'steam://launch/3817250',
     'STEAM://launch/3817250',

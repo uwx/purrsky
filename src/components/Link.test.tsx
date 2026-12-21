@@ -70,6 +70,40 @@ it('preserves navigation markers on notification and list links', () => {
   })
 })
 
+it.each([{ctrlKey: true}, {metaKey: true}, {button: 1}])(
+  'opens a non-anchor notification row in a new tab for %j',
+  modifier => {
+    const to = '/profile/example.test/post/abc'
+    const {result} = renderHook(() => useLink({to, displayText: ''}))
+    result.current.onPress({
+      button: 0,
+      ...modifier,
+      target: {closest: () => null},
+      preventDefault: jest.fn(),
+    } as never)
+
+    expect(mockOpenLink).toHaveBeenCalledWith(to)
+    expect(mockDispatch).not.toHaveBeenCalled()
+  },
+)
+
+it('leaves modified clicks on nested anchors to the browser', () => {
+  const {result} = renderHook(() =>
+    useLink({to: '/profile/example.test/post/abc', displayText: ''}),
+  )
+  const preventDefault = jest.fn()
+  result.current.onPress({
+    button: 0,
+    ctrlKey: true,
+    target: {closest: () => ({href: '/profile/other.test'})},
+    preventDefault,
+  } as never)
+
+  expect(preventDefault).not.toHaveBeenCalled()
+  expect(mockOpenLink).not.toHaveBeenCalled()
+  expect(mockDispatch).not.toHaveBeenCalled()
+})
+
 it.each([
   'steam://launch/3817250',
   'spotify://track/123',

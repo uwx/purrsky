@@ -158,7 +158,18 @@ export function useLink({
   const onPress = useCallback(
     (e: GestureResponderEvent) => {
       if (IS_WEB && isModifiedClickEvent(e)) {
-        return
+        /*
+         * Notification rows are Pressables without an href. Only a real link
+         * (including one inside the row) can rely on the browser to open it.
+         */
+        const target = e.target as unknown as Element
+        if (
+          isExternal ||
+          !shouldClickOpenNewTab(e) ||
+          target.closest('a[href]')
+        ) {
+          return
+        }
       }
 
       const exitEarlyIfFalse = outerOnPress?.(e)

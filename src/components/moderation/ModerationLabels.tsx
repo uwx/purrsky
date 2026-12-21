@@ -149,7 +149,7 @@ function AccountLabels({
   causes: LabelCause[]
   postInset: number
   expandedPost: boolean
-} & Pills.CommonProps) {
+} & Required<Pills.CommonProps>) {
   const {i18n, t: l} = useLingui()
   const globalStrings = useGlobalLabelStrings()
   const {labelers} = useLabelDefinitions()
@@ -159,10 +159,8 @@ function AccountLabels({
   const probes = useRef<React.ComponentRef<typeof View>>(null)
   const [width, setWidth] = useState(0)
   const [sizes, setSizes] = useState<number[]>([])
-  const avatarSize = size === 'lg' ? 16 : 12
-  const paddingHorizontal = size === 'lg' ? 5 : 3
-  const paddingVertical = size === 'lg' ? 4 : 2
-  const minHeight = Math.max(avatarSize, SOURCE_SIZE) + 2 * paddingVertical
+  const {avatarSize, paddingHorizontal, paddingVertical, minHeight} =
+    Pills.labelMetrics[size]
   const textStyle = [
     size === 'lg' ? a.text_sm : a.text_xs,
     a.font_semi_bold,

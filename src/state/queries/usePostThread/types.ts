@@ -52,6 +52,7 @@ export type ThreadItem =
         showChildReplyLine: boolean
         indent: number
         straightReply: boolean
+        followsSameAuthor?: boolean
         isLastChild: boolean
         skippedIndentIndices: Set<number>
         precedesChildReadMore: boolean

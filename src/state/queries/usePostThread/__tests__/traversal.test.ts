@@ -39,6 +39,12 @@ it('indents only forks and carries their rails through single replies', () => {
       moderationOpts: {} as never,
     },
   )
+  // Returning to an earlier branch starts a fresh author row.
+  expect(
+    threadItems
+      .filter(item => item.type === 'threadPost' && item.ui.followsSameAuthor)
+      .map(item => item.key),
+  ).toEqual(['b', 'c', 'd', 'f'].map(uri))
   expect(
     threadItems.map(item => {
       if (item.type === 'readMore') return ['more', item.indent]

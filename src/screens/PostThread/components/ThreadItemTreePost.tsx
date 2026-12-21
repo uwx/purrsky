@@ -36,7 +36,7 @@ import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
 import {GalleryBleed} from '#/components/images/Gallery'
-import {PostAlerts} from '#/components/moderation/PostAlerts'
+import {PostAlerts, usePostLabels} from '#/components/moderation/PostAlerts'
 import {PostHider} from '#/components/moderation/PostHider'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
@@ -306,6 +306,8 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const moderation = item.moderation
+  const contentUI = moderation.ui('contentList')
+  const labels = usePostLabels(contentUI, !!item.ui.followsSameAuthor)
   const richText = useMemo(
     () =>
       new RichTextAPI({
@@ -370,7 +372,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
           }}
           href={postHref}
           disabled={overrides?.moderation === true}
-          modui={moderation.ui('contentList')}
+          modui={contentUI}
           iconSize={42}
           iconStyles={{marginLeft: 2, marginRight: 2}}
           profile={post.author}
@@ -381,6 +383,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
               <View style={[a.flex_row, a.align_center, a.gap_sm]}>
                 <TreeBranch item={item} />
                 <PostMeta
+                  accountLabels={labels?.header}
                   author={post.author}
                   moderation={moderation}
                   timestamp={post.indexedAt}
@@ -398,7 +401,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
                 <View style={[a.flex_1]}>
                   <PostAlerts
                     post={post}
-                    modui={moderation.ui('contentList')}
+                    modui={labels?.row ?? contentUI}
                     style={[a.pb_2xs]}
                     additionalCauses={additionalPostAlerts}
                   />

@@ -37,7 +37,9 @@ jest.mock('#/lib/sharing', () => ({}))
 jest.mock('#/lib/strings/url-helpers', () => ({
   ...jest.requireActual('#/lib/strings/url-helpers'),
 }))
-jest.mock('#/state/preferences', () => ({useGoLinksEnabled: () => false}))
+jest.mock('#/state/preferences/go-links-enabled', () => ({
+  useGoLinksEnabled: () => false,
+}))
 jest.mock('#/state/preferences/in-app-browser', () => ({}))
 jest.mock('#/routes', () => ({
   router: {matchPath: () => ['Profile', {name: 'example.test'}]},

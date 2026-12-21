@@ -12,6 +12,55 @@ Get the app itself:
 <img src="https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/badge_obtainium.png?raw=true"
 alt="Get it on Obtainium" height="54" /></a> -->
 
+## Improvements on upstream Witchsky
+
+Everything below is in this fork in addition to upstream Witchsky:
+
+### Writing and posts
+
+- **Parfait and blog.pckt rich text**: `**bold**`, `*italic*`, `~~strikethrough~~`, inline code, `||spoilers||`, `__underline__`, `==highlight==`, and language-aware fenced code blocks with syntax highlighting. The composer highlights and previews the source.
+- **Masked links and facets**: `[label](url)` links, `[label](@handle)` / `[label](did:...)` mentions, `[label](:emoji:)` custom emoji, and **hashtag masking** with `[label](#tag)` or `[label]($TICKER)`. Masked facets survive redrafting and editing.
+- **Custom emoji (Bluemoji)**: verified inline emoji read from their owner's PDS, picker and composer shortcode autocomplete, animated emoji, custom emoji reactions (reaction strip, dialog and notifications), packs (create, edit, share, copy with licence checks), bulk upload, and a configurable Bluemoji AppView.
+- **Post decoration workbench**: composer stickers and sticker packs (including animated GeoCities, pixel and 3D GIF packs), colors, inline text effects and post skins across views; installable viewer-local sticker packs and a searchable sticker catalog.
+- **Post interactions**: interoperable dislikes and counts with consent, a dislike button and a Constellation-backed dislike inbox; optional Wafrn-style bite, explode and atpoke actions; optional post **Muffin button**.
+- **TOKIMEKI bookmark lists**: bookmarks and editable bookmark lists through the TOKIMEKI AppView, with list pages and a configurable AppView.
+- **Games as tiles**: attach Flash (Ruffle), VNDS and TIC-80 games in the composer and publish them as tiles.
+- **Thread reader**: "Read as one post" thread view with reader brackets and seams, inline reply reveal, a thread action bar, keyboard navigation and reader-specific shortcuts.
+- **Thread post numbers**: numbered labels on same-author thread posts.
+- **Seen posts**: hide posts you have already seen from feeds and review them on a Seen posts screen.
+- **Drive**: public and passphrase-encrypted files and pastes; upload and download files, write Markdown or syntax-highlighted pastes, age/zlib encryption, private atproto Space storage and shareable links.
+- **On-device alt text and OCR**: generate alt text locally without uploading images (WebGPU/WASM or native local engines), including Indra OCR, plus custom prompts and hosted providers.
+- **MyMemory translation**: automatic post translation with MyMemory and a configurable contact email.
+
+### Profiles, themes, and personalization
+
+- **Profile decorations**: avatar frames, avatar shapes (circle, square, squircle, hexagon), animated avatars, display-name gradients and colors, Google Fonts, name outlines and profile themes, read from the shared `social.mu.deco.settings` record. Viewers can ignore custom name styles or profile themes.
+- **Theme library and profile themes**: create, edit, publish, save, remix and share themes; theme gallery and shareable collection pages; update checks; built-in Purrsky and **Mu** light/dark themes (Mu includes Pink, Blue, Orange, Green and Purple variants); set a custom theme as a profile theme.
+- **Fictionkin badge**: choose character labels and show a Fictionkin profile badge, with an option to hide your own badge from yourself.
+- **PVP badge**: PVP self-label profile badge.
+- **Profile links**: custom link icons and drag-to-reorder profile links.
+- **MDNI badge**: optional 🔞 badge for accounts asking minors not to interact.
+- **Oneko cat**: optional web-only cursor-chasing cat with coat, size, speed, hue, opacity, behavior, thoughts, sound, keyboard-perch, seasonal-hat, treat and accessibility settings.
+- **Pet companion**: bottom-screen pet with species and variants, shared Atmochi pets, and pet settings.
+- **Other display options**: blur hidden attachments instead of collapsing them, and rich text tag gradients for bridged Wafrn posts.
+
+### Reading, media, and navigation
+
+- **Deck layout**: one independently scrolling column per pinned feed on desktop/web.
+- **Media grid and masonry viewer**: media-only grid view for feeds and profiles, and a full-screen swipeable multi-image viewer with desktop thread and replies beside the image.
+- **Desktop notification inbox**: unread activity quick view in the desktop sidebar, account-wide mark as read, and improved quick-view links.
+- **Now playing**: optional teal.fm song status on profiles, showing what a user is listening to and linking to teal.fm.
+- **Moderation and visibility**: see through blocked quote cards anonymously, show messages from blocked accounts in group chats, show hidden lists, hide custom emoji reactions, and a 200-labeler cap.
+
+### News, mini-apps, and infrastructure
+
+- **News hub v2** (build-flag opt-in): interest-shaped news page with clustered stories, sections and topics, outlets, regions, languages and article pages with coverage and discussion; Dutch news backend; editorial **frontpages** stored on-protocol with a live editor; **supplements**/dossiers; outlet directory; RSS fallback; and the news feed.
+- **Topics** (build-flag opt-in): add one topic per new thread in the composer, show it after the author, and browse its topic page and feed.
+- **DASL tiles and mini-apps**: embed web tiles in posts, play them inline on web and native, browse, install and uninstall, post a tile, verify tile authors, catalogue and recommend tiles, and open the Apps tab.
+- **Worlds**: create, publish and open 3D worlds, scenes and avatars with a Bevy runtime, physics, scripting, MToon avatars, XR, meshlet HZB rendering and distributed iroh P2P networking with hybrid ECDSA P-384 and ML-DSA-65 envelopes.
+- **Trust default Eurosky verifiers**: optional rune that trusts Eurosky's public verifier list (its creator and members), alongside custom trusted verifiers and AppView verification.
+- **Service configuration**: Eurosky AppView preset, custom Bluemoji AppView, custom TOKIMEKI AppView and a configurable tag-search server.
+
 ## Improvements on Bluesky
 
 - Cooler name (and kawaii logo)
@@ -24,14 +73,10 @@ alt="Get it on Obtainium" height="54" /></a> -->
 - Embed player works with [stream.place](https://stream.place/) links!
 - Open posts in a configurable ATProto explorer, Skythread, and original bridged fedi instances
 - You can delete and redraft (basically edit!) posts
-- [Parfait-compatible formatting facets](https://tangled.org/juliet.paris/parfait/blob/c435dfe0f995feb6925aaaf8b6e1bad5494608cc/src/lib/formatting.ts): write `**bold**`, `*italic*` / `_italic_`, `~~strikethrough~~`, inline `` `code` ``, and `||spoiler||` in the composer. Web styles the editable source; native shows a formatted preview. Escape a marker with `\` to keep it literal. Markers remain in posted text for other clients; spoilers use reversible ROT18 obscuring, not encryption, and reveal on tap in supporting clients.
-- Language-aware [code highlighting adapted from Parfait](https://tangled.org/juliet.paris/parfait/blob/c435dfe0f995feb6925aaaf8b6e1bad5494608cc/src/lib/highlight.ts): fence code with a line such as ` ```ts ` and a closing line of three backticks. Posts, the web editor, and the native preview color supported languages (including Rust, Go, TypeScript, Python, HTML, CSS, SQL, and diffs); unknown or omitted languages use generic highlighting, while `text` keeps code plain. Fences stay in the posted record for other clients.
-- [blog.pckt formatting facets](https://pckt.blog): bold, italic, underline, strikethrough, inline code, and highlight, including combined styles. Compose underline with `__text__` and highlight with `==text==`; their delimiters are removed on posting to produce markerless blog.pckt facets. Existing blog.pckt posts retain literal Markdown, and their styles are preserved when redrafting.
 - Better defaults (alt text required 😉 autoplay off 🫨)
 - Read your chat threads with deleted/deactivated accounts
 - Unique repost icons in notifications
 - Repost carousels in following feed
-- Masonry media opens a fullscreen viewer with swipeable multi-image posts. Desktop puts interaction controls inline with the previous/next image arrows and shows the real post thread and replies beside the image, without repeating the main post's attachments; phones show "View post" inline with the arrows and interaction controls below. Close with Escape, Back, the close button, or a tap on the image backdrop.
 - Can download videos
 - Stable [CSS hooks for browser userstyles](./docs/userstyles.md)
 - Stay on a page when switching accounts

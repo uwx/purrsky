@@ -174,6 +174,7 @@ describe('buildReaderThread', () => {
       type: 'readMore',
       key: `readMore:${one.uri}`,
       depth: 2,
+      indent: 2,
       href: '/x',
       moreReplies: 5,
       skippedIndentIndices: new Set(),

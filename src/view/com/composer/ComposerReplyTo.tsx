@@ -121,7 +121,12 @@ export function ComposerReplyTo({
         disableNavigation={true}
       />
       <View style={[a.flex_1, a.pl_md, a.pr_sm, a.gap_2xs]}>
-        <View style={[a.flex_row, a.align_center, a.pr_xs]}>
+        <View
+          style={[
+            a.flex_row,
+            a.align_center,
+            onRemove ? {marginRight: -8} : a.pr_xs,
+          ]}>
           <Text
             style={[a.font_semi_bold, a.text_md, a.leading_snug, a.flex_shrink]}
             numberOfLines={1}
@@ -137,14 +142,14 @@ export function ComposerReplyTo({
               accessibilityHint={_(
                 msg`Posts this on its own instead of as a reply`,
               )}
-              size="tiny"
+              size="small"
               variant="ghost"
               color="secondary"
               shape="round"
               hitSlop={HITSLOP_10}
               onPress={onRemove}
               style={[a.ml_auto]}>
-              <ButtonIcon icon={XIcon} size="sm" />
+              <ButtonIcon icon={XIcon} />
             </Button>
           )}
         </View>

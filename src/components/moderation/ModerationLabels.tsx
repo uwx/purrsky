@@ -20,6 +20,8 @@ import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {
   accountLabelLayout,
+  COUNT_GAP,
+  COUNT_PADDING,
   DOT_SIZE,
   GAP,
   INNER_GAP,
@@ -34,7 +36,12 @@ export function ModerationLabels({
   causes,
   size = 'sm',
   postInset = 0,
-}: {causes: ModerationCause[]; postInset?: number} & Pills.CommonProps) {
+  expandedPost = false,
+}: {
+  causes: ModerationCause[]
+  postInset?: number
+  expandedPost?: boolean
+} & Pills.CommonProps) {
   const compact = useCompactAccountLabels()
   const accounts: LabelCause[] = []
   const other: ModerationCause[] = []
@@ -65,7 +72,12 @@ export function ModerationLabels({
         />
       ))}
       {accounts.length > 0 && (
-        <AccountLabels causes={accounts} size={size} postInset={postInset} />
+        <AccountLabels
+          causes={accounts}
+          size={size}
+          postInset={postInset}
+          expandedPost={expandedPost}
+        />
       )}
     </>
   )
@@ -75,7 +87,12 @@ function AccountLabels({
   causes,
   size,
   postInset,
-}: {causes: LabelCause[]; postInset: number} & Pills.CommonProps) {
+  expandedPost,
+}: {
+  causes: LabelCause[]
+  postInset: number
+  expandedPost: boolean
+} & Pills.CommonProps) {
   const {i18n, t: l} = useLingui()
   const globalStrings = useGlobalLabelStrings()
   const {labelers} = useLabelDefinitions()
@@ -96,10 +113,7 @@ function AccountLabels({
     t.atoms.text_contrast_medium,
   ]
   const warningStyle = {color: t.palette.negative_700}
-  const countStyle = [
-    ...textStyle,
-    {fontVariant: ['tabular-nums' as const], color: t.palette.primary_700},
-  ]
+  const countStyle = [...textStyle, {fontVariant: ['tabular-nums' as const]}]
   const names = causes.map(cause =>
     getLabelStrings(i18n.locale, globalStrings, cause.labelDef).name.replace(
       /\s+/g,
@@ -232,6 +246,7 @@ function AccountLabels({
             a.max_w_full,
             a.justify_start,
             a.overflow_hidden,
+            expandedPost && t.atoms.bg_contrast_25,
             getShapeStyle(shape, a.rounded_sm, a.rounded_full),
             {gap: GAP, paddingHorizontal, paddingVertical, minHeight},
           ]}
@@ -288,7 +303,7 @@ function AccountLabels({
                 a.flex_shrink,
                 t.atoms.bg_contrast_25,
                 getShapeStyle(shape, a.rounded_xs, a.rounded_full),
-                {gap: INNER_GAP, paddingHorizontal: INNER_GAP},
+                {gap: COUNT_GAP, paddingRight: COUNT_PADDING},
               ]}>
               <AvatarStack
                 profiles={sources.map(creator).filter(p => p !== undefined)}

@@ -93,7 +93,12 @@ export function PostAlerts({
   return (
     <Pills.Row size={size} style={[{marginLeft: -pillInset}, style]}>
       {causes.length > 0 && (
-        <ModerationLabels causes={causes} size={size} postInset={pillInset} />
+        <ModerationLabels
+          causes={causes}
+          size={size}
+          postInset={pillInset}
+          expandedPost={view === 'expanded'}
+        />
       )}
       {additionalCauses?.map(cause => (
         <Pills.Label

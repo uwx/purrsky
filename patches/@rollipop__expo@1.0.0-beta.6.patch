@@ -1,0 +1,24 @@
+diff --git a/dist/export.cjs b/dist/export.cjs
+index 59059914d79603e40456c4fe93e7d72740145e33..b4ca9c522c1e346b960b98e3c9c9538746e3aca3 100644
+--- a/dist/export.cjs
++++ b/dist/export.cjs
+@@ -51,6 +51,7 @@ async function createExportArtifactsAsync({ compatibility, options, extra = {},
+ 	const mapFilename = `${filename}.map`;
+ 	let source = code.replace(/^\/\/# sourceMappingURL=.*$/gm, "");
+ 	let sourceMap = map ? JSON.parse(map.toString()) : null;
++	const debugId = sourceMap?.debugId;
+ 	if (sourceMap) sourceMap.file = filename;
+ 	if (sourceMap && !options.inlineSourceMap) source += `\n//# sourceMappingURL=${extra.sourceMapUrl ?? node_path.default.posix.basename(mapFilename)}`;
+ 	if (options.bytecode) {
+@@ -64,7 +65,10 @@ async function createExportArtifactsAsync({ compatibility, options, extra = {},
+ 		});
+ 		source = result.hbc;
+ 		sourceMap = result.sourcemap ? JSON.parse(result.sourcemap) : null;
+-		if (sourceMap) sourceMap.file = filename;
++		if (sourceMap) {
++			sourceMap.file = filename;
++			if (debugId) sourceMap.debugId = debugId;
++		}
+ 	} else if (sourceMap && options.inlineSourceMap) source += `\n//# sourceMappingURL=data:application/json;base64,${Buffer.from(JSON.stringify(sourceMap)).toString("base64")}`;
+ 	const artifacts = [{
+ 		type: "js",

@@ -54,8 +54,40 @@ index b0b6479c2292763fd18eaee78b5e8d2dc4234493..694e901b1aef0e2ea569f071b5b2705a
  internal object WidgetsInteraction {
    fun handle(context: Context, source: String, target: String) {
      val layout = WidgetsLayoutRegistry.layout(context, source) ?: return
+diff --git a/scripts/build-bundle.mjs b/scripts/build-bundle.mjs
+index 2b4831729ac61c836bfa77efb326bed8a5ecea2d..a9eaad604921ba9429c07104dcc0b3d160959582 100644
+--- a/scripts/build-bundle.mjs
++++ b/scripts/build-bundle.mjs
+@@ -42,25 +42,14 @@ await fs.promises.mkdir(path.dirname(appBundlePath), { recursive: true });
+ const result = await spawn(
+   nodePath,
+   [
+-    require.resolve('expo/bin/cli'),
+-    'export:embed',
+-    '--platform',
++    path.join(projectRoot, 'scripts/widgets/build-expo-widgets-bundle.mjs'),
++    projectRoot,
+     platform,
+-    '--bundle-output',
+     appBundlePath,
+-    '--entry-file',
+-    path.join(__dirname, '../bundle/index.ts'),
+-    '--dev',
+-    'false',
+-    '--skip-server',
+   ],
+   {
+     stdio: 'inherit',
+     cwd: projectRoot,
+-    env: {
+-      ...process.env,
+-      EXPO_OVERRIDE_METRO_CONFIG: path.join(__dirname, '../metro.config.js'),
+-    },
+   }
+ );
+ 
 diff --git a/scripts/build-layout-registry.mjs b/scripts/build-layout-registry.mjs
-index d5fc1c8c396d652be23256129978cbd9cb7355a5..a1bdd8f8ff4f00078ba838bc1c2a6dd275a7bda9 100644
+index d5fc1c8c396d652be23256129978cbd9cb7355a5..6c6bc50e17e7d475f230b19449ec1b8f163af98c 100644
 --- a/scripts/build-layout-registry.mjs
 +++ b/scripts/build-layout-registry.mjs
 @@ -19,7 +19,9 @@ const registryEntryPath = path.join(__dirname, '../bundle/layout-registry-entry.
@@ -69,3 +101,32 @@ index d5fc1c8c396d652be23256129978cbd9cb7355a5..a1bdd8f8ff4f00078ba838bc1c2a6dd2
    const outputPath = path.resolve(projectRoot, registryOutput ?? defaultOutputPath);
    const defaultConfigPath =
      platform === 'android'
+@@ -85,25 +87,15 @@ async function bundleRegistryEntry({ projectRoot, platform, entryPath, bundlePat
+   const result = await spawn(
+     nodePath,
+     [
+-      require.resolve('expo/bin/cli'),
+-      'export:embed',
+-      '--platform',
++      path.join(projectRoot, 'scripts/widgets/build-expo-widgets-layout-registry.mjs'),
++      projectRoot,
+       platform,
+-      '--bundle-output',
+-      bundlePath,
+-      '--entry-file',
+       entryPath,
+-      '--dev',
+-      'false',
+-      '--skip-server',
++      bundlePath,
+     ],
+     {
+       stdio: 'inherit',
+       cwd: projectRoot,
+-      env: {
+-        ...process.env,
+-        EXPO_OVERRIDE_METRO_CONFIG: registryMetroConfigPath,
+-      },
+     }
+   );
+ 

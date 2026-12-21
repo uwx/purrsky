@@ -10,6 +10,9 @@ import {IS_ANDROID} from '#/env'
 import {compressIfNeeded} from './manip'
 import {type PickerImage} from './picker.shared'
 
+export {openMultiplePicker} from './picker.shared'
+export {type PickerImage as RNImage} from './picker.shared'
+
 async function getFile() {
   if (IS_ANDROID) {
     return await getAndroidFile()

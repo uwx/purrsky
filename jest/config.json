@@ -12,7 +12,7 @@
     "node"
   ],
   "transform": {
-    "\\.[jt]sx?$": "babel-jest"
+    "\\.[jt]sx?$": ["babel-jest", {"configFile": "./jest/babel.config.cjs"}]
   },
   "moduleNameMapper": {
     "^multiformats$": "<rootDir>/node_modules/multiformats/dist/src/index.js",

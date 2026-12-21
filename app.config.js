@@ -331,7 +331,6 @@ module.exports = function (_config) {
         ],
       },
       web: {
-        bundler: 'metro',
         favicon: './assets/favicon.png',
       },
       // updates: {
@@ -366,6 +365,7 @@ module.exports = function (_config) {
         checkAutomatically: 'NEVER',
       },
       plugins: [
+        '@rollipop/expo',
         [
           'expo-dev-client',
           {
@@ -806,6 +806,7 @@ module.exports = function (_config) {
       },
       experiments: {
         baseUrl: '/static',
+        reactCompiler: true,
         /*
          * The EAS build cache is keyed by the native fingerprint, which
          * ignores JS. Release builds embed the JS bundle, so the local

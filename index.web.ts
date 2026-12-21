@@ -1,3 +1,4 @@
+import '#/platform/globals.web'
 import '#/platform/markBundleStartTime'
 import '#/platform/polyfills'
 

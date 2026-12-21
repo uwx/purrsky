@@ -3,9 +3,11 @@
 ## Running Web App
 
 - `pnpm install`
-- `pnpm web`
+- `pnpm web` starts the Rolldown web dev server with full-page reload on successful rebuilds.
 
-You're all set!
+Use `pnpm build-web` for the production build. `pnpm web` no longer launches a
+combined native and web dev server; run native targets separately with
+`pnpm start`, `pnpm android`, or `pnpm ios`.
 
 ### Web browser support
 
@@ -19,8 +21,8 @@ The production Browserslist policy in `package.json` sets fixed minimums:
 | Samsung Internet | 18 |
 
 Run `pnpm build-web` and then `pnpm check-web-browser-support` to check every
-Metro JavaScript chunk against these targets. The existing PR bundle-analyzer
-job runs the check after its web export, without building a second bundle.
+Rolldown JavaScript chunk against these targets. The deploy workflow runs the
+check after its web build, without building a second bundle.
 `es-check` reports unsupported syntax and recognized built-ins, including the
 affected chunk and browser version. It ignores `Uint8Array.fromBase64` and
 `Uint8Array.prototype.toBase64` because `@atproto/lex-data` guards those
@@ -82,7 +84,10 @@ This is NOT required when developing for web.
     - Setup an emulator (Android Studio > Tools > Device Manager).
 - Web: `pnpm web` (see the top of this file).
 
-After you do `pnpm ios` and `pnpm android` once, you can later just run `pnpm web` and then press either `i` or `a` to open iOS and Android emulators respectively which is much faster. However, if you make native changes, you'll have to do `pnpm prebuild -p ios` and `pnpm prebuild -p android` and then `pnpm ios` and `pnpm android` again before you can continue with the same workflow.
+Run native commands with `pnpm start` or `expo start --dev-client`; the web
+dev server is separate and does not open native emulators. If you make native
+changes, run `pnpm prebuild -p ios` / `pnpm prebuild -p android` and then
+`pnpm ios` / `pnpm android` again.
 
 ### App releases without a Mac
 
@@ -224,6 +229,8 @@ See [testing.md](./testing.md).
 - Array#findLast (on web)
 - Array#findLastIndex (on web)
 - setImmediate (on web)
+- ErrorUtils error-guard (on web)
+- global/process/nextTick shims (on web)
 
 ### Sentry sourcemaps
 

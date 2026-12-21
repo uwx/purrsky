@@ -2,9 +2,9 @@
 
 ## chroma-js and tree shaking
 
-`pnpm build-web` sets `EXPO_UNSTABLE_TREE_SHAKING=1`. This Metro has no
-`sideEffects` support in package.json, so a package's side-effect-only imports
-can be pruned even though upstream declared them safe.
+`pnpm build-web` runs Rolldown with tree shaking enabled. Side-effect-only
+imports from packages that do not mark them as side effects can be pruned, even
+when the package relies on those imports for registration.
 
 chroma-js works entirely through those side effects. Importing `chroma-js`
 pulls in:
@@ -42,13 +42,14 @@ To confirm a build is good, either run the deploy workflow's
 `Check chroma registrations survived tree shaking` step, or grep the bundle:
 
 ```sh
-grep -c '\[3,4,5,6,7,8,9\]' dist/_expo/static/js/web/index-*.js   # hex format
-grep -c 'prototype\.luminance' dist/_expo/static/js/web/index-*.js # an operator
-grep -c 'default\.lab=' dist/_expo/static/js/web/index-*.js              # an interpolator
+grep -c '\[3,4,5,6,7,8,9\]' dist/static/_expo/static/js/web/index-*.js   # hex format
+grep -c 'prototype\.luminance' dist/static/_expo/static/js/web/index-*.js # an operator
+grep -c 'default\.lab=' dist/static/_expo/static/js/web/index-*.js              # an interpolator
 ```
 
 All three must be non-zero.
 
-Do not "fix" this by setting `EXPO_UNSTABLE_TREE_SHAKING=0`: that disables
-tree shaking for the whole app (roughly 2 MiB of extra JS) to work around one
-library.
+Do not "fix" this by disabling tree shaking in `scripts/web/rolldown.config.mjs`:
+that disables tree shaking for the whole app to work around one library. The
+old `EXPO_UNSTABLE_TREE_SHAKING` and `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH` flags
+are no longer used.

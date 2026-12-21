@@ -1,0 +1,73 @@
+diff --git a/dist/common/transformer.js b/dist/common/transformer.js
+index de18b73b0e5bb6e507d46a1e27ec1b975492133c..196865ae51fc5927b43ee826090ea348aaca1838 100644
+--- a/dist/common/transformer.js
++++ b/dist/common/transformer.js
+@@ -1,40 +1,34 @@
+ import * as swc from "@swc/core";
+-import transform from "fast-flow-transform";
+ //#region src/common/transformer.ts
+ async function stripFlowTypes(id, code) {
+-	try {
+-		return await transform({
+-			filename: id,
+-			source: code,
+-			sourcemap: true,
+-			dialect: "flow",
+-			format: "pretty"
+-		});
+-	} catch {
+-		const result = swc.transformSync(code, {
+-			filename: id,
+-			configFile: false,
+-			swcrc: false,
+-			sourceMaps: true,
+-			inputSourceMap: false,
+-			jsc: {
+-				target: "esnext",
+-				parser: {
+-					syntax: "flow",
+-					all: true,
+-					jsx: true,
+-					enums: true,
+-					components: true,
+-					patternMatching: true
+-				},
+-				minify: { format: { comments: false } }
+-			}
+-		});
+-		return {
+-			code: result.code,
+-			map: result.map ? JSON.parse(result.map) : void 0
+-		};
+-	}
++	/*
++	 * fast-flow-transform's Hermes parser binding panics on some Flow sources
++	 * (including React Native's polyfills on Windows), aborting the process
++	 * before its catch fallback can run. Use the SWC Flow parser directly.
++	 */
++	const result = swc.transformSync(code, {
++		filename: id,
++		configFile: false,
++		swcrc: false,
++		sourceMaps: true,
++		inputSourceMap: false,
++		jsc: {
++			target: "esnext",
++			parser: {
++				syntax: "flow",
++				all: true,
++				jsx: true,
++				enums: true,
++				components: true,
++				patternMatching: true
++			},
++			minify: { format: { comments: false } }
++		}
++	});
++	return {
++		code: result.code,
++		map: result.map ? JSON.parse(result.map) : void 0
++	};
+ }
+ //#endregion
+ export { stripFlowTypes };

@@ -74,8 +74,6 @@ patchedDependencies:
   expo-paste-input@0.2.1: patches/expo-paste-input@0.2.1.patch
   expo-widgets@58.0.27: patches/expo-widgets@58.0.27.patch
   expo@58.0.23: patches/expo@58.0.23.patch
-  'metro-runtime@0.87.1': patches/metro-runtime@0.87.1.patch
-  'metro@0.87.1': patches/metro@0.87.1.patch
   'onnxruntime-react-native@1.24.3': patches/onnxruntime-react-native@1.24.3.patch
   react-native-nano-icons@1.0.1: patches/react-native-nano-icons@1.0.1.patch
   react-native-pager-view@9.0.11: patches/react-native-pager-view@9.0.11.patch
@@ -83,6 +81,8 @@ patchedDependencies:
   react-native-screens@4.30.1: patches/react-native-screens@4.30.1.patch
   'react-native-svg@15.16.0': patches/react-native-svg@15.16.0.patch
   react-native@0.88.1: patches/react-native@0.88.1.patch
+  rollipop@1.0.0-beta.6: patches/rollipop@1.0.0-beta.6.patch
+  '@rollipop/expo@1.0.0-beta.6': patches/@rollipop__expo@1.0.0-beta.6.patch
 minimumReleaseAgeExclude:
   - '@atproto/*'
   # Eurosky fork: the tile packages (dasl-tiles) are ours to release; the app

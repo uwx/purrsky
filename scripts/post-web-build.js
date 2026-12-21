@@ -10,14 +10,14 @@ const templatesDir = path.join(projectRoot, 'bskyweb', 'templates')
 const templateFile = path.join(templatesDir, 'scripts.html')
 const fontsTemplateFile = path.join(templatesDir, 'fonts.html')
 
-// Parse dist/index.html for entrypoint scripts and stylesheets injected by Metro.
-// Metro injects <link rel="preload/stylesheet"> and <script> tags referencing
-// /_expo/static/ paths, optionally prefixed by `experiments.baseUrl` (e.g. /static).
+// Parse dist/index.html for entrypoint scripts and stylesheets injected by Rolldown.
+// Rolldown injects <link rel="stylesheet"> and module <script> tags referencing
+// /_expo/static/ paths, prefixed by `experiments.baseUrl` (e.g. /static).
 // We capture from /_expo/static/ onward so the captured path is independent of baseUrl.
 //
 // We preserve the _expo/static/ structure when copying to bskyweb/static, because
-// Metro's runtime chunk loader and source maps embed these paths. Rewriting them
-// would mean rewriting the chunk loader and every .map file's references; not worth it.
+// the chunk loader and source maps embed these paths. Rewriting them would mean
+// rewriting the chunk loader and every .map file's references; not worth it.
 const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')
 
 // Find all CSS stylesheet links pointing to _expo (skips preload links).
@@ -41,7 +41,7 @@ if (jsEntries.length === 0) {
   // Fail loudly: an empty scripts.html silently breaks the deployed app.
   throw new Error(
     'No JS entrypoints found in dist/index.html. ' +
-      'Metro may have changed its output format; update post-web-build.js.',
+      'Rolldown may have changed its output format; update post-web-build.js.',
   )
 }
 
@@ -60,7 +60,7 @@ for (const href of cssEntries) {
 
 for (const src of jsEntries) {
   const cdnPath = src.replace(/^\//, '{{ staticCDNHost }}/static/')
-  outputLines.push(`<script defer="defer" src="${cdnPath}"></script>`)
+  outputLines.push(`<script type="module" src="${cdnPath}"></script>`)
 }
 
 console.log(`Writing ${templateFile}`)
@@ -123,7 +123,7 @@ function copyDir(sourceDir, targetDir) {
   }
 }
 
-// Copy Metro's _expo/ tree wholesale so JS chunks (including lazy chunks
+// Copy Rolldown's _expo/ tree wholesale so JS chunks (including lazy chunks
 // referenced by hash) and source maps resolve at the same paths the runtime expects.
 copyDir(path.join(distDir, '_expo'), path.join(bskywebStatic, '_expo'))
 
@@ -203,7 +203,7 @@ copyDir(
   path.join(bskywebStatic, 'fonts'),
 )
 
-/* Metro embeds /static in chunk and asset URLs for the Go server. Pages needs
+/* Rolldown embeds /static in chunk and asset URLs for the Go server. Pages needs
  * that same directory layout when dist is served directly. */
 for (const directory of ['_expo', 'assets', 'favicon.ico']) {
   const destination = path.join(distDir, 'static', directory)

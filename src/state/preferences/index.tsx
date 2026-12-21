@@ -43,6 +43,7 @@ import {Provider as KawaiiProvider} from './kawaii'
 import {Provider as LanguagesProvider} from './languages'
 import {Provider as LargeAltBadgeProvider} from './large-alt-badge'
 import {Provider as LoadSmallPNGsProvider} from './load-small-pngs'
+import {Provider as LongPressDelayProvider} from './long-press-delay'
 import {MetricsDisplayPreferencesProvider} from './metrics-display-preference'
 import {Provider as NoDiscoverProvider} from './no-discover-fallback'
 import {Provider as OmitViaFieldProvider} from './omit-via-field'
@@ -247,9 +248,11 @@ export function Provider({children}: PropsWithChildren<{}>) {
                                                                                                                                                 <ShowPostTagsProvider>
                                                                                                                                                   <EmojiFontProvider>
                                                                                                                                                     <PasteToLinkEnabledProvider>
-                                                                                                                                                      {
-                                                                                                                                                        children
-                                                                                                                                                      }
+                                                                                                                                                      <LongPressDelayProvider>
+                                                                                                                                                        {
+                                                                                                                                                          children
+                                                                                                                                                        }
+                                                                                                                                                      </LongPressDelayProvider>
                                                                                                                                                     </PasteToLinkEnabledProvider>
                                                                                                                                                   </EmojiFontProvider>
                                                                                                                                                 </ShowPostTagsProvider>

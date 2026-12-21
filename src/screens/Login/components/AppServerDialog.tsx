@@ -111,7 +111,11 @@ export function AppServerButton({
  * Compact header control showing the active App server name. Opens the switcher
  * dialog; applying a change reauthenticates (OAuth) or restarts (legacy).
  */
-export function AppServerHeaderControl() {
+export function AppServerHeaderControl({
+  hideInfrastructureLink = false,
+}: {
+  hideInfrastructureLink?: boolean
+}) {
   const t = useTheme()
   const {t: l} = useLingui()
   const {currentAccount} = useSession()
@@ -126,7 +130,11 @@ export function AppServerHeaderControl() {
   /** The pending web switch, which a newer attempt cancels. */
   const pendingSwitchRef = useRef<AbortController | null>(null)
   const isOauth = !!currentAccount?.isOauthSession
-  const applyMode: AppServerApplyMode = isOauth ? 'reauth' : 'restart'
+  const applyMode: AppServerApplyMode = !currentAccount
+    ? 'login'
+    : isOauth
+      ? 'reauth'
+      : 'restart'
 
   const setAppViewSelection = useSetAppViewSelection()
   const onApply = useCallback(
@@ -234,9 +242,11 @@ export function AppServerHeaderControl() {
           testID="settingsAppServerHeaderBtn"
           label={l`App server: ${title}`}
           accessibilityHint={
-            isOauth
-              ? l`Change App server. You’ll need to sign in again.`
-              : l`Change App server. The app will restart.`
+            !currentAccount
+              ? l`Opens a dialog to change the AppView used for feeds and profiles`
+              : isOauth
+                ? l`Change App server. You’ll need to sign in again.`
+                : l`Change App server. The app will restart.`
           }
           /*
            * A web popup closed without finishing never reports back, so the
@@ -259,6 +269,7 @@ export function AppServerHeaderControl() {
       <AppServerDialog
         control={control}
         applyMode={applyMode}
+        hideInfrastructureLink={hideInfrastructureLink}
         onApply={selection => void onApply(selection)}
       />
     </>
@@ -268,10 +279,12 @@ export function AppServerHeaderControl() {
 export function AppServerDialog({
   control,
   applyMode = 'login',
+  hideInfrastructureLink = false,
   onApply,
 }: {
   control: Dialog.DialogOuterProps['control']
   applyMode?: AppServerApplyMode
+  hideInfrastructureLink?: boolean
   /**
    * Authorize or restart with a proposed selection before saving it.
    */
@@ -346,12 +359,16 @@ export function AppServerDialog({
           confirmedRef.current = true
           control.close()
         }}
-        onOpenInfrastructureSettings={() => {
-          control.close(() => {
-            setShowLoggedOut(false)
-            navigation.navigate('RunesInfrastructureSettings')
-          })
-        }}
+        onOpenInfrastructureSettings={
+          hideInfrastructureLink
+            ? undefined
+            : () => {
+                control.close(() => {
+                  setShowLoggedOut(false)
+                  navigation.navigate('RunesInfrastructureSettings')
+                })
+              }
+        }
       />
     </Dialog.Outer>
   )
@@ -374,7 +391,7 @@ function AppServerDialogInner({
   setCustomUrl: (url: string) => void
   applyMode: AppServerApplyMode
   onConfirm: () => void
-  onOpenInfrastructureSettings: () => void
+  onOpenInfrastructureSettings?: () => void
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -579,14 +596,17 @@ function AppServerDialogInner({
           <ButtonText>{confirmLabel}</ButtonText>
         </Button>
 
-        <Text style={[t.atoms.text_contrast_medium, a.text_sm, a.leading_snug]}>
-          <Trans>See also:</Trans>{' '}
-          <InlineLinkText
-            label={l`Infrastructure settings`}
-            {...createStaticClick(() => onOpenInfrastructureSettings())}>
-            <Trans>Infrastructure settings</Trans>
-          </InlineLinkText>
-        </Text>
+        {onOpenInfrastructureSettings && (
+          <Text
+            style={[t.atoms.text_contrast_medium, a.text_sm, a.leading_snug]}>
+            <Trans>See also:</Trans>{' '}
+            <InlineLinkText
+              label={l`Infrastructure settings`}
+              {...createStaticClick(() => onOpenInfrastructureSettings())}>
+              <Trans>Infrastructure settings</Trans>
+            </InlineLinkText>
+          </Text>
+        )}
       </View>
       <Dialog.Close />
     </Dialog.ScrollableInner>

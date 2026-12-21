@@ -34,6 +34,7 @@ import {
   useSlingshotInstanceCustom,
   useSlingshotInstanceSetting,
 } from '#/state/preferences/slingshot-instance'
+import {AppServerHeaderControl} from '#/screens/Login/components/AppServerDialog'
 import {
   isValidHostnameUrl,
   isValidPlcDirectoryUrl,
@@ -154,6 +155,15 @@ export function RunesInfrastructureSettingsScreen() {
 
   return (
     <RunesScreenLayout titleText={l`Infrastructure`}>
+      <SettingsList.Group iconInset={false}>
+        <SettingsList.ItemText>
+          <Trans>App server</Trans>
+        </SettingsList.ItemText>
+        <AppServerHeaderControl hideInfrastructureLink />
+      </SettingsList.Group>
+
+      <SettingsList.Divider />
+
       <SettingsList.Group iconInset={false}>
         <SettingsList.ItemText>
           <Trans>{`Image CDN`}</Trans>

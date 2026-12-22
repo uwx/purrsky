@@ -159,7 +159,7 @@ export function RunesInfrastructureSettingsScreen() {
         <SettingsList.ItemText>
           <Trans>App server</Trans>
         </SettingsList.ItemText>
-        <AppServerHeaderControl hideInfrastructureLink />
+        <AppServerHeaderControl inInfrastructure />
       </SettingsList.Group>
 
       <SettingsList.Divider />

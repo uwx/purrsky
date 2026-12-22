@@ -32,10 +32,8 @@ export function SearchAutocompleteInput({
   const navigation = useNavigation<NavigationProp>()
   const [focused, setFocused] = useState(false)
   /*
-   * Sift dismisses on Escape without blurring the input, so `focused` stays
-   * true. Track that dismissal separately (reset on type or refocus) rather
-   * than clearing `focused`, otherwise the dropdown wouldn't reopen on the next
-   * keystroke while the input is still focused.
+   * Track dismissals separately so typing can reopen the dropdown if the
+   * input still has focus.
    */
   const [dismissed, setDismissed] = useState(false)
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)

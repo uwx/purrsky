@@ -26,7 +26,7 @@ import {useSession} from '#/state/session'
 import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, useTheme, web} from '#/alf'
 import {
   AtmospherePostEmbed,
   getAtmospherePostEmbedContent,
@@ -629,7 +629,7 @@ export function QuoteEmbed({
   const contents = (
     <ReportDialogMetadataContext.Provider key={quote.uri}>
       {/* Quotes have no avatar column, so the thread position ends the header */}
-      <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+      <View style={[a.flex_row, a.align_center, a.gap_sm, web(a.z_20)]}>
         <PostMeta
           accountLabels={labels?.header}
           author={quote.author}

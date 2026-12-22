@@ -31,7 +31,7 @@ import {
   TREE_BRANCH_WIDTH,
   TREE_INDENT,
 } from '#/screens/PostThread/const'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, useTheme, web} from '#/alf'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
@@ -382,7 +382,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
           <ThreadItemTreePostInnerWrapper item={item}>
             <View style={[userStyle('wsky-post__content')]}>
               {/* The avatar is in the header, so the thread position ends it */}
-              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+              <View style={[a.flex_row, a.align_center, a.gap_sm, web(a.z_20)]}>
                 <TreeBranch item={item} />
                 <PostMeta
                   accountLabels={labels?.header}

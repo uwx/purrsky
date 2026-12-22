@@ -501,14 +501,6 @@
       "count": 1
     }
   },
-  "src/locale/linguiHook.ts": {
-    "typescript/no-explicit-any": {
-      "count": 3
-    },
-    "typescript/no-unsafe-member-access": {
-      "count": 1
-    }
-  },
   "src/logger/types.ts": {
     "typescript/no-redundant-type-constituents": {
       "count": 1

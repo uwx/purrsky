@@ -53,6 +53,7 @@ import {AppServerHeaderControl} from '#/screens/Login/components/AppServerDialog
 import {EditProfileDialog} from '#/screens/Profile/Header/EditProfileDialog'
 import {GrowthbookDialog} from '#/screens/Settings/components/GrowthbookDialog'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
+import {useNestedSettingsSearchEntries} from '#/screens/Settings/settingsSearchIndex'
 import {atoms as a, tokens, useBreakpoints, useTheme} from '#/alf'
 import {AgeAssuranceDismissibleNotice} from '#/components/ageAssurance/AgeAssuranceDismissibleNotice'
 import {AvatarStackWithFetch} from '#/components/AvatarStack'
@@ -147,24 +148,30 @@ export function SettingsScreen({}: Props) {
   const [settingsQuery, setSettingsQuery] = useState('')
   const searchQuery = settingsQuery.trim().toLowerCase()
   const isSearching = searchQuery.length > 0
+  const nestedSettings = useNestedSettingsSearchEntries()
+  const matchingNestedSettings = isSearching
+    ? nestedSettings.filter(entry => entry.searchText.includes(searchQuery))
+    : []
   const matches = (label: string) =>
     !isSearching || label.toLowerCase().includes(searchQuery)
-  const hasMatchingSetting = [
-    l`Account`,
-    l`Privacy and security`,
-    l`Moderation tools`,
-    l`Notifications`,
-    l`Content and media`,
-    l`Find and invite friends`,
-    l`Appearance`,
-    l`Companion`,
-    l`Profile decorations`,
-    l`Accessibility`,
-    l`Languages`,
-    l`Runes`,
-    l`About`,
-    l`Sign out`,
-  ].some(matches)
+  const hasMatchingSetting =
+    matchingNestedSettings.length > 0 ||
+    [
+      l`Account`,
+      l`Privacy and security`,
+      l`Moderation tools`,
+      l`Notifications`,
+      l`Content and media`,
+      l`Find and invite friends`,
+      l`Appearance`,
+      l`Companion`,
+      l`Profile decorations`,
+      l`Accessibility`,
+      l`Languages`,
+      l`Runes`,
+      l`About`,
+      l`Sign out`,
+    ].some(matches)
   const [isDraggingAccounts, setIsDraggingAccounts] = useState(false)
   const [isCustomSortEditing, setIsCustomSortEditing] = useState(false)
   const [customAccountsDraft, setCustomAccountsDraft] = useState<
@@ -622,6 +629,36 @@ export function SettingsScreen({}: Props) {
                 <Trans>About</Trans>
               </SettingsList.ItemText>
             </SettingsList.LinkItem>
+          )}
+          {matchingNestedSettings.length > 0 && (
+            <>
+              <View style={[a.px_xl, a.pt_md, a.pb_xs]}>
+                <Text
+                  style={[
+                    a.text_xs,
+                    a.font_bold,
+                    t.atoms.text_contrast_medium,
+                  ]}>
+                  <Trans>Matching settings</Trans>
+                </Text>
+              </View>
+              {matchingNestedSettings.map(entry => (
+                <SettingsList.LinkItem
+                  key={entry.id}
+                  to={entry.route}
+                  label={entry.label}>
+                  <SettingsList.ItemIcon icon={entry.icon} />
+                  <View style={[a.flex_1, a.gap_2xs]}>
+                    <SettingsList.ItemText>
+                      {entry.label}
+                    </SettingsList.ItemText>
+                    <Text style={[a.text_xs, t.atoms.text_contrast_low]}>
+                      {entry.context}
+                    </Text>
+                  </View>
+                </SettingsList.LinkItem>
+              ))}
+            </>
           )}
           {isSearching && !hasMatchingSetting && (
             <SettingsList.Item>

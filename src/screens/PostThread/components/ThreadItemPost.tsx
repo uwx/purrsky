@@ -299,18 +299,18 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
     openComposer({
       replyTo: {
         uri: post.uri,
-        cid: post.cid,
+        cid: postShadow.cid,
         record,
         text: record.text,
         author: post.author,
-        embed: post.embed,
+        embed: postShadow.embed,
         moderation,
-        langs: post.record.langs,
+        langs: record.langs,
       },
       onPostSuccess: onPostSuccess,
       logContext: 'PostReply',
     })
-  }, [openComposer, post, record, onPostSuccess, moderation])
+  }, [openComposer, post, postShadow, record, onPostSuccess, moderation])
 
   const {isActive: live} = useActorStatus(post.author)
 
@@ -402,6 +402,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 moderation={moderation}
                 timestamp={post.indexedAt}
                 editedAt={postShadow.editedAt}
+                topic={record.topic?.value}
                 postHref={postHref}
                 postUri={post.uri}
                 style={[

@@ -1155,7 +1155,11 @@ export function DesktopLeftNav({
       ]}>
       {IS_NATIVE ? (
         <ScrollView
-          style={[a.flex_1, a.w_full]}
+          /*
+           * Only as tall as its content, so drags in the empty space below
+           * fall through the box-none wrapper to the feed underneath.
+           */
+          style={[a.flex_grow_0, a.flex_shrink, a.w_full]}
           contentContainerStyle={[
             a.p_lg,
             {
@@ -1163,7 +1167,9 @@ export function DesktopLeftNav({
               paddingBottom: insets.bottom + tokens.space.lg,
             },
           ]}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+          // Bouncing would clip the content at the shortened bounds
+          alwaysBounceVertical={false}>
           {content}
         </ScrollView>
       ) : (

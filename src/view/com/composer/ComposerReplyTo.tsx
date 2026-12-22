@@ -1,20 +1,17 @@
 import {useCallback, useMemo, useState} from 'react'
 import {LayoutAnimation, Pressable, View} from 'react-native'
 import {Image} from 'expo-image'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 
-import {PostSkin} from '#/features/decoration/ui'
-import {RichText} from '#/components/RichText'
 import {HITSLOP_10} from '#/lib/constants'
 import {getAuthorPrimaryName} from '#/lib/strings/display-names'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {type ComposerOptsPostRef} from '#/state/shell/composer'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme, utils, web} from '#/alf'
-import {Button, ButtonIcon} from '#/components/Button'
-import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {OriginalPostLink} from '#/components/Composer/OriginalPostLink'
+import {ChainLinkBroken_Stroke2_Corner0_Rounded as DetachIcon} from '#/components/icons/ChainLink'
 import {QuoteEmbed} from '#/components/Post/Embed'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {PronounPill} from '#/components/PronounPill'
@@ -29,27 +26,10 @@ export function ComposerReplyTo({
 }: {
   replyTo: ComposerOptsPostRef
   /** Makes the post its own post rather than a reply. */
-  onRemove?: () => void
-}) {
-  return (
-    <PostSkin
-      key={replyTo.uri}
-      record={replyTo.record}
-      moderation={replyTo.moderation}>
-      <ReplyPreview replyTo={replyTo} onRemove={onRemove} />
-    </PostSkin>
-  )
-}
-function ReplyPreview({
-  replyTo,
-  onRemove,
-}: {
-  replyTo: ComposerOptsPostRef
-  /** Makes the post its own post rather than a reply. */
-  onRemove?: () => void
+  onRemove: () => void
 }) {
   const t = useTheme()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const hideDisplayNames = useHideDisplayNames()
   const {embed} = replyTo
   const pronouns = replyTo.moderation?.ui('profileView').blur
@@ -112,89 +92,94 @@ function ReplyPreview({
     }
     return {images: [], totalNumber: 0}
   }, [embed])
+  const showImages =
+    images.length > 0 && !replyTo.moderation?.ui('contentMedia').blur
 
   return (
-    <Pressable
-      style={[
-        a.flex_row,
-        a.align_start,
-        a.pt_xs,
-        a.pb_lg,
-        a.mb_md,
-        a.mx_lg,
-        a.border_b,
-        t.atoms.border_contrast_medium,
-        web(a.user_select_text),
-      ]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={_(
-        msg`Expand or collapse the full post you are replying to`,
-      )}
-      accessibilityHint="">
-      <PreviewableUserAvatar
-        size={42}
-        profile={replyTo.author}
-        moderation={replyTo.moderation?.ui('avatar')}
-        type={replyTo.author.associated?.labeler ? 'labeler' : 'user'}
-        disableNavigation={true}
-      />
-      <View style={[a.flex_1, a.pl_md, a.pr_sm, a.gap_2xs]}>
-        <View
-          style={[
-            a.flex_row,
-            a.align_center,
-            onRemove ? {marginRight: -8} : a.pr_xs,
-          ]}>
-          <Text
-            style={[a.font_semi_bold, a.text_md, a.leading_snug, a.flex_shrink]}
-            numberOfLines={1}
-            emoji>
-            {getAuthorPrimaryName(replyTo.author, {hideDisplayNames})}
-          </Text>
-          <ProfileBadges profile={replyTo.author} size="sm" style={[a.pl_xs]} />
-          <PronounPill pronouns={pronouns} style={a.ml_xs} />
-          {onRemove && (
-            <Button
-              testID="composerRemoveReplyBtn"
-              label={_(msg`Don’t reply`)}
-              accessibilityHint={_(
-                msg`Posts this on its own instead of as a reply`,
-              )}
-              size="small"
-              variant="ghost"
-              color="secondary"
-              shape="round"
-              hitSlop={HITSLOP_10}
-              onPress={onRemove}
-              style={[a.ml_auto]}>
-              <ButtonIcon icon={XIcon} />
-            </Button>
-          )}
-        </View>
-        <View style={[a.flex_row, a.gap_md]}>
-          <View style={[a.flex_1, a.flex_grow]}>
-            <RichText
-              decoratedBody
-              disableLinks
-              value={replyTo.text}
-              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}
-              numberOfLines={!showFull ? 6 : undefined}
+    <View style={a.mx_lg}>
+      <View
+        style={[a.flex_row, a.align_start, a.pt_xs, web(a.user_select_text)]}>
+        <OriginalPostLink uri={replyTo.uri} kind="reply">
+          <PreviewableUserAvatar
+            size={42}
+            profile={replyTo.author}
+            moderation={replyTo.moderation?.ui('avatar')}
+            type={replyTo.author.associated?.labeler ? 'labeler' : 'user'}
+            disableNavigation
+            disableHoverCard
+          />
+        </OriginalPostLink>
+        <Pressable
+          style={[a.flex_1, a.pl_md, a.pr_sm, a.gap_2xs]}
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={l`Expand or collapse the full post you are replying to`}
+          accessibilityHint="">
+          <View style={[a.flex_row, a.align_center, a.pr_xs]}>
+            <Text
+              style={[
+                a.font_semi_bold,
+                a.text_md,
+                a.leading_snug,
+                a.flex_shrink,
+              ]}
+              numberOfLines={1}
+              emoji>
+              {getAuthorPrimaryName(replyTo.author, {hideDisplayNames})}
+            </Text>
+            <ProfileBadges
+              profile={replyTo.author}
+              size="sm"
+              style={[a.pl_xs]}
+            />
+            <PronounPill
+              pronouns={pronouns}
+              style={[a.ml_xs, a.flex_shrink_0, {maxWidth: '50%'}]}
             />
           </View>
-          {images && !replyTo.moderation?.ui('contentMedia').blur && (
-            <ComposerReplyToImages images={images} totalNumber={totalNumber} />
+          <View style={[a.flex_row, a.gap_md]}>
+            <View style={[a.flex_1, a.flex_grow]}>
+              <Text
+                style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}
+                numberOfLines={!showFull ? 6 : undefined}
+                emoji>
+                {replyTo.text}
+              </Text>
+            </View>
+            {showImages && (
+              <ComposerReplyToImages
+                images={images}
+                totalNumber={totalNumber}
+              />
+            )}
+          </View>
+          {showFull && parsedQuoteEmbed && parsedQuoteEmbed.type === 'post' && (
+            <QuoteEmbed
+              embed={parsedQuoteEmbed}
+              showPronouns={true}
+              linkDisabled
+            />
           )}
-        </View>
-        {showFull && parsedQuoteEmbed && parsedQuoteEmbed.type === 'post' && (
-          <QuoteEmbed
-            embed={parsedQuoteEmbed}
-            showPronouns={true}
-            linkDisabled
-          />
-        )}
+        </Pressable>
       </View>
-    </Pressable>
+      <View style={[a.flex_row, a.align_center, a.mt_xs]}>
+        <View style={[a.flex_1, a.border_t, t.atoms.border_contrast_medium]} />
+        <Button
+          testID="composerRemoveReplyBtn"
+          label={l`Detach`}
+          accessibilityHint={l`Posts this on its own instead of as a reply`}
+          size="tiny"
+          variant="ghost"
+          color="secondary"
+          hitSlop={HITSLOP_10}
+          onPress={onRemove}>
+          <ButtonIcon icon={DetachIcon} />
+          <ButtonText>
+            <Trans>Detach</Trans>
+          </ButtonText>
+        </Button>
+      </View>
+    </View>
   )
 }
 

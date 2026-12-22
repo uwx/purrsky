@@ -43,7 +43,7 @@ import {
   ThreadItemPostNumberText,
   ThreadItemPostNumberUnderAvatar,
 } from '#/screens/PostThread/components/ThreadItemPostNumber'
-import {atoms as a, select, useTheme} from '#/alf'
+import {atoms as a, select, useTheme, web} from '#/alf'
 import {
   GalleryBleed,
   maybeApplyGalleryOffsetStyles,
@@ -535,13 +535,14 @@ let FeedItemInner = ({
           ]}>
           {isCarouselItem ? (
             // No avatar column here, so the thread position ends the header
-            <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+            <View style={[a.flex_row, a.align_center, a.gap_sm, web(a.z_20)]}>
               <PostMeta
                 accountLabels={labels?.header}
                 author={post.author}
                 moderation={moderation}
                 timestamp={post.indexedAt}
                 editedAt={post.editedAt}
+                topic={record.topic?.value}
                 postHref={href}
                 postUri={post.uri}
                 record={record}
@@ -566,6 +567,7 @@ let FeedItemInner = ({
               moderation={moderation}
               timestamp={post.indexedAt}
               editedAt={post.editedAt}
+              topic={record.topic?.value}
               postHref={href}
               postUri={post.uri}
               record={record}

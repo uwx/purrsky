@@ -1626,11 +1626,6 @@
       "count": 1
     }
   },
-  "src/components/atmosphere/AtmosphereCardMenu.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/components/atmosphere/StandardSite/PublicationCard.tsx": {
     "no-restricted-imports": {
       "count": 1
@@ -2051,7 +2046,7 @@
   },
   "src/lib/strings/formatting.ts": {
     "typescript/no-unnecessary-type-assertion": {
-      "count": 3
+      "count": 2
     }
   },
   "src/lib/strings/rich-text-helpers.test.ts": {
@@ -2064,14 +2059,6 @@
       "count": 1
     }
   },
-  "src/locale/linguiHook.ts": {
-    "typescript/no-explicit-any": {
-      "count": 3
-    },
-    "typescript/no-unsafe-member-access": {
-      "count": 1
-    }
-  },
   "src/logger/types.ts": {
     "typescript/no-redundant-type-constituents": {
       "count": 1
@@ -2079,41 +2066,6 @@
   },
   "src/platform/contacts/index.web.ts": {
     "typescript/require-await": {
-      "count": 1
-    }
-  },
-  "src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/screens/Atmosphere/ActivityTab/interstitials/Interstitial.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/screens/Atmosphere/CardVariationsStorybook.tsx": {
-    "simple-import-sort/imports": {
-      "count": 1
-    }
-  },
-  "src/screens/Atmosphere/components/AppCard/AppCardCompact.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/screens/Atmosphere/components/AppCard/index.tsx": {
-    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -2569,11 +2521,6 @@
       "count": 1
     }
   },
-  "src/view/com/composer/ComposerReplyTo.tsx": {
-    "simple-import-sort/imports": {
-      "count": 1
-    }
-  },
   "src/view/com/composer/ExternalEmbed.tsx": {
     "simple-import-sort/imports": {
       "count": 1
@@ -2635,11 +2582,6 @@
   },
   "src/view/com/composer/text-input/web/Autocomplete.tsx": {
     "typescript/no-unsafe-member-access": {
-      "count": 2
-    }
-  },
-  "src/view/com/feeds/ComposerPrompt.tsx": {
-    "typescript/no-explicit-any": {
       "count": 2
     }
   },

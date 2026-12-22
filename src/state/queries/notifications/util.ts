@@ -82,8 +82,9 @@ export function summarizeUnreadCheck(
 }
 
 /**
- * An unread check once everything indexed up to `seenAt` has been marked
- * read, as the next check would find it.
+ * An unread check once everything indexed before `seenAt` has been marked
+ * read, as the next check would find it. The server only counts a notification
+ * as seen if it is strictly older than `seenAt`.
  */
 export function markUnreadCheckSeen(
   check: UnreadCheck | undefined,
@@ -94,7 +95,7 @@ export function markUnreadCheckSeen(
   for (const feed of Object.keys(
     newestUnreadAt,
   ) as GroupedNotificationsFeed[]) {
-    if ((newestUnreadAt[feed] ?? -Infinity) <= seenAt) {
+    if ((newestUnreadAt[feed] ?? -Infinity) < seenAt) {
       newestUnreadAt[feed] = undefined
     }
   }

@@ -8,7 +8,7 @@ import {topicFromParam} from './links'
 import {topicPageTitle} from './queries'
 
 /** Where a new thread starts, as the composer's options take it. */
-export type ComposeStart = {startedFromFeed?: string; topic?: string}
+export type ComposeStart = {startedFromFeed?: string; euroskyTopic?: string}
 
 /**
  * Where a new thread started over the screen `route` starts, for a compose
@@ -38,7 +38,9 @@ export function composeStartOf(
     }
     case 'PostTopic': {
       const {topic} = route.params as CommonNavigatorParams['PostTopic']
-      return {topic: topicPageTitle(queryClient, topicFromParam(topic))}
+      return {
+        euroskyTopic: topicPageTitle(queryClient, topicFromParam(topic)),
+      }
     }
     default:
       return {}

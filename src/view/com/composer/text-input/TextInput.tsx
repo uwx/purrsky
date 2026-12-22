@@ -78,6 +78,7 @@ interface Selection {
 
 export function TextInput({
   ref,
+  header,
   richtext,
   bluemoji,
   bluemojiRepo,
@@ -474,9 +475,10 @@ export function TextInput({
 
   return (
     <View style={[a.flex_1, a.pl_md, hasRightPadding && a.pr_4xl]}>
+      {header}
       <TextInputWrapper
         onPaste={onPaste}
-        style={!activeAutocomplete && a.flex_1}>
+        style={header ? a.flex_shrink : !activeAutocomplete && a.flex_1}>
         <View
           testID="composerTextInputContainer"
           collapsable={false}

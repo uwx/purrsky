@@ -76,7 +76,7 @@ export function PostTopicScreen({
       {TOPICS_ENABLED && hasSession ? (
         <FAB
           testID="composeFAB"
-          onPress={() => openComposer({logContext: 'Fab', topic: title})}
+          onPress={() => openComposer({logContext: 'Fab', euroskyTopic: title})}
           icon={<EditBigIcon size="lg" fill={t.palette.white} />}
           accessibilityRole="button"
           accessibilityLabel={l`New post`}

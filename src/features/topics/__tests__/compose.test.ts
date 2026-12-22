@@ -52,14 +52,16 @@ describe('where a thread started from the desktop left column starts', () => {
 
   it("from a topic's page, the topic as the page names it", () => {
     const params = {topic: encodeURIComponent('#formula1')}
-    expect(start({name: 'PostTopic', params})).toEqual({topic: 'formula1'})
+    expect(start({name: 'PostTopic', params})).toEqual({
+      euroskyTopic: 'formula1',
+    })
     expect(
       start({name: 'PostTopic', params}, queryClient =>
         queryClient.setQueryData(createQueryKey('topic', {key: 'formula1'}), {
           displayName: 'Formula 1',
         }),
       ),
-    ).toEqual({topic: 'Formula 1'})
+    ).toEqual({euroskyTopic: 'Formula 1'})
   })
 
   it('from anywhere else, nothing', () => {

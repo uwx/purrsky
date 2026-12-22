@@ -13,9 +13,9 @@ type Listener = (
 ) => void
 
 jest.mock('#/components/Dialog', () => {
-  const {View} = jest.requireActual('react-native') as {
+  const {View} = jest.requireActual<{
     View: React.ComponentType<{children?: React.ReactNode}>
-  }
+  }>('react-native')
   return {
     ScrollableInner: ({children}: {children: React.ReactNode}) => (
       <View>{children}</View>
@@ -38,9 +38,9 @@ jest.mock('#/features/bluemoji/collection/prepare', () => ({
 // The real Typography module pulls in a native-only text view the test renderer
 // cannot load; plain RN Text behaves the same for these assertions.
 jest.mock('#/components/Typography', () => {
-  const {Text} = jest.requireActual('react-native') as {
+  const {Text} = jest.requireActual<{
     Text: React.ComponentType<{children?: React.ReactNode}>
-  }
+  }>('react-native')
   return {Text, P: Text, H1: Text, H2: Text}
 })
 

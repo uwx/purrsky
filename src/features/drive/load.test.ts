@@ -12,9 +12,9 @@ jest.mock('#/state/queries/resolve-identity', () => ({
   resolvePdsServiceUrl: jest.fn(() => Promise.resolve('https://pds.example.com')),
 }))
 
-const {openDriveSpace} = jest.requireMock('./space') as {
+const {openDriveSpace} = jest.requireMock<{
   openDriveSpace: jest.Mock
-}
+}>('./space')
 
 const DID: DidString = 'did:plc:abcdefghijklmnopqrstuvwx'
 

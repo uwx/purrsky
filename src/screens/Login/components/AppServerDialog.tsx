@@ -33,16 +33,35 @@ import {atoms as a, useBreakpoints, useTheme, web} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
-import * as SegmentedControl from '#/components/forms/SegmentedControl'
 import * as TextField from '#/components/forms/TextField'
-import {TinyChevronBottom_Stroke2_Corner0_Rounded as TinyChevronIcon} from '#/components/icons/Chevron'
+import * as Toggle from '#/components/forms/Toggle'
+import {
+  ChevronBottom_Stroke2_Corner0_Rounded as ChevronIcon,
+  TinyChevronBottom_Stroke2_Corner0_Rounded as TinyChevronIcon,
+} from '#/components/icons/Chevron'
 import {Globe_Stroke2_Corner0_Rounded as Globe} from '#/components/icons/Globe'
+import {BlackskyIcon} from '#/components/icons/services/Blacksky'
+import {BlueskyIcon} from '#/components/icons/services/Bluesky'
+import {EuroskyIcon} from '#/components/icons/services/Eurosky'
 import {createStaticClick, InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {usePrepareSettingsSyncForRestart} from '#/features/settingsSync'
+
+const serverIcons = {
+  bluesky: BlueskyIcon,
+  blacksky: BlackskyIcon,
+  eurosky: EuroskyIcon,
+  custom: Globe,
+}
+
+function ServerLogo({preset}: {preset: AppViewPresetId}) {
+  const t = useTheme()
+  const Icon = serverIcons[preset]
+  return <Icon width={18} style={t.atoms.text_contrast_medium} />
+}
 
 type AppViewSelection = {did: string | undefined; url: string | undefined}
 
@@ -95,6 +114,7 @@ export function AppServerButton({
           onOpenDialog?.()
           control.open()
         }}>
+        <ServerLogo preset={getActiveAppViewPreset(did, url)} />
         <ButtonText
           style={[t.atoms.text_contrast_medium, a.font_normal]}
           numberOfLines={1}>
@@ -112,9 +132,9 @@ export function AppServerButton({
  * dialog; applying a change reauthenticates (OAuth) or restarts (legacy).
  */
 export function AppServerHeaderControl({
-  hideInfrastructureLink = false,
+  inInfrastructure = false,
 }: {
-  hideInfrastructureLink?: boolean
+  inInfrastructure?: boolean
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -126,6 +146,7 @@ export function AppServerHeaderControl({
   const [url] = useCustomAppViewUrl()
   const control = Dialog.useDialogControl()
   const title = getActiveAppViewTitle(did, url)
+  const ServerIcon = serverIcons[getActiveAppViewPreset(did, url)]
   const [isSwitching, setIsSwitching] = useState(false)
   /** The pending web switch, which a newer attempt cancels. */
   const pendingSwitchRef = useRef<AbortController | null>(null)
@@ -237,7 +258,13 @@ export function AppServerHeaderControl({
 
   return (
     <>
-      <View style={[a.z_50, a.align_end, {maxWidth: 140}]}>
+      <View
+        style={[
+          a.z_50,
+          a.align_end,
+          a.flex_shrink,
+          inInfrastructure ? a.max_w_full : {maxWidth: 140},
+        ]}>
         <Button
           testID="settingsAppServerHeaderBtn"
           label={l`App server: ${title}`}
@@ -254,22 +281,51 @@ export function AppServerHeaderControl({
            */
           disabled={isSwitching && !IS_WEB}
           size="small"
-          variant="ghost"
+          variant={inInfrastructure ? 'outline' : 'ghost'}
           color="secondary"
-          style={[a.px_xs, a.py_xs]}
+          style={[
+            a.max_w_full,
+            a.py_sm,
+            inInfrastructure ? [a.gap_sm, a.px_md] : a.gap_xs,
+          ]}
           onPress={() => control.open()}>
+          <ServerIcon
+            width={18}
+            style={[
+              a.flex_shrink_0,
+              inInfrastructure
+                ? {color: t.palette.primary_600}
+                : t.atoms.text_contrast_medium,
+            ]}
+          />
           <ButtonText
-            style={[a.text_sm, a.font_normal, t.atoms.text_contrast_medium]}
+            style={[
+              a.flex_shrink,
+              a.text_sm,
+              inInfrastructure
+                ? a.font_semi_bold
+                : [a.font_normal, t.atoms.text_contrast_medium],
+            ]}
             numberOfLines={1}>
             {title}
           </ButtonText>
-          <TinyChevronIcon width={8} style={[t.atoms.text_contrast_medium]} />
+          {inInfrastructure ? (
+            <ChevronIcon
+              width={14}
+              style={[a.flex_shrink_0, t.atoms.text_contrast_medium]}
+            />
+          ) : (
+            <TinyChevronIcon
+              width={8}
+              style={[a.flex_shrink_0, t.atoms.text_contrast_medium]}
+            />
+          )}
         </Button>
       </View>
       <AppServerDialog
         control={control}
         applyMode={applyMode}
-        hideInfrastructureLink={hideInfrastructureLink}
+        hideInfrastructureLink={inInfrastructure}
         onApply={selection => void onApply(selection)}
       />
     </>
@@ -469,6 +525,10 @@ function AppServerDialogInner({
           bskyAppViewService?.serviceEndpoint || normalizedCustomUrl,
         ) === normalizeAppViewUrl(activeUrl)))
 
+  const selectedStyle = {
+    backgroundColor: t.palette.primary_25,
+    borderColor: t.palette.primary_500,
+  }
   const confirmLabel =
     applyMode === 'reauth'
       ? l`Reauthenticate`
@@ -493,39 +553,93 @@ function AppServerDialogInner({
           <Trans>Choose your app server</Trans>
         </Text>
 
-        <SegmentedControl.Root
-          type="tabs"
+        <Toggle.Group
+          type="radio"
           label={l`App server`}
-          value={preset}
-          onChange={setPreset}>
-          <SegmentedControl.Item
-            testID="appServerBlueskyBtn"
-            value="bluesky"
-            label={l`Bluesky`}>
-            <SegmentedControl.ItemText>{l`Bluesky`}</SegmentedControl.ItemText>
-          </SegmentedControl.Item>
-          <SegmentedControl.Item
-            testID="appServerBlackskyBtn"
-            value="blacksky"
-            label={l`Blacksky`}>
-            <SegmentedControl.ItemText>{l`Blacksky`}</SegmentedControl.ItemText>
-          </SegmentedControl.Item>
-          <SegmentedControl.Item
-            testID="appServerEuroskyBtn"
-            value="eurosky"
-            label={l`Eurosky`}>
-            <SegmentedControl.ItemText>{l`Eurosky`}</SegmentedControl.ItemText>
-          </SegmentedControl.Item>
-          <SegmentedControl.Item
+          values={[preset]}
+          onChange={([id]) => setPreset(id as AppViewPresetId)}
+          style={a.gap_sm}>
+          <View style={[a.flex_row, a.gap_sm]}>
+            {Object.values(APPVIEW_PRESETS).map(({id, title, url}) => {
+              const Icon = serverIcons[id]
+              return (
+                <Toggle.Item
+                  key={id}
+                  testID={`appServer${id[0].toUpperCase()}${id.slice(1)}Btn`}
+                  name={id}
+                  label={`${title}, ${new URL(url).host}`}
+                  hitSlop={0}
+                  style={[
+                    a.flex_1,
+                    a.flex_col,
+                    a.justify_center,
+                    a.py_md,
+                    a.border,
+                    t.atoms.border_contrast_low,
+                    {borderRadius: getShapeRadius(enableSquareButtons, 14, 36)},
+                    preset === id && selectedStyle,
+                  ]}>
+                  {({selected, hovered, pressed}) => {
+                    const tint =
+                      selected || hovered || pressed
+                        ? {color: t.palette.primary_600}
+                        : t.atoms.text
+                    return (
+                      <>
+                        <Icon width={36} style={tint} />
+                        <Text
+                          style={[
+                            a.text_sm,
+                            a.font_semi_bold,
+                            a.text_center,
+                            tint,
+                          ]}>
+                          {title}
+                        </Text>
+                      </>
+                    )
+                  }}
+                </Toggle.Item>
+              )
+            })}
+          </View>
+          <Toggle.Item
             testID="appServerCustomBtn"
-            value="custom"
-            label={l`Custom`}>
-            <SegmentedControl.ItemText>{l`Custom`}</SegmentedControl.ItemText>
-          </SegmentedControl.Item>
-        </SegmentedControl.Root>
+            name="custom"
+            label={l`Custom server`}
+            hitSlop={0}
+            style={[
+              a.justify_center,
+              a.px_md,
+              a.py_md,
+              a.border,
+              t.atoms.bg_contrast_25,
+              {
+                borderColor: 'transparent',
+                borderRadius: getShapeRadius(enableSquareButtons, 14, 24),
+              },
+              preset === 'custom' && selectedStyle,
+            ]}>
+            {({selected, hovered, pressed}) => {
+              const tint =
+                selected || hovered || pressed
+                  ? {color: t.palette.primary_600}
+                  : t.atoms.text_contrast_medium
+              return (
+                <>
+                  <Globe width={18} style={tint} />
+                  <Text
+                    style={[a.flex_shrink, a.text_sm, a.font_semi_bold, tint]}>
+                    <Trans>Custom server</Trans>
+                  </Text>
+                </>
+              )
+            }}
+          </Toggle.Item>
+        </Toggle.Group>
 
         {preset === 'custom' && (
-          <View role="tabpanel">
+          <View>
             <TextField.LabelText nativeID="appview-url-label">
               <Trans>AppView URL</Trans>
             </TextField.LabelText>

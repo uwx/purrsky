@@ -107,6 +107,7 @@ it('publishes ordinary posts in one validated batch, ignoring obsolete seasonal 
   })
   const legacyDraft = {...createDraft('1'), halloweenCostumeNumber: 3}
   const {uris} = await post(new QueryClient(), {
+    includeTopics: false,
     thread: {
       posts: [legacyDraft, createDraft('2')],
       threadgate: [{type: 'everybody'}],
@@ -196,6 +197,7 @@ describe('a post with a game', () => {
 
   const publish = (pdsClient: Client) =>
     post(new QueryClient(), {
+      includeTopics: false,
       thread: {
         posts: [draft()],
         threadgate: [{type: 'everybody'}],
@@ -302,6 +304,7 @@ describe('a post with a topic', () => {
       }
     }
     await post(new QueryClient(), {
+      includeTopics: false,
       thread: {
         posts: [
           createDraft('1', 'Dawn over the Spree #PhotoOfTheDay'),

@@ -45,6 +45,7 @@ import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
 const WORD_WRAP = {wordWrap: 1}
+const NBSP = '\u00A0'
 
 export type RichTextProps = TextStyleProp &
   Pick<TextProps, 'selectable' | 'onLayout' | 'onTextLayout'> & {
@@ -61,14 +62,21 @@ export type RichTextProps = TextStyleProp &
     interactiveStyle?: StyleProp<TextStyle>
     emojiMultiplier?: number
     shouldProxyLinks?: boolean
+    /**
+     * Inline view rendered after the text, joined to the last word with a
+     * no-break space. On iOS, a line holding only an inline view takes its
+     * baseline from the view's height instead of the font, which drops a
+     * baseline-aligned suffix out of the clipped text bounds.
+     */
     suffix?: React.ReactNode
     /**
      * How far below the text baseline `suffix` extends, in px.
      *
      * Android clips inline views that are translated below the measured text
      * bounds. Reserve matching room there and cancel it with a negative margin
-     * so content following the text does not move. iOS allows inline attachment
-     * overflow through `RNUITextView` and does not need this compensation.
+     * so content following the text does not move. iOS does not need this
+     * compensation, since a suffix that shares a line with text stays within
+     * the text bounds.
      *
      * Overrides any `paddingBottom`/`marginBottom` set via `style` on Android.
      */
@@ -205,7 +213,7 @@ export function RichText({
         onTextLayout={onTextLayout}
         dataSet={dataset}>
         {effectText(text, 0, ranges)}
-        {suffix ? ' ' : null}
+        {suffix ? NBSP : null}
         {suffix}
       </Text>
     )
@@ -711,7 +719,7 @@ export function RichText({
       onTextLayout={onTextLayout}
       dataSet={dataset}>
       {els}
-      {suffix ? ' ' : null}
+      {suffix ? NBSP : null}
       {suffix}
     </Text>
   )

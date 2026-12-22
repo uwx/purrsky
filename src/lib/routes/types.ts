@@ -186,7 +186,7 @@ export type CommonNavigatorParams = {
   InviteScanner: undefined
   Search: SearchParams
   Hashtag: {tag: string; author?: string}
-  Topic: {topic: string}
+  TopicFeed: {value?: string}
   PostTopic: {topic: string}
   MessagesConversation: {
     conversation: string

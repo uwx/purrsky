@@ -136,8 +136,8 @@ import {ProfileSearchScreen} from '#/screens/Profile/ProfileSearch'
 import {ProfileListScreen} from '#/screens/ProfileList'
 import {SavedFeeds} from '#/screens/SavedFeeds'
 import {SearchScreen} from '#/screens/Search'
-import TopicScreen from '#/screens/Topic'
 import {PostTopicScreen} from '#/screens/PostTopic'
+import TopicFeedScreen from '#/screens/TopicFeed'
 import {type Theme, useBreakpoints, useTheme} from '#/alf'
 import {
   EmailDialogScreenID,
@@ -1107,8 +1107,8 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{title: title(msg`Hashtag`)}}
       />
       <Stack.Screen
-        name="Topic"
-        getComponent={() => TopicScreen}
+        name="TopicFeed"
+        getComponent={() => TopicFeedScreen}
         options={{title: title(msg`Topic`)}}
       />
       <Stack.Screen

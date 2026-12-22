@@ -19,9 +19,9 @@ jest.mock('./mutations', () => ({
 // The real Typography module pulls in a native-only text view the test renderer
 // cannot load; plain RN Text behaves the same for these assertions.
 jest.mock('#/components/Typography', () => {
-  const {Text} = jest.requireActual('react-native') as {
+  const {Text} = jest.requireActual<{
     Text: React.ComponentType<{children?: React.ReactNode}>
-  }
+  }>('react-native')
   return {Text, P: Text, H1: Text, H2: Text}
 })
 jest.mock('#/components/Prompt', () =>
@@ -30,15 +30,15 @@ jest.mock('#/components/Prompt', () =>
 // The progress dialog only has to be open or closed here, and whether it was
 // built to refuse dismissal.
 jest.mock('#/components/Dialog', () => {
-  const {useState} = jest.requireActual('react') as {
+  const {useState} = jest.requireActual<{
     useState: <T>(initial: T) => [T, (value: T) => void]
-  }
-  const {View} = jest.requireActual('react-native') as {
+  }>('react')
+  const {View} = jest.requireActual<{
     View: React.ComponentType<{
       testID?: string
       children?: React.ReactNode
     }>
-  }
+  }>('react-native')
   return {
     useDialogControl: () => {
       const [isOpen, setIsOpen] = useState(false)

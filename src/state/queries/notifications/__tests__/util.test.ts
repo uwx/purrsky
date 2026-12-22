@@ -158,7 +158,7 @@ describe('markUnreadCheckSeen', () => {
     },
   }
 
-  it('drops what was indexed up to seenAt', () => {
+  it('drops what was indexed before seenAt, keeping what was indexed exactly at it', () => {
     expect(
       markUnreadCheckSeen(check, Date.parse('2026-10-09T11:30:00Z')),
     ).toEqual({
@@ -167,7 +167,7 @@ describe('markUnreadCheckSeen', () => {
         all: Date.parse('2026-10-09T11:50:00Z'),
         'people-i-follow': undefined,
         followers: undefined,
-        conversations: undefined,
+        conversations: Date.parse('2026-10-09T11:30:00Z'),
         activity: undefined,
       },
     })

@@ -397,7 +397,15 @@
         "src/components/images/Gallery/**",
         "src/screens/Atmosphere/components/ExploreGallery.tsx",
         "src/view/screens/Storybook/Storybook.tsx",
-        "src/components/PostFeedItemCarousel/**"
+        "src/components/PostFeedItemCarousel/**",
+        "src/components/FeedInterstitials.tsx",
+        "src/screens/Atmosphere/ActivityTab/components/Interstitial.tsx",
+        "src/screens/Atmosphere/ActivityTab/components/LiveNowRow.tsx",
+        "src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx",
+        "src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx",
+        "src/screens/Atmosphere/AppsTab/AppsForYou.tsx",
+        "src/components/atmosphere/apps/AppFeaturedCard.tsx",
+        "src/components/atmosphere/standardSite/PublicationCard.tsx"
       ],
       "rules": {
         "no-restricted-imports": [

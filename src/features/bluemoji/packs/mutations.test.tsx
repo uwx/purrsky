@@ -48,9 +48,9 @@ jest.mock('#/logger', () => ({logger: {error: jest.fn()}}))
 jest.mock('#/components/Toast', () => ({show: jest.fn()}))
 
 beforeAll(() => {
-  const mock = jest.requireMock('#/state/session') as {
+  const mock = jest.requireMock<{
     __setPdsCall: () => jest.Mock
-  }
+  }>('#/state/session')
   pdsCall = mock.__setPdsCall()
 })
 

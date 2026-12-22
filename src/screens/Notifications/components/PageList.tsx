@@ -76,6 +76,23 @@ type Row =
   | {type: 'error'; key: string}
   | {type: 'loadMoreError'; key: string}
 
+function rowPost(row: Row | undefined) {
+  if (row?.type !== 'notification') return
+  const {notification} = row
+  if (
+    notification.type === 'reply' ||
+    notification.type === 'mention' ||
+    notification.type === 'quote'
+  ) {
+    return notification.post
+  }
+}
+
+export function followsSameAuthor(rows: Row[], index: number) {
+  const post = rowPost(rows[index])
+  return !!post && post.author.did === rowPost(rows[index - 1])?.author.did
+}
+
 /**
  * One tab of the notifications pager: the grouped notifications for `feed`,
  * split into "Today" and "Earlier", or as a list of people for "followers".
@@ -342,6 +359,7 @@ export function PageList({
                   <NotificationItem
                     notification={row.notification}
                     hasDivider={row.hasDivider}
+                    followsSameAuthor={followsSameAuthor(rows, index)}
                   />
                 )
               case 'followersHeader':
@@ -415,14 +433,8 @@ export function PageList({
           onEndReached={() => void onEndReached()}
           onEndReachedThreshold={2}
           onItemSeen={(row: Row) => {
-            if (
-              row.type === 'notification' &&
-              (row.notification.type === 'reply' ||
-                row.notification.type === 'mention' ||
-                row.notification.type === 'quote')
-            ) {
-              trackPostView(row.notification.post)
-            }
+            const post = rowPost(row)
+            if (post) trackPostView(post)
           }}
           contentContainerStyle={{paddingBottom: 200}}
           initialNumToRender={initialNumToRender}

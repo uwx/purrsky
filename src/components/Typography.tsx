@@ -1,4 +1,3 @@
-import {logger} from '#/logger'
 import {UITextView} from '#/platform/ui-text-view'
 import {
   atoms as a,
@@ -10,12 +9,7 @@ import {
   utils,
   web,
 } from '#/alf'
-import {
-  childHasEmoji,
-  normalizeTextStyles,
-  renderChildrenWithEmoji,
-  type TextProps,
-} from '#/alf/typography'
+import {normalizeTextStyles, type TextProps} from '#/alf/typography'
 import {GradientNameText} from '#/features/avatarDecorations/GradientNameText'
 import {nameGradientTextStyle} from '#/features/avatarDecorations/nameGradientStyle'
 
@@ -57,15 +51,6 @@ export function Text({
     },
   )
 
-  if (__DEV__) {
-    if (!emoji && childHasEmoji(children)) {
-      logger.warn(
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions, @typescript-eslint/no-base-to-string
-        `Text: emoji detected but emoji not enabled: "${children}"\n\nPlease add <Text emoji />'`,
-      )
-    }
-  }
-
   const shared = {
     uiTextView: true,
     selectable,
@@ -87,7 +72,7 @@ export function Text({
       {gradient && typeof children === 'string' ? (
         <GradientNameText gradient={gradient}>{children}</GradientNameText>
       ) : (
-        renderChildrenWithEmoji(children, shared, emoji ?? false)
+        children
       )}
     </UITextView>
   )

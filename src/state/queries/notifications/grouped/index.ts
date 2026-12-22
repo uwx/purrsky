@@ -161,8 +161,9 @@ export function useGroupedNotificationsQuery({
   enabled?: boolean
   /**
    * When set, overrides each notification's `isRead` with
-   * `indexedAt <= seenAt`. Useful when the screen has marked everything read
-   * but wants to keep showing what was new when it opened.
+   * `indexedAt < seenAt`, as the server does. Useful when the screen has
+   * marked everything read but wants to keep showing what was new when it
+   * opened.
    */
   seenAt?: Date
 }) {
@@ -312,7 +313,7 @@ function selectNotification(
 ): NotificationView | undefined {
   const moderated = moderateNotification(notification, args)
   if (!moderated || args.seenAtMs === undefined) return moderated
-  const isRead = new Date(moderated.indexedAt).getTime() <= args.seenAtMs
+  const isRead = new Date(moderated.indexedAt).getTime() < args.seenAtMs
   return isRead === moderated.isRead ? moderated : {...moderated, isRead}
 }
 

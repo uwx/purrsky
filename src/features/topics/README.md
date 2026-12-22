@@ -46,7 +46,7 @@ topic is one of:
   topic's page or from a topic's published feed starts with that topic, as the
   writer's choice, so hashtags don't change it. The writer can still change or
   clear it. The topic page's compose button gives the composer the topic
-  (`topic`); the compose button of a home feed or of a feed's own page gives
+  (`euroskyTopic`); the compose button of a home feed or of a feed's own page gives
   the feed (`startedFromFeed`), and the composer asks the service (`getTopic`
   with `feed`) which topic it is. Only feed generators are asked about; a
   topic the writer chose before the answer comes stays. On desktop, the left

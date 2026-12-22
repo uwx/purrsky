@@ -47,11 +47,16 @@ import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {AviFollowButton} from '../posts/AviFollowButton'
 
+const POST_LEFT_PADDING = 10
+const AVATAR_LEFT_PADDING = 8
+export const POST_AVATAR_INSET = POST_LEFT_PADDING + AVATAR_LEFT_PADDING
+
 export function Post({
   post,
   showReplyLine,
   hideTopBorder,
   hideQuoteEmbedUri,
+  hideTopic = false,
   style,
   onBeforePress,
 }: {
@@ -59,6 +64,7 @@ export function Post({
   showReplyLine?: boolean
   hideTopBorder?: boolean
   hideQuoteEmbedUri?: string
+  hideTopic?: boolean
   style?: StyleProp<ViewStyle>
   onBeforePress?: () => void
 }) {
@@ -99,6 +105,7 @@ export function Post({
             showReplyLine={showReplyLine}
             hideTopBorder={hideTopBorder}
             hideQuoteEmbedUri={hideQuoteEmbedUri}
+            hideTopic={hideTopic}
             style={style}
             onBeforePress={onBeforePress}
           />
@@ -117,6 +124,7 @@ function PostInner({
   showReplyLine,
   hideTopBorder,
   hideQuoteEmbedUri,
+  hideTopic,
   style,
   onBeforePress: outerOnBeforePress,
 }: {
@@ -127,6 +135,7 @@ function PostInner({
   showReplyLine?: boolean
   hideTopBorder?: boolean
   hideQuoteEmbedUri?: string
+  hideTopic: boolean
   style?: StyleProp<ViewStyle>
   onBeforePress?: () => void
 }) {
@@ -238,6 +247,7 @@ function PostInner({
               moderation={moderation}
               timestamp={post.indexedAt}
               editedAt={post.editedAt}
+              topic={hideTopic ? undefined : record.topic?.value}
               postHref={itemHref}
               postUri={post.uri}
             />
@@ -319,7 +329,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingRight: 15,
     paddingBottom: 5,
-    paddingLeft: 10,
+    paddingLeft: POST_LEFT_PADDING,
     cursor: 'pointer',
   },
   outerCompact: {
@@ -331,7 +341,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   layoutAvi: {
-    paddingLeft: 8,
+    paddingLeft: AVATAR_LEFT_PADDING,
   },
   layoutContent: {
     flex: 1,

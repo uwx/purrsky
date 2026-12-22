@@ -268,6 +268,7 @@ let PostFeed = ({
   refreshOnActivate,
   scrollElRef,
   onScrolledDownChange,
+  anchorVisiblePost = false,
   onHasNew,
   renderEmptyState,
   renderEndOfFeed,
@@ -296,6 +297,7 @@ let PostFeed = ({
   scrollElRef?: ListRef
   onHasNew?: (v: boolean) => void
   onScrolledDownChange?: (isScrolledDown: boolean) => void
+  anchorVisiblePost?: boolean
   renderEmptyState: () => React.ReactElement
   renderEndOfFeed?: () => React.ReactElement
   testID?: string
@@ -1493,6 +1495,12 @@ let PostFeed = ({
               disableInfiniteScroll ? undefined : () => void onEndReached()
             }
             onEndReachedThreshold={2} // screen heights from the end, not posts
+            // Remounted rows above the viewport can change height as embeds load.
+            maintainVisibleContentPosition={
+              anchorVisiblePost && !disableInfiniteScroll && !isPTRing
+                ? {minIndexForVisible: 0}
+                : undefined
+            }
             removeClippedSubviews={true}
             extraData={extraData}
             desktopFixedHeight={

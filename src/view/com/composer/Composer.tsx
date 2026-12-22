@@ -85,6 +85,7 @@ import {getGamePlayerUrl} from '#/lib/games/player'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {mimeToExt} from '#/lib/media/video/util'
+import {mergeRefs} from '#/lib/merge-refs'
 import {useCallOnce} from '#/lib/once'
 import {type NavigationProp} from '#/lib/routes/types'
 import {getShapeStyle} from '#/lib/shapes'
@@ -196,6 +197,7 @@ import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, native, useBreakpoints, useTheme, web} from '#/alf'
 import * as Admonition from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {OriginalPostLink} from '#/components/Composer/OriginalPostLink'
 import {ComposerExitDialog} from '#/components/ComposerExitDialog'
 import * as EmojiPicker from '#/components/EmojiPicker'
 import {EphemeralAccountSwitcher} from '#/components/EphemeralAccountSwitcher'
@@ -233,9 +235,11 @@ import {PollButton as BskyPollButton} from '#/features/polls/PollButton'
 import {PollEditor as BskyPollEditor} from '#/features/polls/PollEditor'
 import {
   hasPollContent,
+  hasPollEndPassed,
   hasVisibleText,
   isPollValid,
 } from '#/features/polls/state'
+import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 import {useAttachInitialTile, useAttachTile} from '#/features/tiles/attach'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {AddTileButton} from '#/features/tiles/components/AddTileButton'
@@ -270,6 +274,7 @@ import {
   composerReducer,
   createComposerState,
   type EmbedDraft,
+  hasRecordEmbed,
   isEventPostable,
   isPollPostable,
   MAX_GALLERY_IMAGES,
@@ -290,6 +295,8 @@ import {
 } from './state/video'
 import {videoProgressWithinPhase} from './state/videoProgress'
 import {type TextInputRef} from './text-input/TextInput.types'
+import {rememberPublishedTopics} from './topics/recentTopics'
+import {TopicButton} from './topics/TopicButton'
 import {getVideoMetadata} from './videos/metadata'
 import {clearThumbnailCache} from './videos/VideoTranscodeBackdrop'
 
@@ -381,6 +388,7 @@ export const ComposePost = ({
   logContext,
   startedFromFeed,
   topic: initTopic,
+  euroskyTopic: initEuroskyTopic,
   cancelRef,
   renderPresentation = children => children,
 }: Props & {
@@ -391,6 +399,7 @@ export const ComposePost = ({
   const {accounts, currentAccount} = useSession()
   const t = useTheme()
   const ax = useAnalytics()
+  const topicsEnabled = ax.features.enabled(ax.features.TopicsEnable)
   const client = useAppviewClient()
   const chatClient = useChatClient()
   const pdsClient = usePdsClient()
@@ -438,6 +447,11 @@ export const ComposePost = ({
   const [isPublishing, setIsPublishing] = useState(false)
   const [publishingStage, setPublishingStage] = useState('')
   const [error, setError] = useState('')
+  /**
+   * Counts attempts to post a poll without a question. Nonzero shows the
+   * error, and each attempt reveals it again.
+   */
+  const [pollQuestionErrorKey, setPollQuestionErrorKey] = useState(0)
 
   /**
    * Track when a draft was created so we can measure draft age in metrics.
@@ -565,6 +579,7 @@ export const ComposePost = ({
         initImageUris,
         initQuoteUri: initQuote?.uri ?? initQuoteUri,
         initText: initTile ? initTile.text : initText,
+        initTopic: topicsEnabled ? initTopic : undefined,
         initBluemoji,
         initExternalUri,
         initMention,
@@ -572,7 +587,7 @@ export const ComposePost = ({
         initVideoUri,
         initTags,
         // EUROSKY: a new thread started from a topic's page starts with it.
-        initTopic: replyTo ? undefined : initTopic,
+        initEuroskyTopic: replyTo ? undefined : initEuroskyTopic,
       }),
   )
 
@@ -1541,16 +1556,20 @@ export const ComposePost = ({
   const canAddPoll = !threadHasPoll(thread)
   const canAddEvent = !threadHasEvent(thread)
 
+  // Only a thread's first post can have a poll
+  const hasPollEnded = useHasPollEndPassed(thread.posts[0].poll?.end)
+
   const canPost =
     !(forceAltTextEnabled && missingAltError) &&
     !hasUnavailableChatInvite &&
+    !hasPollEnded &&
     thread.posts.some(post => !isEmptyPost(post)) &&
     thread.posts.every(
       post =>
         isEmptyPost(post) ||
         (post.shortenedGraphemeLength <= MAX_GRAPHEME_LENGTH &&
-          (!post.poll ||
-            (hasVisibleText(post.richtext.text) && isPollValid(post.poll))) &&
+          // A missing question is reported when the user tries to post
+          (!post.poll || isPollValid(post.poll)) &&
           !(
             post.embed.media?.type === 'video' &&
             post.embed.media.video.status === 'error'
@@ -1599,6 +1618,27 @@ export const ComposePost = ({
     }
 
     const {type: emptyType, filteredThread} = getFilteredThread()
+
+    // The poll's end time may have passed since the last render
+    if (
+      filteredThread.posts.some(
+        post => post.poll && hasPollEndPassed(post.poll.end),
+      )
+    ) {
+      return
+    }
+
+    const pollMissingQuestion = filteredThread.posts.find(
+      post => post.poll && !hasVisibleText(post.richtext.text),
+    )
+    if (pollMissingQuestion) {
+      // Make the poll's post active, so it isn't dimmed like other thread posts
+      composerDispatch({type: 'focus_post', postId: pollMissingQuestion.id})
+      // Out of the way, so the error it reveals can be seen
+      Keyboard.dismiss()
+      setPollQuestionErrorKey(key => key + 1)
+      return
+    }
 
     if (emptyType === 'non-trailing' && !skipEmptyConfirmedRef.current) {
       emptyPostsPromptControl.open()
@@ -1699,6 +1739,7 @@ export const ComposePost = ({
       logger.info(`composer: posting...`)
       const result = await apilib.post(queryClient, {
         thread: postingThread,
+        includeTopics: topicsEnabled,
         replyTo: replyTo?.uri,
         onStateChange: setPublishingStage,
         onPollRkey: (postId: string, rkey: string) => {
@@ -1729,6 +1770,17 @@ export const ComposePost = ({
         ax.metric('composer:poll:publish', {
           optionCount: result.poll.optionCount,
         })
+      }
+
+      if (topicsEnabled) {
+        const values = filteredThread.posts.flatMap(post =>
+          post.topic ? [post.topic.value] : [],
+        )
+        try {
+          rememberPublishedTopics(postingPdsClient.assertDid, values.reverse())
+        } catch (e) {
+          logger.error('Failed to save recent post topics', {safeMessage: e})
+        }
       }
 
       // Fire published event for every video that made it into the post.
@@ -1982,6 +2034,7 @@ export const ComposePost = ({
     currentAccount?.did,
     sessionApi,
     showEphemeralError,
+    topicsEnabled,
     composerState.topic,
   ])
 
@@ -2042,6 +2095,26 @@ export const ComposePost = ({
   }
 
   const scrollViewRef = useAnimatedRef<Animated.ScrollView>()
+
+  /** Scrolls a view in the composer to the middle of the screen. */
+  const scrollIntoView = (target: React.ComponentRef<typeof View>) => {
+    if (IS_WEB) {
+      const node = target as unknown as HTMLElement
+      node.scrollIntoView?.({behavior: 'smooth', block: 'center'})
+      return
+    }
+    const scrollView = scrollViewRef.current
+    const content = scrollView?.getInnerViewRef()
+    if (!scrollView || !content) return
+    target.measureLayout(content, (_x, y, _width, height) => {
+      scrollView.measure((_x2, _y2, _width2, viewportHeight) => {
+        scrollView.scrollTo({
+          y: Math.max(0, y + height / 2 - viewportHeight / 2),
+          animated: true,
+        })
+      })
+    })
+  }
   useEffect(() => {
     if (composerState.mutableNeedsFocusActive) {
       composerState.mutableNeedsFocusActive = false
@@ -2206,6 +2279,10 @@ export const ComposePost = ({
                   dispatch={composerDispatch}
                   languages={currentLanguages}
                   textInputRef={post.id === activePost.id ? textInputRef : null}
+                  topicsEnabled={topicsEnabled}
+                  topicDisabled={
+                    isPublishing || publishOnUpload || isSavingDraft
+                  }
                   isFirstPost={index === 0}
                   isLastPost={index === thread.posts.length - 1}
                   isPartOfThread={thread.posts.length > 1}
@@ -2215,8 +2292,12 @@ export const ComposePost = ({
                   onCloseEmpty={
                     isComposerEmpty && !isPublishing ? onClose : undefined
                   }
-                  canMovePostUp={index > 0}
-                  canMovePostDown={index < thread.posts.length - 1}
+                  canMovePostUp={
+                    index > 0 && !(index === 1 && thread.posts[0].poll)
+                  }
+                  canMovePostDown={
+                    !post.poll && index < thread.posts.length - 1
+                  }
                   canAddPost={post.id === activePost.id && canAddPost}
                   canRemoveQuote={index > 0 || !initQuote}
                   onSelectVideo={selectVideo}
@@ -2228,6 +2309,8 @@ export const ComposePost = ({
                   setActiveAccountDid={did => {
                     void selectActiveAccount(did)
                   }}
+                  pollQuestionErrorKey={index === 0 ? pollQuestionErrorKey : 0}
+                  onPollErrorShown={scrollIntoView}
                 />
                 {IS_WEBFooterSticky && post.id === activePost.id && (
                   <View style={styles.stickyFooterWeb}>{footer}</View>
@@ -2315,6 +2398,8 @@ let ComposerPost = memo(function ComposerPost({
   dispatch,
   languages,
   textInputRef,
+  topicsEnabled,
+  topicDisabled,
   isActive,
   isReply,
   isFirstPost,
@@ -2334,11 +2419,15 @@ let ComposerPost = memo(function ComposerPost({
   activeAccountDid,
   setActiveAccountDid,
   openAccountSwitcher,
+  pollQuestionErrorKey = 0,
+  onPollErrorShown,
 }: {
   post: PostDraft
   dispatch: (action: ComposerAction) => void
   languages: string[]
   textInputRef: React.RefObject<TextInputRef | null> | null
+  topicsEnabled: boolean
+  topicDisabled: boolean
   isActive: boolean
   isReply: boolean
   isFirstPost: boolean
@@ -2365,7 +2454,11 @@ let ComposerPost = memo(function ComposerPost({
   activeAccountDid: string
   openAccountSwitcher: boolean
   setActiveAccountDid: (did: string) => void
+  /** Counts attempts to post this post's poll without a question. */
+  pollQuestionErrorKey?: number
+  onPollErrorShown?: (errorView: React.ComponentRef<typeof View>) => void
 }) {
+  const inputRef = useRef<TextInputRef>(null)
   const {t: l} = useLingui()
   const {data: currentProfile} = useProfileQuery({did: activeAccountDid})
   const authorName = sanitizeDisplayName(
@@ -2428,11 +2521,11 @@ let ComposerPost = memo(function ComposerPost({
     [dispatchPost, attachTile],
   )
 
-  const hasPoll = !!post.embed.poll || !!post.poll
+  const hasPoll = !!post.embed.poll
   const hasEvent = !!post.embed.event
   const onPhotoPasted = useCallback(
     async (uri: string) => {
-      if (hasPoll || hasEvent || post.poll) {
+      if (hasPoll || hasEvent) {
         if (IS_WEB) {
           Toast.show(
             hasEvent
@@ -2465,14 +2558,30 @@ let ComposerPost = memo(function ComposerPost({
         onImageAdd([res])
       }
     },
-    [post.id, hasPoll, hasEvent, post.poll, onSelectVideo, onImageAdd, l],
+    [post.id, hasPoll, hasEvent, onSelectVideo, onImageAdd, l],
   )
 
   useHideKeyboardOnBackground()
 
   const textInput = (
     <TextInput
-      ref={textInputRef}
+      ref={mergeRefs([inputRef, textInputRef])}
+      header={
+        topicsEnabled && (
+          <TopicButton
+            did={activeAccountDid}
+            value={post.topic?.value}
+            disabled={topicDisabled}
+            onSelect={value => {
+              dispatchPost({
+                type: 'update_topic',
+                topic: value ? {value} : undefined,
+              })
+              inputRef.current?.focus()
+            }}
+          />
+        )
+      }
       // EUROSKY: the topic row above takes the top padding.
       style={[topic ? a.pt_0 : a.pt_xs]}
       richtext={richtext}
@@ -2609,9 +2718,7 @@ let ComposerPost = memo(function ComposerPost({
                 label={l`Split into thread`}
                 accessibilityHint={l`Splits this post at paragraph, sentence, and word boundaries into multiple posts`}
                 color="primary"
-                onPress={() =>
-                  dispatch({type: 'split_post', postId: post.id})
-                }>
+                onPress={() => dispatch({type: 'split_post', postId: post.id})}>
                 <ButtonText>
                   <Trans>Split into thread</Trans>
                 </ButtonText>
@@ -2651,6 +2758,7 @@ let ComposerPost = memo(function ComposerPost({
                 onPress={() => {
                   if (
                     post.shortenedGraphemeLength > 0 ||
+                    (topicsEnabled && post.topic) ||
                     postHasAttachment(post)
                   ) {
                     discardPromptControl.open()
@@ -2707,11 +2815,14 @@ let ComposerPost = memo(function ComposerPost({
           clearVideo={() => onClearVideo(post.id)}
           isActivePost={isActive}
           languages={languages}
+          hasPoll={!!post.poll}
         />
         {post.poll && (
           <BskyPollEditor
             poll={post.poll}
             hasQuestion={hasVisibleText(richtext.text)}
+            questionErrorKey={pollQuestionErrorKey}
+            onErrorShown={onPollErrorShown}
             onAddOption={() => dispatchPost({type: 'poll_add_option'})}
             onRemoveOption={optionId =>
               dispatchPost({type: 'poll_remove_option', optionId})
@@ -2719,7 +2830,15 @@ let ComposerPost = memo(function ComposerPost({
             onChangeOption={(optionId, text) =>
               dispatchPost({type: 'poll_update_option', optionId, text})
             }
+            onReorderOptions={optionIds =>
+              dispatchPost({type: 'poll_reorder_options', optionIds})
+            }
+            onChangeEnd={end => dispatchPost({type: 'poll_set_end', end})}
+            onChangeTheme={theme =>
+              dispatchPost({type: 'poll_set_theme', theme})
+            }
             onRemove={() => dispatchPost({type: 'poll_remove'})}
+            onFocus={() => dispatch({type: 'focus_post', postId: post.id})}
           />
         )}
       </View>
@@ -3063,6 +3182,7 @@ function ComposerEmbeds({
   canRemoveQuote,
   isActivePost,
   languages,
+  hasPoll = false,
 }: {
   postId: string
   embed: EmbedDraft
@@ -3071,6 +3191,8 @@ function ComposerEmbeds({
   canRemoveQuote: boolean
   isActivePost: boolean
   languages: string[]
+  /** The poll card below brings its own top margin. */
+  hasPoll?: boolean
 }) {
   const {t: l} = useLingui()
   const removeQuotePromptControl = Prompt.usePromptControl()
@@ -3118,6 +3240,7 @@ function ComposerEmbeds({
             uri={embed.link.uri}
             hasQuote={!!embed.quote}
             onRemove={() => dispatch({type: 'embed_remove_link'})}
+            style={hasPoll && a.mb_0}
           />
         </View>
       )}
@@ -3191,7 +3314,9 @@ function ComposerEmbeds({
         <View
           style={[a.pb_sm, video ? [a.pt_md] : [a.pt_xl], IS_WEB && [a.pb_md]]}>
           <View style={[a.relative]}>
-            <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
+            <OriginalPostLink uri={embed.quote.uri} kind="quote">
+              <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
+            </OriginalPostLink>
             {(canRemoveQuote || embed.quote.fromText) && (
               <>
                 <ExternalEmbedRemoveBtn
@@ -3350,8 +3475,8 @@ function ComposerFooter({
   const {gtPhone} = useBreakpoints()
   const isPollsEnabled = ax.features.enabled(ax.features.PollsEnable)
   const showBskyPollButton = isPollsEnabled && canAddBskyPoll
-  // Witchsky's poll and upstream Bluesky's poll each block other attachments
-  const hasPoll = !!post.embed.poll || !!post.poll
+  // Only Witchsky polls block media attachments.
+  const hasPoll = !!post.embed.poll
   const hasEvent = !!post.embed.event
   const showEmojiPicker = IS_WEB && gtPhone
   const [footerWidth, setFooterWidth] = useState(0)
@@ -3395,10 +3520,7 @@ function ComposerFooter({
     isMediaSelectionDisabled = isMaxVideos
     selectedAssetsCount = 1
   } else {
-    isMediaSelectionDisabled = !!media || hasPoll
-  }
-  if (hasPoll || hasEvent) {
-    isMediaSelectionDisabled = true
+    isMediaSelectionDisabled = !!media
   }
   if (hasPoll || hasEvent) {
     isMediaSelectionDisabled = true
@@ -3488,174 +3610,179 @@ function ComposerFooter({
 
   return (
     <>
-    <View
-      onLayout={e => setFooterWidth(e.nativeEvent.layout.width)}
-      style={[
-        a.flex_row,
-        a.py_xs,
-        {paddingLeft: 7, paddingRight: 16},
-        a.align_center,
-        a.border_t,
-        t.atoms.bg,
-        t.atoms.border_contrast_medium,
-        a.justify_between,
-        IS_WEB && {flexWrap: 'wrap', rowGap: 4},
-      ]}>
-      <View style={[a.flex_row, a.align_center]}>
-        <LayoutAnimationConfig skipEntering skipExiting>
-          {video && video.status !== 'done' ? (
-            <VideoUploadToolbar state={video} />
-          ) : (
-            <ToolbarWrapper style={[a.flex_row, a.align_center, a.gap_xs]}>
-              <SelectMediaButton
-                disabled={isMediaSelectionDisabled}
-                allowedAssetTypes={selectedAssetsType}
-                selectedAssetsCount={selectedAssetsCount}
-                onSelectAssets={onSelectAssets}
-                autoOpen={openGallery}
-              />
-              <OpenCameraBtn
-                disabled={
-                  hasPoll ||
-                  hasEvent ||
-                  (media?.type === 'images' || media?.type === 'gallery'
-                    ? isMaxImages
-                    : !!media)
-                }
-                onAdd={onImageAdd}
-              />
-              <SelectGifBtn
-                onSelectGif={onSelectGif}
-                disabled={!!media || hasPoll || hasEvent}
-              />
-              {showBskyPollButton && (
-                <BskyPollButton
-                  onPress={() => {
-                    dispatch({type: 'poll_add'})
-                    // PollEditor focuses the first option once there's a question
-                    if (!hasVisibleText(post.richtext.text)) {
-                      textInputRef.current?.focus()
+      <View
+        onLayout={e => setFooterWidth(e.nativeEvent.layout.width)}
+        style={[
+          a.flex_row,
+          a.py_xs,
+          {paddingLeft: 7, paddingRight: 16},
+          a.align_center,
+          a.border_t,
+          t.atoms.bg,
+          t.atoms.border_contrast_medium,
+          a.justify_between,
+          IS_WEB && {flexWrap: 'wrap', rowGap: 4},
+        ]}>
+        <View style={[a.flex_row, a.align_center]}>
+          <LayoutAnimationConfig skipEntering skipExiting>
+            {video && video.status !== 'done' ? (
+              <VideoUploadToolbar state={video} />
+            ) : (
+              <ToolbarWrapper style={[a.flex_row, a.align_center, a.gap_xs]}>
+                <SelectMediaButton
+                  disabled={isMediaSelectionDisabled}
+                  allowedAssetTypes={selectedAssetsType}
+                  selectedAssetsCount={selectedAssetsCount}
+                  onSelectAssets={onSelectAssets}
+                  autoOpen={openGallery}
+                />
+                <OpenCameraBtn
+                  disabled={
+                    hasPoll ||
+                    hasEvent ||
+                    (media?.type === 'images' || media?.type === 'gallery'
+                      ? isMaxImages
+                      : !!media)
+                  }
+                  onAdd={onImageAdd}
+                />
+                <SelectGifBtn
+                  onSelectGif={onSelectGif}
+                  disabled={!!media || hasPoll || hasEvent}
+                />
+                {showBskyPollButton && (
+                  <BskyPollButton
+                    onPress={() => {
+                      dispatch({type: 'poll_add'})
+                      // PollEditor focuses the first option once there's a question
+                      if (!hasVisibleText(post.richtext.text)) {
+                        textInputRef.current?.focus()
+                      }
+                    }}
+                    disabled={
+                      !!post.poll ||
+                      hasPoll ||
+                      hasEvent ||
+                      hasRecordEmbed(post.embed)
                     }
-                  }}
-                  disabled={postHasAttachment(post)}
-                />
-              )}
-              {TILES_AVAILABLE && (
-                <AddTileButton
-                  disabled={!!media || !!post.embed.link}
-                  onAttach={attachTile}
-                />
-              )}
-              {showEmojiPicker && (
-                <EmojiPicker.Root nextFocusRef={textInputRef}>
-                  <EmojiPicker.Trigger label={l`Open emoji picker`}>
-                    {({props}) => (
-                      <Button
-                        style={a.p_sm}
-                        label={props.accessibilityLabel}
-                        variant="ghost"
-                        shape={enableSquareButtons ? 'square' : 'round'}
-                        color="primary"
-                        {...props}>
-                        <EmojiSmileIcon size="lg" />
-                      </Button>
-                    )}
-                  </EmojiPicker.Trigger>
-                  <EmojiPicker.Picker
-                    customTab={{
-                      label: l`Custom emoji`,
-                      renderPanel: close => (
-                        <EmojiGrid
-                          repo={bluemojiRepo}
-                          onSelect={item => {
-                            const name = getBluemojiInsertionName(
-                              item,
-                              post.bluemoji,
-                            )
-                            dispatch({type: 'register_bluemoji', item})
-                            textInputRef.current?.insertText(`${name} `)
-                            close()
-                          }}
-                        />
-                      ),
+                  />
+                )}
+                {TILES_AVAILABLE && (
+                  <AddTileButton
+                    disabled={!!media || !!post.embed.link}
+                    onAttach={attachTile}
+                  />
+                )}
+                {showEmojiPicker && (
+                  <EmojiPicker.Root nextFocusRef={textInputRef}>
+                    <EmojiPicker.Trigger label={l`Open emoji picker`}>
+                      {({props}) => (
+                        <Button
+                          style={a.p_sm}
+                          label={props.accessibilityLabel}
+                          variant="ghost"
+                          shape={enableSquareButtons ? 'square' : 'round'}
+                          color="primary"
+                          {...props}>
+                          <EmojiSmileIcon size="lg" />
+                        </Button>
+                      )}
+                    </EmojiPicker.Trigger>
+                    <EmojiPicker.Picker
+                      customTab={{
+                        label: l`Custom emoji`,
+                        renderPanel: close => (
+                          <EmojiGrid
+                            repo={bluemojiRepo}
+                            onSelect={item => {
+                              const name = getBluemojiInsertionName(
+                                item,
+                                post.bluemoji,
+                              )
+                              dispatch({type: 'register_bluemoji', item})
+                              textInputRef.current?.insertText(`${name} `)
+                              close()
+                            }}
+                          />
+                        ),
+                      }}
+                    />
+                  </EmojiPicker.Root>
+                )}
+                {IS_WEB && (
+                  <>
+                    <SelectGameBtn
+                      onSelectGame={onSelectGame}
+                      disabled={!!media || hasEvent}
+                    />
+                    <DecorateButton />
+                  </>
+                )}
+                {!IS_WEB && (
+                  <BluemojiPickerButton
+                    onInsert={item => {
+                      const name = getBluemojiInsertionName(item, post.bluemoji)
+                      dispatch({type: 'register_bluemoji', item})
+                      textInputRef.current?.insertText(`${name} `)
                     }}
                   />
-                </EmojiPicker.Root>
-              )}
-              {IS_WEB && (
-                <>
-                  <SelectGameBtn
-                    onSelectGame={onSelectGame}
-                    disabled={!!media || hasEvent}
+                )}
+                {foldExtras ? (
+                  <ComposerExtrasMenu
+                    canAddPoll={canAddPoll && !postHasAttachment(post)}
+                    canAddEvent={canAddEvent && !postHasAttachment(post)}
+                    onAddPoll={() => dispatch({type: 'embed_add_poll'})}
+                    onAddEvent={() => dispatch({type: 'embed_add_event'})}
                   />
-                  <DecorateButton />
-                </>
-              )}
-              {!IS_WEB && (
-                <BluemojiPickerButton
-                  onInsert={item => {
-                    const name = getBluemojiInsertionName(item, post.bluemoji)
-                    dispatch({type: 'register_bluemoji', item})
-                    textInputRef.current?.insertText(`${name} `)
-                  }}
-                />
-              )}
-              {foldExtras ? (
-                <ComposerExtrasMenu
-                  canAddPoll={canAddPoll && !postHasAttachment(post)}
-                  canAddEvent={canAddEvent && !postHasAttachment(post)}
-                  onAddPoll={() => dispatch({type: 'embed_add_poll'})}
-                  onAddEvent={() => dispatch({type: 'embed_add_event'})}
-                />
-              ) : (
-                <>
-                  <SelectPollBtn
-                    onPress={() => dispatch({type: 'embed_add_poll'})}
-                    disabled={!canAddPoll || postHasAttachment(post)}
-                  />
-                  <SelectEventBtn
-                    onPress={() => dispatch({type: 'embed_add_event'})}
-                    disabled={!canAddEvent || postHasAttachment(post)}
-                  />
-                </>
-              )}
-            </ToolbarWrapper>
+                ) : (
+                  <>
+                    <SelectPollBtn
+                      onPress={() => dispatch({type: 'embed_add_poll'})}
+                      disabled={!canAddPoll || postHasAttachment(post)}
+                    />
+                    <SelectEventBtn
+                      onPress={() => dispatch({type: 'embed_add_event'})}
+                      disabled={!canAddEvent || postHasAttachment(post)}
+                    />
+                  </>
+                )}
+              </ToolbarWrapper>
+            )}
+          </LayoutAnimationConfig>
+        </View>
+        <View
+          onLayout={e => setTrailingWidth(e.nativeEvent.layout.width)}
+          style={[a.flex_row, a.align_center, a.justify_between]}>
+          {showAddButton && (
+            <Button
+              label={l`Add another post to thread`}
+              accessibilityHint={l`Shortcut: Alt plus Enter`}
+              onPress={onAddPost}
+              style={[a.p_sm]}
+              variant="ghost"
+              shape={enableSquareButtons ? 'square' : 'round'}
+              color="primary">
+              <PlusIcon size="lg" />
+            </Button>
           )}
-        </LayoutAnimationConfig>
-      </View>
-      <View
-        onLayout={e => setTrailingWidth(e.nativeEvent.layout.width)}
-        style={[a.flex_row, a.align_center, a.justify_between]}>
-        {showAddButton && (
-          <Button
-            label={l`Add another post to thread`}
-            accessibilityHint={l`Shortcut: Alt plus Enter`}
-            onPress={onAddPost}
-            style={[a.p_sm]}
-            variant="ghost"
-            shape={enableSquareButtons ? 'square' : 'round'}
-            color="primary">
-            <PlusIcon size="lg" />
-          </Button>
-        )}
-        <View style={[a.flex_row, a.align_center]}>
-          <PostLanguageSelect
-            currentLanguages={currentLanguages}
-            onSelectLanguage={onSelectLanguage}
-            nudgeAt={languageNudgeAt}
+          <View style={[a.flex_row, a.align_center]}>
+            <PostLanguageSelect
+              currentLanguages={currentLanguages}
+              onSelectLanguage={onSelectLanguage}
+              nudgeAt={languageNudgeAt}
+            />
+          </View>
+          <CharProgress
+            count={post.shortenedGraphemeLength}
+            style={{width: 65}}
           />
         </View>
-        <CharProgress
-          count={post.shortenedGraphemeLength}
-          style={{width: 65}}
-        />
       </View>
-    </View>
-    <Tools
-      post={post}
-      dispatch={dispatch}
-      wrap={tag => textInputRef.current?.wrapTag?.(tag)}
-    />
+      <Tools
+        post={post}
+        dispatch={dispatch}
+        wrap={tag => textInputRef.current?.wrapTag?.(tag)}
+      />
     </>
   )
 }

@@ -159,6 +159,7 @@ async function postDraftToServerPost(
     $type: 'app.bsky.draft.defs#draftPost',
     text: post.richtext.text,
     ...(post.decoration ? {[collection]: post.decoration} : {}),
+    topic: post.topic,
   }
 
   // Add labels if present
@@ -740,6 +741,7 @@ export async function draftToComposerPosts(
         bluemoji: (post as DraftPostWithTags).bluemoji,
         richtext,
         decoration: readDecoration(post),
+        topic: post.topic,
         shortenedGraphemeLength: getShortenedLength(
           richtext,
           readDecoration(post),

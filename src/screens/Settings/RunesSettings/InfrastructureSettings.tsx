@@ -219,11 +219,10 @@ export function RunesInfrastructureSettingsScreen() {
         <SettingsList.ItemText>
           <Trans>App server</Trans>
         </SettingsList.ItemText>
-        <AppServerHeaderControl hideInfrastructureLink />
+        <AppServerHeaderControl inInfrastructure />
       </SettingsList.Group>
 
       <SettingsList.Divider />
-
       <SettingsList.Group iconInset={false}>
         <SettingsList.ItemText>
           <Trans>{`Image CDN`}</Trans>
@@ -393,8 +392,8 @@ export function RunesInfrastructureSettingsScreen() {
         <View style={[a.gap_md, a.w_full]}>
           <Text style={[a.leading_snug]}>
             <Trans>
-              Used to find custom emoji and count reactions on them. Sludge
-              uses moji.blue for emoji and other unsupported features.
+              Used to find custom emoji and count reactions on them. Sludge uses
+              moji.blue for emoji and other unsupported features.
             </Trans>
           </Text>
           <Select.Root

@@ -183,9 +183,9 @@ it('opens image media using the existing embed control', () => {
   button.addEventListener('click', open)
   embed.appendChild(button)
   post.appendChild(embed)
-  expect(clickPostAction(post, 'openQuote')).toBe(false)
+  expect(clickPostAction(post, 'openQuote')).toBe(true)
   expect(clickPostAction(post, 'media')).toBe(true)
-  expect(open).toHaveBeenCalledTimes(1)
+  expect(open).toHaveBeenCalledTimes(2)
 })
 
 it('does not perform an interaction when its dropdown is unavailable', () => {
@@ -491,10 +491,13 @@ it.each(['image', 'video', 'link', 'nested quote'])(
     quote.appendChild(embed)
     post.appendChild(quote)
 
-    expect(clickPostAction(post, 'media')).toBe(false)
     expect(clickPostAction(post, 'openQuote')).toBe(true)
     expect(openQuote).toHaveBeenCalledTimes(1)
     expect(openChildEmbed).not.toHaveBeenCalled()
+    expect(clickPostAction(post, 'media')).toBe(kind !== 'nested quote')
+    expect(openChildEmbed).toHaveBeenCalledTimes(
+      kind === 'nested quote' ? 0 : 1,
+    )
   },
 )
 
@@ -557,7 +560,7 @@ it('ignores unavailable attachments and stale choices', () => {
   expect(play).not.toHaveBeenCalled()
 })
 
-it('opens a quote but not its nested media', () => {
+it('opens quoted media separately from the quote when the main post has none', () => {
   const post = createPost({top: 20})
   const quote = document.createElement('div')
   quote.dataset.keyboardNavigationEmbedTarget = 'quote'
@@ -575,7 +578,11 @@ it('opens a quote but not its nested media', () => {
   link.addEventListener('click', open)
 
   expect(getPostMediaTargets(post)).toEqual([{kind: 'quote', control: link}])
-  expect(clickPostAction(post, 'media')).toBe(false)
+  const play = jest.fn((event: MouseEvent) => event.stopPropagation())
+  button.addEventListener('click', play)
+  expect(clickPostAction(post, 'media')).toBe(true)
+  expect(play).toHaveBeenCalledTimes(1)
+  expect(open).not.toHaveBeenCalled()
   expect(clickPostAction(post, 'openQuote')).toBe(true)
   expect(open).toHaveBeenCalledTimes(1)
 })

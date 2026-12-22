@@ -181,9 +181,12 @@ function KeyboardShortcutsDialogInner() {
             <ShortcutRow shortcut="p" label={l`View the author’s profile`} />
             <ShortcutRow
               shortcut="i"
-              label={l`Open or close an image, or open a video or embed`}
+              label={l`Open or close media, checking the quoted post second`}
             />
-            <ShortcutRow shortcut="o" label={l`Open the quoted post`} />
+            <ShortcutRow
+              shortcut="o"
+              label={l`Open the quoted post, or media if there’s no quote`}
+            />
             <ShortcutRow shortcut="r" label={l`Reply to the selected post`} />
             <ShortcutRow
               shortcut="l"

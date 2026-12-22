@@ -182,10 +182,23 @@ export function clickPostAction(
   dropdown = false,
 ) {
   if (action === 'media' || action === 'openQuote') {
-    const target = getPostMediaTargets(element).find(({kind}) =>
-      action === 'openQuote' ? kind === 'quote' : kind !== 'quote',
+    const targets = getPostMediaTargets(element)
+    const quote = targets.find(target => target.kind === 'quote')
+    if (action === 'openQuote' && quote) return openPostMediaTarget(quote)
+
+    const media = targets.find(target => target.kind !== 'quote')
+    if (media) return openPostMediaTarget(media)
+    if (!quote) return false
+
+    // Limit fallback to the quote's own embed, not its header or a deeper quote.
+    const embed = quote.control.querySelector<HTMLElement>(
+      '[data-keyboard-navigation-embed], ' + EMBED_TARGET_SELECTOR,
     )
-    return target ? openPostMediaTarget(target) : false
+    if (!embed) return false
+    const nested = getPostMediaTargets(
+      embed.matches(EMBED_TARGET_SELECTOR) ? quote.control : embed,
+    ).find(target => target.kind !== 'quote')
+    return nested ? openPostMediaTarget(nested) : false
   }
   const control = getPostActionsRoot(element).querySelector<HTMLElement>(
     `[data-testid="${ACTION_TEST_IDS[action]}"]`,

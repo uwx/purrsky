@@ -18,16 +18,26 @@ const POST_SELECTOR = `[data-keyboard-navigation-post], [data-keyboard-navigatio
 const SELECTED_ATTRIBUTE = 'data-keyboard-navigation-selected'
 
 export type PostAction =
-  'quote' | 'reply' | 'like' | 'repost' | 'save' | 'share' | 'media' | 'menu'
+  | 'quote'
+  | 'reply'
+  | 'like'
+  | 'repost'
+  | 'save'
+  | 'share'
+  | 'media'
+  | 'openQuote'
+  | 'menu'
 
-const ACTION_TEST_IDS: Record<PostAction, string> = {
+const ACTION_TEST_IDS: Record<
+  Exclude<PostAction, 'media' | 'openQuote'>,
+  string
+> = {
   quote: 'repostBtn',
   reply: 'replyBtn',
   like: 'likeBtn',
   repost: 'repostBtn',
   save: 'postBookmarkBtn',
   share: 'postShareBtn',
-  media: 'postMediaOpenBtn',
   menu: 'postDropdownBtn',
 }
 
@@ -171,9 +181,11 @@ export function clickPostAction(
   action: PostAction,
   dropdown = false,
 ) {
-  if (action === 'media') {
-    const targets = getPostMediaTargets(element)
-    return targets.length === 1 ? openPostMediaTarget(targets[0]) : false
+  if (action === 'media' || action === 'openQuote') {
+    const target = getPostMediaTargets(element).find(({kind}) =>
+      action === 'openQuote' ? kind === 'quote' : kind !== 'quote',
+    )
+    return target ? openPostMediaTarget(target) : false
   }
   const control = getPostActionsRoot(element).querySelector<HTMLElement>(
     `[data-testid="${ACTION_TEST_IDS[action]}"]`,
@@ -342,10 +354,7 @@ export function openPostMediaTarget({control}: PostMediaTarget): boolean {
     control.click()
     if (player) {
       player.focus({preventScroll: true})
-      /*
-       * The picker's focus scope restores its trigger in a timeout after
-       * closing. Focus again after that cleanup and React's playback updates.
-       */
+      // Playback can replace the clicked control during the next render.
       requestAnimationFrame(() => {
         if (player.isConnected) player.focus({preventScroll: true})
       })

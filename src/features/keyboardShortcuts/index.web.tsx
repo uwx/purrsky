@@ -15,7 +15,6 @@ import {goBack, navigate, navigateToPath} from '#/Navigation'
 import {router} from '#/routes'
 import {listenOpenKeyboardShortcuts} from './events'
 import {KeyboardShortcutsDialog} from './KeyboardShortcutsDialog'
-import {PostMediaDialog} from './PostMediaDialog.web'
 import {
   clickPost,
   clickPostAction,
@@ -26,13 +25,10 @@ import {
   getPostAnnouncement,
   getPostAuthorRoute,
   getPostHref,
-  getPostMediaTargets,
   getRevealedPostWarning,
   isPostFullyVisible,
   isPostVisible,
-  openPostMediaTarget,
   type PostAction,
-  type PostMediaTarget,
   setPostSelected,
   switchPageTab,
 } from './postNavigation.web'
@@ -50,6 +46,7 @@ const APP_CHARACTER_KEYS = new Set([
   'h',
   'j',
   'k',
+  'i',
   'o',
   'm',
   'r',
@@ -63,7 +60,8 @@ const APP_CHARACTER_KEYS = new Set([
 ])
 
 const POST_ACTIONS: Partial<Record<string, PostAction>> = {
-  o: 'media',
+  i: 'media',
+  o: 'openQuote',
   m: 'menu',
   r: 'reply',
   l: 'like',
@@ -99,8 +97,6 @@ export function KeyboardShortcuts() {
   const {enabled} = useKeyboardShortcutsPreference()
   const {activeScopes, disableScope, enableScope} = useHotkeysContext()
   const dialogControl = Dialog.useDialogControl()
-  const mediaDialogControl = Dialog.useDialogControl()
-  const [mediaTargets, setMediaTargets] = useState<PostMediaTarget[]>([])
   const selectedPostRef = useRef<HTMLElement | null>(null)
   const selectedWarningContainerRef = useRef<HTMLElement | null>(null)
   const originalTabIndexRef = useRef<string | null>(null)
@@ -444,17 +440,12 @@ export function KeyboardShortcuts() {
     const selected = getSelectedVisiblePost()
     if (!selected) return false
     if (
-      action === 'media' &&
+      (action === 'media' || action === 'openQuote') &&
       (selected.dataset.keyboardNavigationPost ||
         selected.dataset.keyboardNavigationWarning ||
         selected.dataset.keyboardNavigationScope === 'messages')
     ) {
-      const targets = getPostMediaTargets(selected)
-      if (targets.length === 0) return false
-      if (targets.length === 1) return openPostMediaTarget(targets[0])
-      setMediaTargets(targets)
-      mediaDialogControl.open()
-      return true
+      return clickPostAction(selected, action)
     }
     if (!selected.dataset.keyboardNavigationPost) return false
     return clickPostAction(selected, action, dropdown)
@@ -797,7 +788,6 @@ export function KeyboardShortcuts() {
         onOpen={() => setDialogOpen(true)}
         onClose={() => setDialogOpen(false)}
       />
-      <PostMediaDialog control={mediaDialogControl} targets={mediaTargets} />
       <View
         accessibilityLiveRegion="polite"
         style={[

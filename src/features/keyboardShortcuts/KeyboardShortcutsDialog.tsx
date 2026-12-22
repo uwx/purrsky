@@ -175,6 +175,11 @@ function KeyboardShortcutsDialogInner() {
               shortcutLabel={l`b or enter`}
               label={l`Open or toggle the selected item`}
             />
+            <ShortcutRow
+              shortcut={['⌘/ctrl', {separator: '+'}, l`enter`]}
+              shortcutLabel={l`command on Mac, or control on Windows and Linux, plus enter`}
+              label={l`Open the selected item in a new tab`}
+            />
           </ShortcutGroup>
 
           <ShortcutGroup title={l`Selected post`}>

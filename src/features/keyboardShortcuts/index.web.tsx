@@ -632,6 +632,20 @@ export function KeyboardShortcuts() {
       }
       if (event.metaKey || event.ctrlKey || event.altKey) {
         clearChord()
+        if (
+          key === 'Enter' &&
+          !event.altKey &&
+          !event.shiftKey &&
+          !event.repeat &&
+          !event.isComposing
+        ) {
+          const selected = getSelectedVisiblePost()
+          if (!selected || isInteractiveTarget(target, selected)) return
+          const href = getPostHref(selected) ?? selected.getAttribute('href')
+          if (!href) return
+          consume(event)
+          window.open(href, '_blank', 'noopener,noreferrer')
+        }
         return
       }
       if (event.shiftKey && key !== '?' && !'rqtls'.includes(key)) {

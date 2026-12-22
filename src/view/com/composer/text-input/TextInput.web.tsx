@@ -508,6 +508,19 @@ export function TextInput({
     [modeClass],
   )
 
+  /*
+   * The editor owns its document while typing, and onUpdate pushes that text
+   * into composer state. When composer state changes externally instead -
+   * splitting an over-limit post, for example - replace the editor document so
+   * it matches the new richtext. Comparing text keeps typed edits from being
+   * overwritten when their state update lands.
+   */
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || editor.view.composing) return
+    if (editorJsonToText(editor.getJSON()) === richtext.text) return
+    editor.commands.setContent(richTextToEditorJson(richtext, extensions), false)
+  }, [editor, extensions, richtext])
+
   useEffect(() => {
     if (!editor || editor.isDestroyed || editor.view.composing) return
     const allowed = new Map(

@@ -46,7 +46,7 @@ import {type Metrics} from '#/analytics'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {AVATAR_SIZE} from './Avatar'
-import {PREVIEW_AVATAR_SIZE} from './avatarRow'
+import {usePreviewAvatarSize} from './avatarRow'
 import {SuppressHoverContext, useRowHover, useSuppressHover} from './hover'
 import {Card} from './media'
 import {ROW_GAP, ROW_GUTTER} from './Root'
@@ -495,18 +495,14 @@ const ROW_STAGGER = 25
 const MAX_STAGGERED_ROWS = 8
 
 /**
- * The size of each avatar in an `ActorList`, the same as an `AvatarRow`'s.
- */
-const ACTOR_AVATAR_SIZE = PREVIEW_AVATAR_SIZE
-
-/**
  * How far an `ActorList` insets its people, so that their names line up with
  * the row's text above. `Item.Root` puts the text a padding, the avatar and
  * a gap in from its edge, and each person puts their name an avatar and a
  * gap in from theirs.
  */
-const ACTOR_LIST_INSET =
-  ROW_GUTTER + AVATAR_SIZE + ROW_GAP - ACTOR_AVATAR_SIZE - tokens.space.sm
+function actorListInset(avatarSize: number) {
+  return ROW_GUTTER + AVATAR_SIZE + ROW_GAP - avatarSize - tokens.space.sm
+}
 
 /**
  * The expanded list of everyone in a grouped notification, each linking to
@@ -578,6 +574,7 @@ export function ShowMoreActorsButton({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const previewAvatarSize = usePreviewAvatarSize()
 
   return (
     <Button
@@ -593,7 +590,7 @@ export function ShowMoreActorsButton({
         a.gap_xs,
         a.pt_xs,
         a.mb_sm,
-        {marginLeft: ACTOR_LIST_INSET},
+        {marginLeft: actorListInset(previewAvatarSize)},
       ]}>
       {({hovered, pressed}) => (
         <>
@@ -632,6 +629,7 @@ export function ActorListItem({
   const {hover, hoverProps, setSuppressed} = useRowHover()
   const {t: l} = useLingui()
   const queryClient = useQueryClient()
+  const previewAvatarSize = usePreviewAvatarSize()
   const moderationOpts = useModerationOpts()
   const moderation = moderationOpts
     ? moderateProfile(profile, moderationOpts)
@@ -686,10 +684,10 @@ export function ActorListItem({
             a.gap_sm,
             a.py_sm,
             a.pr_xs,
-            {paddingLeft: ACTOR_LIST_INSET},
+            {paddingLeft: actorListInset(previewAvatarSize)},
           ]}>
           <PreviewableUserAvatar
-            size={ACTOR_AVATAR_SIZE}
+            size={previewAvatarSize}
             profile={profile}
             moderation={moderation?.ui('avatar')}
             type={profile.associated?.labeler ? 'labeler' : 'user'}

@@ -397,6 +397,13 @@ const schema = z.object({
   disableProfileThemes: z.boolean().optional(),
   replyIconIndicators: z.boolean().optional(),
   showThreadPostNumbers: z.boolean().optional(),
+  notificationRowRedesign: z.boolean().optional(),
+  notificationTimestampsUnderAvatars: z.boolean().optional(),
+  notificationLargeAvatars: z.boolean().optional(),
+  notificationQuietRepeatedAuthors: z.boolean().optional(),
+  quietRepeatedAccountLabels: z.boolean().optional(),
+  threadPostNumbersUnderAvatars: z.boolean().optional(),
+  conjoinViewFullThreadLines: z.boolean().optional(),
   sixSevenCelebration: z.boolean().optional(),
   deerVerification: z
     .object({
@@ -658,6 +665,13 @@ export const defaults: Schema = {
   disableProfileThemes: false,
   replyIconIndicators: true,
   showThreadPostNumbers: true,
+  notificationRowRedesign: true,
+  notificationTimestampsUnderAvatars: true,
+  notificationLargeAvatars: true,
+  notificationQuietRepeatedAuthors: true,
+  quietRepeatedAccountLabels: true,
+  threadPostNumbersUnderAvatars: true,
+  conjoinViewFullThreadLines: true,
   sixSevenCelebration: true,
   deerVerification: {
     enabled: false,

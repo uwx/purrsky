@@ -12,6 +12,7 @@ import {cleanError} from '#/lib/strings/errors'
 import {userStyle} from '#/lib/userstyles'
 import {logger} from '#/logger'
 import {listenSoftReset} from '#/state/events'
+import {useNotificationQuietRepeatedAuthors} from '#/state/preferences/witchsky-ui'
 import {
   GROUPED_NOTIFICATIONS_PAGE_SIZE,
   type GroupedNotificationsFeed,
@@ -163,6 +164,7 @@ export function PageList({
   const t = useTheme()
   const {t: l} = useLingui()
   const ax = useAnalytics()
+  const quietRepeatedAuthors = useNotificationQuietRepeatedAuthors()
   const initialNumToRender = useInitialNumToRender()
   const trackPostView = usePostViewTracking('Notifications')
   const isScreenFocused = useIsFocused()
@@ -359,7 +361,10 @@ export function PageList({
                   <NotificationItem
                     notification={row.notification}
                     hasDivider={row.hasDivider}
-                    followsSameAuthor={followsSameAuthor(rows, index)}
+                    followsSameAuthor={
+                      quietRepeatedAuthors &&
+                      followsSameAuthor(rows, index)
+                    }
                   />
                 )
               case 'followersHeader':

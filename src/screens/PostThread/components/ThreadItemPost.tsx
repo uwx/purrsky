@@ -19,13 +19,19 @@ import {
 } from '#/state/cache/post-shadow'
 import {useCompactPosts} from '#/state/preferences/compact-posts'
 import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
+import {useThreadPostNumbersUnderAvatars} from '#/state/preferences/witchsky-ui'
 import {type ThreadItem} from '#/state/queries/usePostThread/types'
 import {useSession} from '#/state/session'
 import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
-import {ThreadItemPostNumberUnderAvatar} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {
+  POST_NUMBER_INLINE_OFFSET,
+  ThreadItemPostNumber,
+  ThreadItemPostNumberUnderAvatar,
+  useHasThreadItemPostNumber,
+} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {
   LINEAR_AVI_WIDTH,
   OUTER_SPACE,
@@ -247,6 +253,8 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const moderation = item.moderation
+  const postNumbersUnderAvatars = useThreadPostNumbersUnderAvatars()
+  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const contentUI = moderation.ui('contentList')
   const labels = usePostLabels(contentUI, !!item.ui.followsSameAuthor)
   const richText = useMemo(
@@ -363,10 +371,12 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 type={post.author.associated?.labeler ? 'labeler' : 'user'}
                 live={live}
               />
-              <ThreadItemPostNumberUnderAvatar
-                value={postNumbering}
-                avatarSize={avatarSize}
-              />
+              {postNumbersUnderAvatars && (
+                <ThreadItemPostNumberUnderAvatar
+                  value={postNumbering}
+                  avatarSize={avatarSize}
+                />
+              )}
 
               {(item.ui.showChildReplyLine ||
                 item.ui.precedesChildReadMore) && (
@@ -436,15 +446,41 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                     numberOfLines={limitLines ? MAX_POST_LINES : undefined}
                     authorHandle={post.author.handle}
                     shouldProxyLinks={true}
+                    suffixOffset={
+                      postNumbersUnderAvatars
+                        ? undefined
+                        : POST_NUMBER_INLINE_OFFSET
+                    }
+                    suffix={
+                      !postNumbersUnderAvatars &&
+                      !limitLines &&
+                      showPostNumber ? (
+                        <ThreadItemPostNumber value={postNumbering} />
+                      ) : undefined
+                    }
                   />
-                  {limitLines && (
-                    <ShowMoreTextButton
-                      style={[a.text_md]}
-                      onPress={onPressShowMore}
-                    />
-                  )}
+                  {limitLines &&
+                    (postNumbersUnderAvatars ? (
+                      <ShowMoreTextButton
+                        style={[a.text_md]}
+                        onPress={onPressShowMore}
+                      />
+                    ) : (
+                      <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+                        <ShowMoreTextButton
+                          style={[a.text_md]}
+                          onPress={onPressShowMore}
+                        />
+                        <ThreadItemPostNumber
+                          inline={false}
+                          value={postNumbering}
+                        />
+                      </View>
+                    ))}
                 </View>
-              ) : null}
+              ) : postNumbersUnderAvatars ? null : (
+                <ThreadItemPostNumber inline={false} value={postNumbering} />
+              )}
               <PostPoll post={post} />
               <TranslatedPost hideTranslateLink post={post} />
               {post.embed && (

@@ -164,7 +164,14 @@ function formatTimeNarrow(i18n: I18n, timestamp: string) {
  * Relative time a notification happened, e.g. "7m", shown under the row's
  * avatar or icon. Shows the full date on hover on web.
  */
-export function Timestamp({date}: {date: string}) {
+export function Timestamp({
+  date,
+  align = 'start',
+}: {
+  date: string
+  /** `center` under an avatar or icon; `start` in the row's content. */
+  align?: 'start' | 'center'
+}) {
   const t = useTheme()
   const {i18n} = useLingui()
   /*
@@ -185,7 +192,7 @@ export function Timestamp({date}: {date: string}) {
             numberOfLines={1}
             style={[
               a.text_sm,
-              a.text_center,
+              align === 'center' ? a.text_center : a.self_start,
               t.atoms.text_contrast_low,
               {color},
             ]}>

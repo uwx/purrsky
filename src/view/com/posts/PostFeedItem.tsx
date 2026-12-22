@@ -27,6 +27,7 @@ import {
 import {useCompactPosts} from '#/state/preferences/compact-posts'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSeeThroughBlocks} from '#/state/preferences/see-through-blocks'
+import {useThreadPostNumbersUnderAvatars} from '#/state/preferences/witchsky-ui'
 import {unstableCacheProfileView} from '#/state/queries/profile'
 import {
   blockCauses,
@@ -40,8 +41,11 @@ import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {
+  POST_NUMBER_INLINE_OFFSET,
+  ThreadItemPostNumber,
   ThreadItemPostNumberText,
   ThreadItemPostNumberUnderAvatar,
+  useHasThreadItemPostNumber,
 } from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {atoms as a, select, useTheme, web} from '#/alf'
 import {
@@ -261,6 +265,7 @@ let FeedItemInner = ({
   const t = useTheme()
   const {currentAccount} = useSession()
   const compactPosts = useCompactPosts()
+  const postNumbersUnderAvatars = useThreadPostNumbersUnderAvatars()
 
   const contentUI = moderation.ui('contentList')
   const labels = usePostLabels(
@@ -502,10 +507,12 @@ let FeedItemInner = ({
                 live={live}
               />
             </AviFollowButton>
-            <ThreadItemPostNumberUnderAvatar
-              value={postNumbering}
-              avatarSize={compactPosts ? 34 : 42}
-            />
+            {postNumbersUnderAvatars && (
+              <ThreadItemPostNumberUnderAvatar
+                value={postNumbering}
+                avatarSize={compactPosts ? 34 : 42}
+              />
+            )}
             {isThreadParent && (
               <View
                 style={[
@@ -558,7 +565,12 @@ let FeedItemInner = ({
                 }
               />
               {/* Matches PostMeta's bottom padding, to centre on the same line */}
-              <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
+              {postNumbersUnderAvatars && (
+                <ThreadItemPostNumberText
+                  value={postNumbering}
+                  style={a.pb_xs}
+                />
+              )}
             </View>
           ) : (
             <PostMeta
@@ -607,6 +619,7 @@ let FeedItemInner = ({
             isCarouselItem={isCarouselItem}
             moderation={moderation}
             richText={richText}
+            postNumbering={postNumbering}
             postEmbed={post.embed}
             postAuthor={post.author}
             onOpenEmbed={onOpenEmbed}
@@ -650,6 +663,7 @@ let PostContent = ({
   compactPosts,
   isCarouselItem,
   post,
+  postNumbering,
   moderation,
   richText,
   postEmbed,
@@ -667,6 +681,7 @@ let PostContent = ({
   postAuthor: app.bsky.feed.defs.PostView['author']
   onOpenEmbed: () => void
   post: app.bsky.feed.defs.PostView
+  postNumbering: FeedPostNumbering | undefined
   additionalPostAlerts?: AppModerationCause[]
   feedDescriptor?: string
 }): React.ReactNode => {
@@ -675,6 +690,8 @@ let PostContent = ({
     richText.text,
     htmlSegments,
   )
+  const postNumbersUnderAvatars = useThreadPostNumbersUnderAvatars()
+  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
 
   const record = useMemo<app.bsky.feed.post.Main | undefined>(
     () =>
@@ -714,12 +731,34 @@ let PostContent = ({
             style={[isCarouselItem ? a.text_md : [a.flex_1, a.text_md]]}
             authorHandle={postAuthor.handle}
             shouldProxyLinks={true}
+            suffixOffset={
+              postNumbersUnderAvatars ? undefined : POST_NUMBER_INLINE_OFFSET
+            }
+            suffix={
+              !postNumbersUnderAvatars && !limitLines && showPostNumber ? (
+                <ThreadItemPostNumber value={postNumbering} />
+              ) : undefined
+            }
           />
-          {limitLines && (
-            <ShowMoreTextButton style={[a.text_md]} onPress={onPressShowMore} />
-          )}
+          {limitLines &&
+            (postNumbersUnderAvatars ? (
+              <ShowMoreTextButton
+                style={[a.text_md]}
+                onPress={onPressShowMore}
+              />
+            ) : (
+              <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+                <ShowMoreTextButton
+                  style={[a.text_md]}
+                  onPress={onPressShowMore}
+                />
+                <ThreadItemPostNumber inline={false} value={postNumbering} />
+              </View>
+            ))}
         </View>
-      ) : null}
+      ) : postNumbersUnderAvatars ? null : (
+        <ThreadItemPostNumber inline={false} value={postNumbering} />
+      )}
       <PostPoll post={post} />
       {record && <TranslatedPost hideTranslateLink post={post} />}
       {postEmbed ? (

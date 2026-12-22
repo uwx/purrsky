@@ -5,13 +5,20 @@ import {useNavigation} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {makeProfileLink} from '#/lib/routes/links'
-import {type NavigationProp} from '#/lib/routes/types'
+import type {NavigationProp} from '#/lib/routes/types'
+import {useNotificationRowRedesign, useNotificationTimestampsUnderAvatars} from '#/state/preferences/witchsky-ui'
 import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {useSession} from '#/state/session'
 import {atoms as a} from '#/alf'
+import {Contacts_Filled_Corner2_Rounded as ContactsIcon} from '#/components/icons/Contacts'
+import {
+  NotificationFollowSmall_Filled_Corner0_Rounded as PersonPlusIcon,
+  NotificationStarterPackSmall_Filled_Corner0_Rounded as StarterPackIcon,
+  NotificationVerifiedSmall_Filled_Corner0_Rounded as CheckIcon,
+} from '#/components/icons/Notification'
 import type * as bsky from '#/types/bsky'
 import * as Item from '../Item'
-import {type NotificationOf} from '../types'
+import type {NotificationOf} from '../types'
 
 /**
  * Caches a profile view before navigating to it, so the profile screen can
@@ -50,6 +57,31 @@ function SingleFollowNotification({
   const {starterPack} = notification
   const [actor] = notification.actors
   const cacheProfile = useCacheProfile(actor)
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
+  const date = timestampsUnderAvatars ? notification.indexedAt : undefined
+  const body = (
+    <View style={[a.gap_xs]}>
+      <Item.HeadlineWithButton
+        button={
+          <Item.FollowButton
+            profile={actor}
+            logContext="NotificationFollowRow"
+          />
+        }>
+        <Item.PrimaryText>
+          <Trans>
+            <Item.Name profile={actor} /> followed you
+          </Trans>
+        </Item.PrimaryText>
+      </Item.HeadlineWithButton>
+      {starterPack && Item.getStarterPackName(starterPack) ? (
+        <Item.ViaStarterPack starterPack={starterPack} />
+      ) : (
+        <Item.SocialProof profile={actor} variant="long" />
+      )}
+    </View>
+  )
 
   return (
     <Item.Root
@@ -59,30 +91,33 @@ function SingleFollowNotification({
       accessible={false}
       onBeforePress={cacheProfile}
       testID={`notification-follow-${notification.id}`}>
-      <Item.Icon glyph="follow" date={notification.indexedAt} />
-      <Item.Content>
-        <Item.AvatarRow actor={actor} />
-        <View style={[a.gap_xs]}>
-          <Item.HeadlineWithButton
-            button={
-              <Item.FollowButton
-                profile={actor}
-                logContext="NotificationFollowRow"
-              />
-            }>
-            <Item.PrimaryText>
-              <Trans>
-                <Item.Name profile={actor} /> followed you
-              </Trans>
-            </Item.PrimaryText>
-          </Item.HeadlineWithButton>
-          {starterPack && Item.getStarterPackName(starterPack) ? (
-            <Item.ViaStarterPack starterPack={starterPack} />
-          ) : (
-            <Item.SocialProof profile={actor} variant="long" />
-          )}
-        </View>
-      </Item.Content>
+      {redesign ? (
+        <>
+          <Item.Icon glyph="follow" date={date} />
+          <Item.Content>
+            <Item.AvatarRow actor={actor} />
+            {body}
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      ) : (
+        <>
+          <Item.Avatar
+            profile={actor}
+            icon={PersonPlusIcon}
+            tone="follow"
+            date={date}
+          />
+          <Item.Content>
+            {body}
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      )}
     </Item.Root>
   )
 }
@@ -104,6 +139,7 @@ function GroupedFollowNotification({
   const {t: l} = useLingui()
   const {currentAccount} = useSession()
   const navigation = useNavigation<NavigationProp>()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
   const {actor, name, second, secondName, others} =
     Item.useGroupNames(notification)
 
@@ -138,7 +174,10 @@ function GroupedFollowNotification({
         }
       }}
       testID={`notification-follow-${notification.id}`}>
-      <Item.Icon glyph="follow" date={notification.indexedAt} />
+      <Item.Icon
+        glyph="follow"
+        date={timestampsUnderAvatars ? notification.indexedAt : undefined}
+      />
       <Item.Content>
         <Item.AvatarRow />
         <Item.PrimaryText>
@@ -157,6 +196,9 @@ function GroupedFollowNotification({
             </Trans>
           )}
         </Item.PrimaryText>
+        {!timestampsUnderAvatars && (
+          <Item.Timestamp date={notification.indexedAt} />
+        )}
       </Item.Content>
     </Item.GroupRoot>
   )
@@ -175,6 +217,9 @@ export function FollowBackNotification({
   const {actor, starterPack} = notification
   const name = Item.useDisplayName(actor)
   const cacheProfile = useCacheProfile(actor)
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
+  const date = timestampsUnderAvatars ? notification.indexedAt : undefined
   const starterPackName = starterPack
     ? Item.getStarterPackName(starterPack)
     : undefined
@@ -189,17 +234,45 @@ export function FollowBackNotification({
           : l`${name} followed you back`
       }
       onBeforePress={cacheProfile}
+      style={redesign ? undefined : a.align_center}
       testID={`notification-followBack-${notification.id}`}>
-      <Item.Icon glyph="follow" date={notification.indexedAt} />
-      <Item.Content>
-        <Item.AvatarRow actor={actor} />
-        <Item.PrimaryText>
-          <Trans>
-            <Item.Name profile={actor} /> followed you back! 🎉
-          </Trans>
-        </Item.PrimaryText>
-        {starterPack && <Item.ViaStarterPack starterPack={starterPack} />}
-      </Item.Content>
+      {redesign ? (
+        <>
+          <Item.Icon glyph="follow" date={date} />
+          <Item.Content>
+            <Item.AvatarRow actor={actor} />
+            <Item.PrimaryText>
+              <Trans>
+                <Item.Name profile={actor} /> followed you back! 🎉
+              </Trans>
+            </Item.PrimaryText>
+            {starterPack && <Item.ViaStarterPack starterPack={starterPack} />}
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      ) : (
+        <>
+          <Item.Avatar
+            profile={actor}
+            icon={PersonPlusIcon}
+            tone="follow"
+            date={date}
+          />
+          <Item.Content style={[a.gap_2xs]}>
+            <Item.PrimaryText>
+              <Trans>
+                <Item.Name profile={actor} /> followed you back! 🎉
+              </Trans>
+            </Item.PrimaryText>
+            {starterPack && <Item.ViaStarterPack starterPack={starterPack} />}
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      )}
     </Item.Root>
   )
 }
@@ -217,6 +290,9 @@ export function VerifiedNotification({
   const {actor} = notification
   const name = Item.useDisplayName(actor)
   const cacheProfile = useCacheProfile(actor)
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
+  const date = timestampsUnderAvatars ? notification.indexedAt : undefined
 
   return (
     <Item.Root
@@ -224,16 +300,43 @@ export function VerifiedNotification({
       isRead={notification.isRead}
       label={l`${name} verified you`}
       onBeforePress={cacheProfile}
+      style={redesign ? undefined : a.align_center}
       testID={`notification-verified-${notification.id}`}>
-      <Item.Icon glyph="verified" date={notification.indexedAt} />
-      <Item.Content>
-        <Item.AvatarRow actor={actor} />
-        <Item.PrimaryText>
-          <Trans>
-            <Item.Name profile={actor} /> verified you
-          </Trans>
-        </Item.PrimaryText>
-      </Item.Content>
+      {redesign ? (
+        <>
+          <Item.Icon glyph="verified" date={date} />
+          <Item.Content>
+            <Item.AvatarRow actor={actor} />
+            <Item.PrimaryText>
+              <Trans>
+                <Item.Name profile={actor} /> verified you
+              </Trans>
+            </Item.PrimaryText>
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      ) : (
+        <>
+          <Item.Avatar
+            profile={actor}
+            icon={CheckIcon}
+            tone="follow"
+            date={date}
+          />
+          <Item.Content>
+            <Item.PrimaryText>
+              <Trans>
+                <Item.Name profile={actor} /> verified you
+              </Trans>
+            </Item.PrimaryText>
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      )}
     </Item.Root>
   )
 }
@@ -251,6 +354,9 @@ export function UnverifiedNotification({
   const {actor} = notification
   const name = Item.useDisplayName(actor)
   const cacheProfile = useCacheProfile(actor)
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
+  const date = timestampsUnderAvatars ? notification.indexedAt : undefined
 
   return (
     <Item.Root
@@ -258,17 +364,45 @@ export function UnverifiedNotification({
       isRead={notification.isRead}
       label={l`${name} removed their verification from your account`}
       onBeforePress={cacheProfile}
+      style={redesign ? undefined : a.align_center}
       testID={`notification-unverified-${notification.id}`}>
-      <Item.Icon glyph="unverified" date={notification.indexedAt} />
-      <Item.Content>
-        <Item.AvatarRow actor={actor} />
-        <Item.PrimaryText>
-          <Trans>
-            <Item.Name profile={actor} /> removed their verification from your
-            account
-          </Trans>
-        </Item.PrimaryText>
-      </Item.Content>
+      {redesign ? (
+        <>
+          <Item.Icon glyph="unverified" date={date} />
+          <Item.Content>
+            <Item.AvatarRow actor={actor} />
+            <Item.PrimaryText>
+              <Trans>
+                <Item.Name profile={actor} /> removed their verification from
+                your account
+              </Trans>
+            </Item.PrimaryText>
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      ) : (
+        <>
+          <Item.Avatar
+            profile={actor}
+            icon={CheckIcon}
+            tone="neutral"
+            date={date}
+          />
+          <Item.Content>
+            <Item.PrimaryText>
+              <Trans>
+                <Item.Name profile={actor} /> removed their verification from
+                your account
+              </Trans>
+            </Item.PrimaryText>
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      )}
     </Item.Root>
   )
 }
@@ -284,6 +418,9 @@ export function StarterPackJoinedNotification({
 }) {
   const {actor, starterPack} = notification
   const cacheProfile = useCacheProfile(actor)
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
+  const date = timestampsUnderAvatars ? notification.indexedAt : undefined
 
   return (
     <Item.Root
@@ -293,19 +430,49 @@ export function StarterPackJoinedNotification({
       accessible={false}
       onBeforePress={cacheProfile}
       testID={`notification-starterPackJoined-${notification.id}`}>
-      <Item.Icon glyph="starterPack" date={notification.indexedAt} />
-      <Item.Content style={a.gap_sm}>
-        <Item.AvatarRow actor={actor} />
-        <View style={[a.flex_row, a.align_start, a.gap_2xl]}>
-          <Item.PrimaryText style={a.flex_1}>
-            <Trans>
-              <Item.Name profile={actor} /> signed up with your starter pack
-            </Trans>
-          </Item.PrimaryText>
-          <Item.SayHelloButton profile={actor} />
-        </View>
-        <Item.StarterPackCard starterPack={starterPack} />
-      </Item.Content>
+      {redesign ? (
+        <>
+          <Item.Icon glyph="starterPack" date={date} />
+          <Item.Content style={a.gap_sm}>
+            <Item.AvatarRow actor={actor} />
+            <View style={[a.flex_row, a.align_start, a.gap_2xl]}>
+              <Item.PrimaryText style={a.flex_1}>
+                <Trans>
+                  <Item.Name profile={actor} /> signed up with your starter pack
+                </Trans>
+              </Item.PrimaryText>
+              <Item.SayHelloButton profile={actor} />
+            </View>
+            <Item.StarterPackCard starterPack={starterPack} />
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      ) : (
+        <>
+          <Item.Avatar
+            profile={actor}
+            icon={StarterPackIcon}
+            tone="follow"
+            date={date}
+          />
+          <Item.Content style={a.gap_sm}>
+            <View style={[a.flex_row, a.align_start, a.gap_2xl]}>
+              <Item.PrimaryText style={a.flex_1}>
+                <Trans>
+                  <Item.Name profile={actor} /> signed up with your starter pack
+                </Trans>
+              </Item.PrimaryText>
+              <Item.SayHelloButton profile={actor} />
+            </View>
+            <Item.StarterPackCard starterPack={starterPack} />
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      )}
     </Item.Root>
   )
 }
@@ -321,6 +488,9 @@ export function ContactMatchNotification({
 }) {
   const {actor} = notification
   const cacheProfile = useCacheProfile(actor)
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
+  const date = timestampsUnderAvatars ? notification.indexedAt : undefined
 
   return (
     <Item.Root
@@ -329,24 +499,59 @@ export function ContactMatchNotification({
       // Lets screen readers reach the follow button
       accessible={false}
       onBeforePress={cacheProfile}
+      style={redesign ? undefined : a.align_center}
       testID={`notification-contactMatch-${notification.id}`}>
-      <Item.Icon glyph="contact" date={notification.indexedAt} />
-      <Item.Content>
-        <Item.AvatarRow actor={actor} />
-        <Item.HeadlineWithButton
-          button={
-            <Item.FollowButton
-              profile={actor}
-              logContext="NotificationContactMatchRow"
-            />
-          }>
-          <Item.PrimaryText>
-            <Trans>
-              Your contact <Item.Name profile={actor} /> is on Bluesky
-            </Trans>
-          </Item.PrimaryText>
-        </Item.HeadlineWithButton>
-      </Item.Content>
+      {redesign ? (
+        <>
+          <Item.Icon glyph="contact" date={date} />
+          <Item.Content>
+            <Item.AvatarRow actor={actor} />
+            <Item.HeadlineWithButton
+              button={
+                <Item.FollowButton
+                  profile={actor}
+                  logContext="NotificationContactMatchRow"
+                />
+              }>
+              <Item.PrimaryText>
+                <Trans>
+                  Your contact <Item.Name profile={actor} /> is on Bluesky
+                </Trans>
+              </Item.PrimaryText>
+            </Item.HeadlineWithButton>
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      ) : (
+        <>
+          <Item.Avatar
+            profile={actor}
+            icon={ContactsIcon}
+            tone="follow"
+            date={date}
+          />
+          <Item.Content>
+            <Item.HeadlineWithButton
+              button={
+                <Item.FollowButton
+                  profile={actor}
+                  logContext="NotificationContactMatchRow"
+                />
+              }>
+              <Item.PrimaryText>
+                <Trans>
+                  Your contact <Item.Name profile={actor} /> is on Bluesky
+                </Trans>
+              </Item.PrimaryText>
+            </Item.HeadlineWithButton>
+            {!timestampsUnderAvatars && (
+              <Item.Timestamp date={notification.indexedAt} />
+            )}
+          </Item.Content>
+        </>
+      )}
     </Item.Root>
   )
 }

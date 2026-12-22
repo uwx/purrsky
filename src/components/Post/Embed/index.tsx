@@ -20,6 +20,7 @@ import {useDirectFetchRecords} from '#/state/preferences/direct-fetch-records'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSeeThroughBlocks} from '#/state/preferences/see-through-blocks'
+import {useThreadPostNumbersUnderAvatars} from '#/state/preferences/witchsky-ui'
 import {useDirectFetchEmbedRecord} from '#/state/queries/direct-fetch-record'
 import {unstableCacheProfileView} from '#/state/queries/profile'
 import {
@@ -29,7 +30,12 @@ import {
 import {useSession} from '#/state/session'
 import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
-import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {
+  POST_NUMBER_INLINE_OFFSET,
+  ThreadItemPostNumber,
+  ThreadItemPostNumberText,
+  useHasThreadItemPostNumber,
+} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {atoms as a, useTheme, web} from '#/alf'
 import {
   AtmospherePostEmbed,
@@ -683,6 +689,8 @@ export function QuoteEmbed({
   const isAndroidCarousel =
     IS_ANDROID && viewContext === PostEmbedViewContext.FeedCarousel
   const postNumbering = embed.view
+  const postNumbersUnderAvatars = useThreadPostNumbersUnderAvatars()
+  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const editedAt = embed.view.editedAt
   /*
    * The quoting post's strongRef pins the version it quoted, so a different
@@ -738,7 +746,9 @@ export function QuoteEmbed({
           style={isAndroidCarousel ? {flex: 0} : a.flex_1}
         />
         {/* Matches PostMeta's bottom padding, to centre on the same line */}
-        <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
+        {postNumbersUnderAvatars && (
+          <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
+        )}
       </View>
       {quoteUI ? (
         <PostAlerts
@@ -756,8 +766,18 @@ export function QuoteEmbed({
           style={a.text_md}
           numberOfLines={20}
           disableLinks
+          suffixOffset={
+            postNumbersUnderAvatars ? undefined : POST_NUMBER_INLINE_OFFSET
+          }
+          suffix={
+            !postNumbersUnderAvatars && showPostNumber ? (
+              <ThreadItemPostNumber value={postNumbering} />
+            ) : undefined
+          }
         />
-      ) : null}
+      ) : postNumbersUnderAvatars ? null : (
+        <ThreadItemPostNumber inline={false} value={postNumbering} />
+      )}
       {quote.embed && (
         <Embed
           embed={quote.embed}

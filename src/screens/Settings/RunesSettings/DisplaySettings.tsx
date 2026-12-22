@@ -63,11 +63,24 @@ import {
   useSetThumbnailFormat,
   useThumbnailFormat,
 } from '#/state/preferences/thumbnail-format'
+import {
+  setNotificationLargeAvatars,
+  setNotificationQuietRepeatedAuthors,
+  setNotificationRowRedesign,
+  setNotificationTimestampsUnderAvatars,
+  setQuietRepeatedAccountLabels,
+  useNotificationLargeAvatars,
+  useNotificationQuietRepeatedAuthors,
+  useNotificationRowRedesign,
+  useNotificationTimestampsUnderAvatars,
+  useQuietRepeatedAccountLabels,
+} from '#/state/preferences/witchsky-ui'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as Toggle from '#/components/forms/Toggle'
+import {Bell_Stroke2_Corner0_Rounded as BellIcon} from '#/components/icons/Bell'
 import {Celebrate_Stroke2_Corner0_Rounded as CelebrateIcon} from '#/components/icons/Celebrate'
 import {EmojiSmile_Stroke2_Corner0_Rounded as EmojiIcon} from '#/components/icons/Emoji'
 import {Heart2_Stroke2_Corner0_Rounded as HeartIcon} from '#/components/icons/Heart2'
@@ -84,7 +97,10 @@ import * as Select from '#/components/Select'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {ItemTextWithSubtitle} from '../NotificationSettings/components/ItemTextWithSubtitle'
-import {RunesScreenLayout} from './components/RunesScreenLayout'
+import {
+  RunesScreenLayout,
+  RunesSectionHeader,
+} from './components/RunesScreenLayout'
 
 export function RunesDisplaySettingsScreen() {
   const t = useTheme()
@@ -112,6 +128,13 @@ export function RunesDisplaySettingsScreen() {
   const showTealNowPlaying = useShowTealNowPlaying()
   const setShowTealNowPlaying = useSetShowTealNowPlaying()
 
+  const notificationRowRedesign = useNotificationRowRedesign()
+  const notificationTimestampsUnderAvatars =
+    useNotificationTimestampsUnderAvatars()
+  const notificationLargeAvatars = useNotificationLargeAvatars()
+  const notificationQuietRepeatedAuthors = useNotificationQuietRepeatedAuthors()
+  const quietRepeatedAccountLabels = useQuietRepeatedAccountLabels()
+
   const sixSevenCelebration = useSixSevenCelebration()
   const setSixSevenCelebration = useSetSixSevenCelebration()
 
@@ -132,6 +155,7 @@ export function RunesDisplaySettingsScreen() {
 
   return (
     <RunesScreenLayout titleText={l`Display`}>
+      <RunesSectionHeader icon={PageTextIcon} label={l`Posts and feeds`} />
       <SettingsList.LinkItem
         to="/settings/runes/display/also-liked"
         label={l`Also liked`}
@@ -175,39 +199,18 @@ export function RunesDisplaySettingsScreen() {
         </SettingsList.Item>
       </Toggle.Item>
       <Toggle.Item
-        testID="blurHiddenAttachmentsToggle"
-        name="blur_hidden_attachments"
-        label={l`Blur hidden attachments`}
-        value={blurHiddenAttachments}
-        onChange={setBlurHiddenAttachments}>
+        name="quiet_repeated_account_labels"
+        label={l`Quiet repeated account labels`}
+        value={quietRepeatedAccountLabels}
+        onChange={setQuietRepeatedAccountLabels}>
         <SettingsList.Item>
-          <SettingsList.ItemIcon icon={ImageIcon} />
+          <SettingsList.ItemIcon icon={ShieldIcon} />
           <ItemTextWithSubtitle
-            titleText={<Trans>Blur hidden attachments</Trans>}
+            titleText={<Trans>Quiet repeated account labels</Trans>}
             subtitleText={
               <Trans>
-                Show blurred previews instead of collapsing attachments behind
-                content warnings. Tap to reveal them.
-              </Trans>
-            }
-          />
-          <Toggle.Platform />
-        </SettingsList.Item>
-      </Toggle.Item>
-      <Toggle.Item
-        testID="showTealNowPlayingToggle"
-        name="show_teal_now_playing"
-        label={l`Show teal.fm song status`}
-        value={showTealNowPlaying}
-        onChange={setShowTealNowPlaying}>
-        <SettingsList.Item>
-          <SettingsList.ItemIcon icon={MusicNoteIcon} />
-          <ItemTextWithSubtitle
-            titleText={<Trans>Show teal.fm song status</Trans>}
-            subtitleText={
-              <Trans>
-                Show what song a user is listening to on teal.fm on their
-                profile.
+                Collapse labels repeated from the same labeler into a small
+                counter beside the author.
               </Trans>
             }
           />
@@ -307,6 +310,88 @@ export function RunesDisplaySettingsScreen() {
       <PostReplacementDialog control={setPostReplacementDialogControl} />
 
       <SettingsList.Divider />
+      <RunesSectionHeader icon={BellIcon} label={l`Notifications`} />
+      <Toggle.Item
+        name="notification_row_redesign"
+        label={l`Redesigned notification rows`}
+        value={notificationRowRedesign}
+        onChange={setNotificationRowRedesign}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={BellIcon} />
+          <ItemTextWithSubtitle
+            titleText={<Trans>Redesigned notification rows</Trans>}
+            subtitleText={
+              <Trans>
+                Show the action line above post notifications and use a large
+                icon with a small avatar for single-person rows.
+              </Trans>
+            }
+          />
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+      <Toggle.Item
+        name="notification_timestamps_under_avatars"
+        label={l`Notification times under avatars`}
+        value={notificationTimestampsUnderAvatars}
+        onChange={setNotificationTimestampsUnderAvatars}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={PageTextIcon} />
+          <SettingsList.ItemText>
+            <Trans>Show notification times under avatars</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+      <Toggle.Item
+        name="notification_large_avatars"
+        label={l`Larger notification avatars`}
+        value={notificationLargeAvatars}
+        onChange={setNotificationLargeAvatars}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={ImageIcon} />
+          <SettingsList.ItemText>
+            <Trans>Use larger avatars in notification avatar rows</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+      <Toggle.Item
+        name="notification_quiet_repeated_authors"
+        label={l`Hide repeated post authors in notifications`}
+        value={notificationQuietRepeatedAuthors}
+        onChange={setNotificationQuietRepeatedAuthors}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={ShieldIcon} />
+          <SettingsList.ItemText>
+            <Trans>Hide repeated post authors in notifications</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={ImageIcon} label={l`Media`} />
+      <Toggle.Item
+        testID="blurHiddenAttachmentsToggle"
+        name="blur_hidden_attachments"
+        label={l`Blur hidden attachments`}
+        value={blurHiddenAttachments}
+        onChange={setBlurHiddenAttachments}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={ImageIcon} />
+          <ItemTextWithSubtitle
+            titleText={<Trans>Blur hidden attachments</Trans>}
+            subtitleText={
+              <Trans>
+                Show blurred previews instead of collapsing attachments behind
+                content warnings. Tap to reveal them.
+              </Trans>
+            }
+          />
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
       <SettingsList.Group contentContainerStyle={[a.gap_sm]} iconInset={false}>
         <SettingsList.ItemIcon icon={ImageIcon} />
         <SettingsList.ItemText>
@@ -398,6 +483,29 @@ export function RunesDisplaySettingsScreen() {
           </Toggle.LabelText>
         </Toggle.Item>
       </SettingsList.Group>
+
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={MusicNoteIcon} label={l`Profiles`} />
+      <Toggle.Item
+        testID="showTealNowPlayingToggle"
+        name="show_teal_now_playing"
+        label={l`Show teal.fm song status`}
+        value={showTealNowPlaying}
+        onChange={setShowTealNowPlaying}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={MusicNoteIcon} />
+          <ItemTextWithSubtitle
+            titleText={<Trans>Show teal.fm song status</Trans>}
+            subtitleText={
+              <Trans>
+                Show what song a user is listening to on teal.fm on their
+                profile.
+              </Trans>
+            }
+          />
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
     </RunesScreenLayout>
   )
 }

@@ -40,8 +40,8 @@ import {
   AVATAR_GAP,
   CHEVRON_SIZE,
   fitAvatarCount,
-  PREVIEW_AVATAR_SIZE,
   TOGGLE_PADDING_END,
+  usePreviewAvatarSize,
 } from './avatarRow'
 import {Expandable} from './Expandable'
 import {useSuppressHover} from './hover'
@@ -396,6 +396,7 @@ export function AvatarRow({actor}: {actor?: ProfileView}) {
   const {i18n} = useLingui()
   const moderationOpts = useModerationOpts()
   const group = useContext(GroupContext)
+  const previewAvatarSize = usePreviewAvatarSize()
   const rowRef = useRef<React.ComponentRef<typeof View>>(null)
   const [width, setWidth] = useState<number>()
 
@@ -423,6 +424,7 @@ export function AvatarRow({actor}: {actor?: ProfileView}) {
           total,
           hasToggle: !!group?.expansion,
           formatRemaining: remaining => formatRemaining(i18n, remaining),
+          avatarSize: previewAvatarSize,
         })
   const shown = actors.slice(0, count)
   const remaining = Math.max(total - shown.length, 0)
@@ -435,7 +437,7 @@ export function AvatarRow({actor}: {actor?: ProfileView}) {
       {shown.map(profile => (
         <PreviewableUserAvatar
           key={profile.did}
-          size={PREVIEW_AVATAR_SIZE}
+          size={previewAvatarSize}
           profile={profile}
           // Too small for it, and notifications only show the red ring
           hideLiveBadge
@@ -448,7 +450,11 @@ export function AvatarRow({actor}: {actor?: ProfileView}) {
         />
       ))}
       {group?.expansion && (
-        <GroupToggle expansion={group.expansion} remaining={remaining} />
+        <GroupToggle
+          expansion={group.expansion}
+          remaining={remaining}
+          avatarSize={previewAvatarSize}
+        />
       )}
     </View>
   )
@@ -464,9 +470,11 @@ export function AvatarRow({actor}: {actor?: ProfileView}) {
 function GroupToggle({
   expansion,
   remaining,
+  avatarSize,
 }: {
   expansion: GroupExpansion
   remaining: number
+  avatarSize: number
 }) {
   const {t: l} = useLingui()
   const {isExpanded, toggleOnPress, onToggle} = expansion
@@ -476,7 +484,7 @@ function GroupToggle({
     a.flex_row,
     a.align_center,
     a.gap_xs,
-    {height: PREVIEW_AVATAR_SIZE, paddingRight: TOGGLE_PADDING_END},
+    {height: avatarSize, paddingRight: TOGGLE_PADDING_END},
   ]
   const contents = (
     <>

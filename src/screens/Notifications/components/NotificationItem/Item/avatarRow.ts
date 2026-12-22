@@ -1,3 +1,4 @@
+import {useNotificationLargeAvatars} from '#/state/preferences/witchsky-ui'
 import {space} from '#/alf/tokens'
 
 /**
@@ -6,6 +7,19 @@ import {space} from '#/alf/tokens'
  * of thing.
  */
 export const PREVIEW_AVATAR_SIZE = 36
+
+/**
+ * The original, smaller avatar size, for when `notificationLargeAvatars` is
+ * turned off.
+ */
+export const COMPACT_PREVIEW_AVATAR_SIZE = 28
+
+/** The current avatar row size, following the user's preference. */
+export function usePreviewAvatarSize() {
+  return useNotificationLargeAvatars()
+    ? PREVIEW_AVATAR_SIZE
+    : COMPACT_PREVIEW_AVATAR_SIZE
+}
 
 /**
  * Space between the avatars in an `AvatarRow`, and before its toggle.
@@ -56,14 +70,16 @@ export function fitAvatarCount({
   total,
   hasToggle,
   formatRemaining,
+  avatarSize = PREVIEW_AVATAR_SIZE,
 }: {
   width: number
   resolved: number
   total: number
   hasToggle: boolean
   formatRemaining: (remaining: number) => string
+  avatarSize?: number
 }) {
-  const perAvatar = PREVIEW_AVATAR_SIZE + AVATAR_GAP
+  const perAvatar = avatarSize + AVATAR_GAP
   if (!hasToggle) {
     // No toggle, so no gap after the last avatar either
     const fit = Math.floor((width + AVATAR_GAP) / perAvatar)

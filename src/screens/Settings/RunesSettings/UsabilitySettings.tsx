@@ -30,7 +30,10 @@ import {Newspaper_Stroke2_Corner2_Rounded as NewspaperIcon} from '#/components/i
 import {PersonGroup_Stroke2_Corner2_Rounded as PersonGroupIcon} from '#/components/icons/Person'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {IS_WEB} from '#/env'
-import {RunesScreenLayout} from './components/RunesScreenLayout'
+import {
+  RunesScreenLayout,
+  RunesSectionHeader,
+} from './components/RunesScreenLayout'
 
 export function RunesUsabilitySettingsScreen() {
   const {t: l} = useLingui()
@@ -68,6 +71,9 @@ export function RunesUsabilitySettingsScreen() {
           <Trans>Profiles</Trans>
         </SettingsList.ItemText>
       </SettingsList.LinkItem>
+
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={CircleQuestionIcon} label={l`Behavior`} />
       <Toggle.Item
         name="use_go_links"
         label={l`Redirect through go.bsky.app`}

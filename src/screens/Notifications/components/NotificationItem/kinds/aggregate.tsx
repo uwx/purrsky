@@ -4,7 +4,12 @@ import {plural} from '@lingui/core/macro'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
 import {makeCustomFeedLink} from '#/lib/routes/links'
+import {
+  useNotificationRowRedesign,
+  useNotificationTimestampsUnderAvatars,
+} from '#/state/preferences/witchsky-ui'
 import {atoms as a} from '#/alf'
+import {NotificationActivitySmall_Filled_Corner0_Rounded as ActivityIcon} from '#/components/icons/Notification'
 import * as Item from '../Item'
 import {makeActivityListLink, makePostLink} from '../links'
 import {type NotificationOf} from '../types'
@@ -37,6 +42,7 @@ function PostReactionRow({
   const {post} = notification
   const hasThumbnails = Item.getPostThumbnails(post.embed).length > 0
   const mediaBlurred = Item.usePostMediaBlurred(post)
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
 
   return (
     <Item.NotificationPostSkin post={post}>
@@ -45,11 +51,17 @@ function PostReactionRow({
         href={makePostLink(post)}
         label={label}
         testID={`notification-${notification.type}-${notification.id}`}>
-        <Item.Icon glyph={glyph} date={notification.indexedAt} />
+        <Item.Icon
+          glyph={glyph}
+          date={timestampsUnderAvatars ? notification.indexedAt : undefined}
+        />
         <Item.Content>
           <Item.AvatarRow />
           {children}
           <Item.PostPreview post={post} />
+          {!timestampsUnderAvatars && (
+            <Item.Timestamp date={notification.indexedAt} />
+          )}
         </Item.Content>
         {hasThumbnails && (
           <Item.Trailing>
@@ -324,6 +336,7 @@ function MultiPostRow({
   const href = makeActivityListLink(postUris)
   const hasThumbnails = Item.getPostThumbnails(post.embed).length > 0
   const mediaBlurred = Item.usePostMediaBlurred(post)
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
 
   return (
     <Item.NotificationPostSkin post={post}>
@@ -332,12 +345,18 @@ function MultiPostRow({
         isRead={notification.isRead}
         label={label}
         testID={`notification-${notification.type}-${notification.id}`}>
-        <Item.Icon glyph={glyph} date={notification.indexedAt} />
+        <Item.Icon
+          glyph={glyph}
+          date={timestampsUnderAvatars ? notification.indexedAt : undefined}
+        />
         <Item.Content>
           <Item.AvatarRow actor={actor} />
           {children}
           <Item.PostPreview post={post} />
           <Item.ViewAllLink href={href} label={viewAllLabel} />
+          {!timestampsUnderAvatars && (
+            <Item.Timestamp date={notification.indexedAt} />
+          )}
         </Item.Content>
         {hasThumbnails && (
           <Item.Trailing>
@@ -494,6 +513,7 @@ export function GeneratorLikeNotification({
   const {actor, name, second, secondName, others} =
     Item.useGroupNames(notification)
   const feedUri = new AtUri(generator.uri)
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
 
   return (
     <Item.GroupRoot
@@ -510,7 +530,10 @@ export function GeneratorLikeNotification({
             : l`${name} liked your custom feed`
       }
       testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Icon glyph="like" date={notification.indexedAt} />
+      <Item.Icon
+        glyph="like"
+        date={timestampsUnderAvatars ? notification.indexedAt : undefined}
+      />
       <Item.Content style={a.gap_sm}>
         <View style={[a.gap_xs]}>
           <Item.AvatarRow />
@@ -536,6 +559,9 @@ export function GeneratorLikeNotification({
           </Item.PrimaryText>
         </View>
         <Item.FeedCard generator={generator} />
+        {!timestampsUnderAvatars && (
+          <Item.Timestamp date={notification.indexedAt} />
+        )}
       </Item.Content>
     </Item.GroupRoot>
   )
@@ -562,6 +588,10 @@ export function SubscribedPostNotification({
   const {actor, name, second, secondName, others} =
     Item.useGroupNames(notification)
   const isOnePost = postUris.length === 1
+  const isOneAuthor = others === 0
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
+  const date = timestampsUnderAvatars ? notification.indexedAt : undefined
   const href = isOnePost ? makePostLink(post) : makeActivityListLink(postUris)
   const hasThumbnails = Item.getPostThumbnails(post.embed).length > 0
   const mediaBlurred = Item.usePostMediaBlurred(post)
@@ -584,9 +614,18 @@ export function SubscribedPostNotification({
                 : l`New ${plural(count, {one: 'post', other: 'posts'})} from ${name}`
         }
         testID={`notification-${notification.type}-${notification.id}`}>
-        <Item.Icon glyph="activity" date={notification.indexedAt} />
+        {!redesign && isOneAuthor ? (
+          <Item.Avatar
+            profile={actor}
+            icon={ActivityIcon}
+            tone="activity"
+            date={date}
+          />
+        ) : (
+          <Item.Icon glyph="activity" date={date} />
+        )}
         <Item.Content>
-          <Item.AvatarRow />
+          {(redesign || !isOneAuthor) && <Item.AvatarRow />}
           <Item.PrimaryText>
             {second ? (
               <Trans>
@@ -613,6 +652,9 @@ export function SubscribedPostNotification({
           </Item.PrimaryText>
           {replyParent && <Item.ReplyContext parent={replyParent} />}
           <Item.PostPreview post={post} />
+          {!timestampsUnderAvatars && (
+            <Item.Timestamp date={notification.indexedAt} />
+          )}
           {!isOnePost && (
             <Item.ViewAllLink
               href={href}

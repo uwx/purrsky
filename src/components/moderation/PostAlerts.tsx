@@ -8,7 +8,7 @@ import {
   getModerationCauseKey,
   unique,
 } from '#/lib/moderation'
-import {useCompactAccountLabels} from '#/state/preferences/compact-account-labels'
+import {useQuietRepeatedAccountLabels} from '#/state/preferences/witchsky-ui'
 import {useSession} from '#/state/session'
 import {atoms as a} from '#/alf'
 import {
@@ -23,9 +23,14 @@ import * as Pills from '#/components/Pills'
 import {type app, type com} from '#/lexicons'
 import {splitQuietLabels} from './quietAccountLabels'
 
-export function usePostLabels(ui: ModerationUI | undefined, repeat: boolean) {
-  const quiet = useCompactAccountLabels(repeat && !!ui?.inform)
-  const split = quiet && ui ? splitQuietLabels(ui) : undefined
+export function usePostLabels(
+  ui: ModerationUI | undefined,
+  repeat: boolean,
+  quietOverride?: boolean,
+) {
+  const quietSetting = useQuietRepeatedAccountLabels()
+  const quiet = quietOverride ?? quietSetting
+  const split = quiet && repeat && ui ? splitQuietLabels(ui) : undefined
   if (!split) return
   return {
     row: split.row,

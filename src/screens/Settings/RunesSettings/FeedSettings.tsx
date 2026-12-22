@@ -40,6 +40,12 @@ import {
   useSetShowAvatarFollowButton,
   useShowAvatarFollowButton,
 } from '#/state/preferences/show-avatar-follow-button'
+import {
+  setConjoinViewFullThreadLines,
+  setThreadPostNumbersUnderAvatars,
+  useConjoinViewFullThreadLines,
+  useThreadPostNumbersUnderAvatars,
+} from '#/state/preferences/witchsky-ui'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import {atoms as a} from '#/alf'
 import {Admonition} from '#/components/Admonition'
@@ -48,13 +54,17 @@ import {ArrowTopCircle_Stroke2_Corner0_Rounded as ArrowTopIcon} from '#/componen
 import {BulletList_Stroke2_Corner0_Rounded as BulletListIcon} from '#/components/icons/BulletList'
 import {Eye_Stroke2_Corner2_Rounded as EyeIcon} from '#/components/icons/Eye'
 import {EyeSlash_Stroke2_Corner0_Rounded as EyeSlashIcon} from '#/components/icons/EyeSlash'
+import {PageText_Stroke2_Corner0_Rounded as PageTextIcon} from '#/components/icons/Page'
 import {PencilLine_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {CloseQuote_Stroke2_Corner1_Rounded as QuoteIcon} from '#/components/icons/Quote'
 import {Reply_Stroke2_Corner0_Rounded as ReplyIcon} from '#/components/icons/Reply'
 import {TimesLarge_Stroke2_Corner0_Rounded as TimesIcon} from '#/components/icons/Times'
 import {IS_WEB} from '#/env'
-import {RunesScreenLayout} from './components/RunesScreenLayout'
+import {
+  RunesScreenLayout,
+  RunesSectionHeader,
+} from './components/RunesScreenLayout'
 
 export function RunesUsabilityFeedSettingsScreen() {
   const {t: l} = useLingui()
@@ -89,8 +99,12 @@ export function RunesUsabilityFeedSettingsScreen() {
   const hideQuotesOfBlockedAccounts = useHideQuotesOfBlockedAccounts()
   const setHideQuotesOfBlockedAccounts = useSetHideQuotesOfBlockedAccounts()
 
+  const threadPostNumbersUnderAvatars = useThreadPostNumbersUnderAvatars()
+  const conjoinViewFullThreadLines = useConjoinViewFullThreadLines()
+
   return (
     <RunesScreenLayout titleText={l`Feeds`}>
+      <RunesSectionHeader icon={BulletListIcon} label={l`Feed behavior`} />
       <Toggle.Item
         name="disable_infinite_scroll"
         label={l`Disable infinite scroll`}
@@ -238,6 +252,35 @@ export function RunesUsabilityFeedSettingsScreen() {
           <SettingsList.ItemIcon icon={QuoteIcon} />
           <SettingsList.ItemText>
             <Trans>Hide posts quoting blocked accounts</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={PageTextIcon} label={l`Post layout`} />
+      <Toggle.Item
+        name="thread_post_numbers_under_avatars"
+        label={l`Thread post numbers under avatars`}
+        value={threadPostNumbersUnderAvatars}
+        onChange={setThreadPostNumbersUnderAvatars}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={PageTextIcon} />
+          <SettingsList.ItemText>
+            <Trans>Show thread post numbers under avatars</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
+      <Toggle.Item
+        name="conjoin_view_full_thread_lines"
+        label={l`Connect the “View full thread” line`}
+        value={conjoinViewFullThreadLines}
+        onChange={setConjoinViewFullThreadLines}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={ReplyIcon} />
+          <SettingsList.ItemText>
+            <Trans>Connect the “View full thread” line to the post above</Trans>
           </SettingsList.ItemText>
           <Toggle.Platform />
         </SettingsList.Item>

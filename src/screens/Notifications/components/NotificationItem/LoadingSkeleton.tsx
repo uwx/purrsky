@@ -9,6 +9,10 @@ import {
 import {getShapeStyle} from '#/lib/shapes'
 import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  useNotificationRowRedesign,
+  useNotificationTimestampsUnderAvatars,
+} from '#/state/preferences/witchsky-ui'
 import {type GroupedNotificationsFeed} from '#/state/queries/notifications/grouped/types'
 import {SHOW_ROW_BORDERS} from '#/screens/Notifications/rowBorders'
 import {atoms as a, useTheme} from '#/alf'
@@ -140,7 +144,7 @@ function RowSkeleton({kind, index}: {kind: SkeletonKind; index: number}) {
     case 'reaction':
       return <ReactionSkeleton index={index} />
     case 'alert':
-      return <ReactionSkeleton index={index} />
+      return <ReactionSkeleton index={index} isAlert />
     case 'follow':
       return <FollowSkeleton index={index} />
     case 'reply':
@@ -156,10 +160,11 @@ function RowSkeleton({kind, index}: {kind: SkeletonKind; index: number}) {
  */
 function GroupSkeleton({index}: {index: number}) {
   const even = index % 2 === 0
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
 
   return (
     <Row>
-      <Item.IconSkeleton withTimestamp />
+      <Item.IconSkeleton withTimestamp={timestampsUnderAvatars} />
       <Item.Content>
         <AvatarRowSkeleton count={even ? 4 : 2} overflow={even} />
         <Lines style={a.text_md} widths={even ? ['100%', '30%'] : ['85%']} />
@@ -168,6 +173,7 @@ function GroupSkeleton({index}: {index: number}) {
           style={a.text_sm}
           widths={even ? ['90%'] : ['100%', '55%']}
         />
+        {!timestampsUnderAvatars && <TimestampSkeleton />}
       </Item.Content>
     </Row>
   )
@@ -177,20 +183,38 @@ function GroupSkeleton({index}: {index: number}) {
  * Stands in for a like or repost from one person, or a new post on the Post
  * alerts tab, sometimes of a post with images.
  */
-function ReactionSkeleton({index}: {index: number}) {
+function ReactionSkeleton({
+  index,
+  isAlert = false,
+}: {
+  index: number
+  isAlert?: boolean
+}) {
   const even = index % 2 === 0
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
 
   return (
     <Row>
-      <Item.IconSkeleton withTimestamp />
+      {isAlert && !redesign ? (
+        <Item.AvatarSkeleton
+          withBadge
+          withTimestamp={timestampsUnderAvatars}
+        />
+      ) : (
+        <Item.IconSkeleton withTimestamp={timestampsUnderAvatars} />
+      )}
       <Item.Content>
-        <AvatarRowSkeleton count={1} overflow={false} />
+        {(!isAlert || redesign) && (
+          <AvatarRowSkeleton count={1} overflow={false} />
+        )}
         <Lines style={a.text_md} widths={[even ? '75%' : '65%']} />
         <Lines
           blend
           style={a.text_sm}
           widths={even ? ['100%', '40%'] : ['80%']}
         />
+        {!timestampsUnderAvatars && <TimestampSkeleton />}
       </Item.Content>
       {even && (
         <Item.Trailing>
@@ -207,16 +231,26 @@ function ReactionSkeleton({index}: {index: number}) {
  */
 function FollowSkeleton({index}: {index: number}) {
   const even = index % 2 === 0
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
 
   return (
     <Row>
-      <Item.IconSkeleton withTimestamp />
+      {redesign ? (
+        <Item.IconSkeleton withTimestamp={timestampsUnderAvatars} />
+      ) : (
+        <Item.AvatarSkeleton
+          withBadge
+          withTimestamp={timestampsUnderAvatars}
+        />
+      )}
       <Item.Content>
-        <AvatarRowSkeleton count={1} overflow={false} />
+        {redesign && <AvatarRowSkeleton count={1} overflow={false} />}
         <Item.HeadlineWithButton button={<FollowButtonSkeleton />}>
           <Lines style={a.text_md} widths={[even ? '60%' : '50%']} />
         </Item.HeadlineWithButton>
         <Lines blend style={a.text_sm} widths={[even ? '45%' : '55%']} />
+        {!timestampsUnderAvatars && <TimestampSkeleton />}
       </Item.Content>
     </Row>
   )
@@ -228,13 +262,24 @@ function FollowSkeleton({index}: {index: number}) {
  */
 function PostSkeleton({index, isReply}: {index: number; isReply: boolean}) {
   const even = index % 2 === 0
+  const redesign = useNotificationRowRedesign()
+  const timestampsUnderAvatars = useNotificationTimestampsUnderAvatars()
 
   return (
     <Row>
-      <Item.AvatarSkeleton withTimestamp />
+      <Item.AvatarSkeleton
+        withBadge={!redesign}
+        withTimestamp={timestampsUnderAvatars}
+      />
       <Item.Content style={[a.gap_sm]}>
         <View style={[a.gap_xs]}>
-          <Lines blend style={a.text_sm} widths={[isReply ? '70%' : '30%']} />
+          {redesign && (
+            <Lines
+              blend
+              style={a.text_sm}
+              widths={[isReply ? '70%' : '30%']}
+            />
+          )}
           <Skele.Row style={[a.gap_xs]}>
             <Skele.Text style={[a.text_md, {width: even ? '25%' : '35%'}]} />
             <Skele.Text
@@ -247,6 +292,7 @@ function PostSkeleton({index, isReply}: {index: number; isReply: boolean}) {
             style={a.text_md}
             widths={even ? ['100%', '60%'] : ['80%']}
           />
+          {!timestampsUnderAvatars && <TimestampSkeleton />}
         </View>
         {/* Pulled up as `Item.PostActions` is, by the skeleton's padding */}
         <PostControlsSkeleton style={{marginTop: -4}} />
@@ -296,6 +342,13 @@ function FollowerSkeleton({index}: {index: number}) {
       </Item.Trailing>
     </Row>
   )
+}
+
+/**
+ * Stands in for `Item.Timestamp`, e.g. "7m".
+ */
+function TimestampSkeleton() {
+  return <Skele.Text blend style={[a.text_sm, {width: 20}]} />
 }
 
 /**
@@ -359,12 +412,13 @@ function AvatarRowSkeleton({
   overflow: boolean
 }) {
   const avatarShape = useEnableSquareAvatars()
+  const previewAvatarSize = Item.usePreviewAvatarSize()
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
       {Array.from({length: count}, (_, index) => (
         <Skele.Circle
           key={index}
-          size={Item.PREVIEW_AVATAR_SIZE}
+          size={previewAvatarSize}
           style={getShapeStyle(avatarShape, a.rounded_sm, a.rounded_full)}
         />
       ))}

@@ -57,6 +57,7 @@ import {atoms as a, tokens, useBreakpoints, useTheme} from '#/alf'
 import {AgeAssuranceDismissibleNotice} from '#/components/ageAssurance/AgeAssuranceDismissibleNotice'
 import {AvatarStackWithFetch} from '#/components/AvatarStack'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {SearchInput} from '#/components/forms/SearchInput'
 import {useIsFindContactsFeatureEnabledBasedOnGeolocation} from '#/components/contacts/country-allowlist'
 import {useDialogControl} from '#/components/Dialog'
 import {SwitchAccountDialog} from '#/components/dialogs/SwitchAccount'
@@ -143,6 +144,27 @@ export function SettingsScreen({}: Props) {
   const {pendingDid, onPressSwitchAccount} = useAccountSwitcher()
   const enableSquareButtons = useEnableSquareButtons()
   const [showAccounts, setShowAccounts] = useState(false)
+  const [settingsQuery, setSettingsQuery] = useState('')
+  const searchQuery = settingsQuery.trim().toLowerCase()
+  const isSearching = searchQuery.length > 0
+  const matches = (label: string) =>
+    !isSearching || label.toLowerCase().includes(searchQuery)
+  const hasMatchingSetting = [
+    l`Account`,
+    l`Privacy and security`,
+    l`Moderation tools`,
+    l`Notifications`,
+    l`Content and media`,
+    l`Find and invite friends`,
+    l`Appearance`,
+    l`Companion`,
+    l`Profile decorations`,
+    l`Accessibility`,
+    l`Languages`,
+    l`Runes`,
+    l`About`,
+    l`Sign out`,
+  ].some(matches)
   const [isDraggingAccounts, setIsDraggingAccounts] = useState(false)
   const [isCustomSortEditing, setIsCustomSortEditing] = useState(false)
   const [customAccountsDraft, setCustomAccountsDraft] = useState<
@@ -217,9 +239,23 @@ export function SettingsScreen({}: Props) {
         scrollEnabled={!isDraggingAccounts}
         style={userStyle('wsky-settings')}>
         <SettingsList.Container>
-          <AgeAssuranceDismissibleNotice style={[a.px_lg, a.pt_xs, a.pb_xl]} />
+          <View style={[a.px_lg, a.pt_md, a.pb_sm]}>
+            <SearchInput
+              testID="settingsSearchInput"
+              label={l`Search settings`}
+              placeholder={l`Search settings`}
+              value={settingsQuery}
+              onChangeText={setSettingsQuery}
+              onClearText={() => setSettingsQuery('')}
+            />
+          </View>
+          {!isSearching && (
+            <>
+              <AgeAssuranceDismissibleNotice
+                style={[a.px_lg, a.pt_xs, a.pb_xl]}
+              />
 
-          <View
+              <View
             style={[
               a.px_xl,
               a.pt_md,
@@ -434,57 +470,70 @@ export function SettingsScreen({}: Props) {
           ) : (
             <AddAccountRow />
           )}
+            </>
+          )}
           <SettingsList.Divider />
-          <SettingsList.LinkItem to="/settings/account" label={l`Account`}>
-            <SettingsList.ItemIcon icon={PersonIcon} />
-            <SettingsList.ItemText>
-              <Trans>Account</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem
-            to="/settings/privacy-and-security"
-            label={l`Privacy and security`}>
-            <SettingsList.ItemIcon icon={LockIcon} />
-            <SettingsList.ItemText>
-              <Trans>Privacy and security</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem
-            to="/moderation"
-            label={l`Moderation`}
-            accessibilityHint={
-              unreadCount > 0
-                ? plural(unreadCount, {
-                    one: '# unread update',
-                    other: '# unread updates',
-                  })
-                : undefined
-            }>
-            <SettingsList.ItemIcon icon={HandIcon} />
-            <SettingsList.ItemText>
-              <Trans>Moderation tools</Trans>
-            </SettingsList.ItemText>
-            <SettingsList.BadgeCount count={unreadCount} />
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem
-            to="/settings/notifications"
-            label={l`Notifications`}>
-            <SettingsList.ItemIcon icon={NotificationIcon} />
-            <SettingsList.ItemText>
-              <Trans>Notifications</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem
-            to="/settings/content-and-media"
-            label={l`Content and media`}>
-            <SettingsList.ItemIcon icon={WindowIcon} />
-            <SettingsList.ItemText>
-              <Trans>Content and media</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
+          {matches(l`Account`) && (
+            <SettingsList.LinkItem to="/settings/account" label={l`Account`}>
+              <SettingsList.ItemIcon icon={PersonIcon} />
+              <SettingsList.ItemText>
+                <Trans>Account</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Privacy and security`) && (
+            <SettingsList.LinkItem
+              to="/settings/privacy-and-security"
+              label={l`Privacy and security`}>
+              <SettingsList.ItemIcon icon={LockIcon} />
+              <SettingsList.ItemText>
+                <Trans>Privacy and security</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Moderation tools`) && (
+            <SettingsList.LinkItem
+              to="/moderation"
+              label={l`Moderation`}
+              accessibilityHint={
+                unreadCount > 0
+                  ? plural(unreadCount, {
+                      one: '# unread update',
+                      other: '# unread updates',
+                    })
+                  : undefined
+              }>
+              <SettingsList.ItemIcon icon={HandIcon} />
+              <SettingsList.ItemText>
+                <Trans>Moderation tools</Trans>
+              </SettingsList.ItemText>
+              <SettingsList.BadgeCount count={unreadCount} />
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Notifications`) && (
+            <SettingsList.LinkItem
+              to="/settings/notifications"
+              label={l`Notifications`}>
+              <SettingsList.ItemIcon icon={NotificationIcon} />
+              <SettingsList.ItemText>
+                <Trans>Notifications</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Content and media`) && (
+            <SettingsList.LinkItem
+              to="/settings/content-and-media"
+              label={l`Content and media`}>
+              <SettingsList.ItemIcon icon={WindowIcon} />
+              <SettingsList.ItemText>
+                <Trans>Content and media</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
           {IS_NATIVE &&
             findContactsEnabled &&
-            !ax.features.enabled(ax.features.ImportContactsSettingsDisable) && (
+            !ax.features.enabled(ax.features.ImportContactsSettingsDisable) &&
+            matches(l`Find and invite friends`) && (
               <SettingsList.LinkItem
                 to="/settings/find-contacts"
                 label={l`Find and invite friends`}>
@@ -494,81 +543,105 @@ export function SettingsScreen({}: Props) {
                 </SettingsList.ItemText>
               </SettingsList.LinkItem>
             )}
-          <SettingsList.LinkItem
-            to="/settings/appearance"
-            label={l`Appearance`}>
-            <SettingsList.ItemIcon icon={PaintRollerIcon} />
-            <SettingsList.ItemText>
-              <Trans>Appearance</Trans>
-            </SettingsList.ItemText>
-            {themeUpdate && (
-              <View
-                accessibilityLabel={
-                  themeUpdate.mode === 'light'
-                    ? l`Light theme update available`
-                    : l`Dark theme update available`
-                }
-                accessibilityHint=""
-                style={[
-                  a.rounded_full,
-                  {width: 9, height: 9, backgroundColor: t.palette.primary_500},
-                ]}
-              />
-            )}
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem
-            to="/settings/pet-companion"
-            label={l`Companion`}>
-            <SettingsList.ItemIcon icon={HeartIcon} />
-            <SettingsList.ItemText>
-              <Trans>Companion</Trans></SettingsList.ItemText>
-          </SettingsList.LinkItem>
-          <SettingsList.PressableItem
-            label={l`Profile decorations`}
-            accessibilityHint={l`Opens your profile editor`}
-            disabled={!profile}
-            onPress={() => editProfileControl.open()}>
-            <SettingsList.ItemIcon icon={SparkleIcon} />
-            <SettingsList.ItemText>
-              <Trans>Profile decorations</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.PressableItem>
-          <SettingsList.LinkItem
-            to="/settings/accessibility"
-            label={l`Accessibility`}>
-            <SettingsList.ItemIcon icon={AccessibilityIcon} />
-            <SettingsList.ItemText>
-              <Trans>Accessibility</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem to="/settings/language" label={l`Languages`}>
-            <SettingsList.ItemIcon icon={EarthIcon} />
-            <SettingsList.ItemText>
-              <Trans>Languages</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem to="/settings/runes" label={l`Runes`}>
-            <SettingsList.ItemIcon icon={EclipseIcon} />
-            <SettingsList.ItemText>
-              <Trans>Runes</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
-          <SettingsList.LinkItem to="/settings/about" label={l`About`}>
-            <SettingsList.ItemIcon icon={BubbleInfoIcon} />
-            <SettingsList.ItemText>
-              <Trans>About</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
+          {matches(l`Appearance`) && (
+            <SettingsList.LinkItem
+              to="/settings/appearance"
+              label={l`Appearance`}>
+              <SettingsList.ItemIcon icon={PaintRollerIcon} />
+              <SettingsList.ItemText>
+                <Trans>Appearance</Trans>
+              </SettingsList.ItemText>
+              {themeUpdate && (
+                <View
+                  accessibilityLabel={
+                    themeUpdate.mode === 'light'
+                      ? l`Light theme update available`
+                      : l`Dark theme update available`
+                  }
+                  accessibilityHint=""
+                  style={[
+                    a.rounded_full,
+                    {width: 9, height: 9, backgroundColor: t.palette.primary_500},
+                  ]}
+                />
+              )}
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Companion`) && (
+            <SettingsList.LinkItem
+              to="/settings/pet-companion"
+              label={l`Companion`}>
+              <SettingsList.ItemIcon icon={HeartIcon} />
+              <SettingsList.ItemText>
+                <Trans>Companion</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Profile decorations`) && (
+            <SettingsList.PressableItem
+              label={l`Profile decorations`}
+              accessibilityHint={l`Opens your profile editor`}
+              disabled={!profile}
+              onPress={() => editProfileControl.open()}>
+              <SettingsList.ItemIcon icon={SparkleIcon} />
+              <SettingsList.ItemText>
+                <Trans>Profile decorations</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.PressableItem>
+          )}
+          {matches(l`Accessibility`) && (
+            <SettingsList.LinkItem
+              to="/settings/accessibility"
+              label={l`Accessibility`}>
+              <SettingsList.ItemIcon icon={AccessibilityIcon} />
+              <SettingsList.ItemText>
+                <Trans>Accessibility</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Languages`) && (
+            <SettingsList.LinkItem to="/settings/language" label={l`Languages`}>
+              <SettingsList.ItemIcon icon={EarthIcon} />
+              <SettingsList.ItemText>
+                <Trans>Languages</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`Runes`) && (
+            <SettingsList.LinkItem to="/settings/runes" label={l`Runes`}>
+              <SettingsList.ItemIcon icon={EclipseIcon} />
+              <SettingsList.ItemText>
+                <Trans>Runes</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {matches(l`About`) && (
+            <SettingsList.LinkItem to="/settings/about" label={l`About`}>
+              <SettingsList.ItemIcon icon={BubbleInfoIcon} />
+              <SettingsList.ItemText>
+                <Trans>About</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
+          {isSearching && !hasMatchingSetting && (
+            <SettingsList.Item>
+              <SettingsList.ItemText>
+                <Trans>No settings found</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.Item>
+          )}
           <SettingsList.Divider />
-          <SettingsList.PressableItem
-            destructive
-            onPress={() => signOutPromptControl.open()}
-            label={l`Sign out`}>
-            <SettingsList.ItemText>
-              <Trans>Sign out</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.PressableItem>
-          {IS_INTERNAL && (
+          {matches(l`Sign out`) && (
+            <SettingsList.PressableItem
+              destructive
+              onPress={() => signOutPromptControl.open()}
+              label={l`Sign out`}>
+              <SettingsList.ItemText>
+                <Trans>Sign out</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.PressableItem>
+          )}
+          {IS_INTERNAL && !isSearching && (
             <>
               <SettingsList.Divider />
               <SettingsList.PressableItem

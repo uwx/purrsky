@@ -22,26 +22,6 @@ export function RunesSettingsScreen({}: Props) {
 
   return (
     <RunesScreenLayout titleText={l`Runes`}>
-      <SettingsList.LinkItem to="/settings/runes/menus" label={l`Menus`}>
-        <SettingsList.ItemIcon icon={EllipsisIcon} />
-        <SettingsList.ItemText>
-          <Trans>Menus</Trans>
-        </SettingsList.ItemText>
-      </SettingsList.LinkItem>
-      <SettingsList.LinkItem to="/settings/runes/badges" label={l`Badges`}>
-        <SettingsList.ItemIcon icon={VerifiedIcon} />
-        <SettingsList.ItemText>
-          <Trans>Badges</Trans>
-        </SettingsList.ItemText>
-      </SettingsList.LinkItem>
-      <SettingsList.LinkItem
-        to="/settings/runes/impressions"
-        label={l`Impressions`}>
-        <SettingsList.ItemIcon icon={VisibilityIcon} />
-        <SettingsList.ItemText>
-          <Trans>Impressions</Trans>
-        </SettingsList.ItemText>
-      </SettingsList.LinkItem>
       <SettingsList.LinkItem
         to="/settings/runes/usability"
         label={l`Usability`}>
@@ -56,6 +36,37 @@ export function RunesSettingsScreen({}: Props) {
           <Trans>Display</Trans>
         </SettingsList.ItemText>
       </SettingsList.LinkItem>
+      <SettingsList.LinkItem
+        to="/settings/runes/impressions"
+        label={l`Impressions`}>
+        <SettingsList.ItemIcon icon={VisibilityIcon} />
+        <SettingsList.ItemText>
+          <Trans>Impressions</Trans>
+        </SettingsList.ItemText>
+      </SettingsList.LinkItem>
+      <SettingsList.LinkItem to="/settings/runes/badges" label={l`Badges`}>
+        <SettingsList.ItemIcon icon={VerifiedIcon} />
+        <SettingsList.ItemText>
+          <Trans>Badges</Trans>
+        </SettingsList.ItemText>
+      </SettingsList.LinkItem>
+      <SettingsList.LinkItem to="/settings/runes/menus" label={l`Menus`}>
+        <SettingsList.ItemIcon icon={EllipsisIcon} />
+        <SettingsList.ItemText>
+          <Trans>Menus</Trans>
+        </SettingsList.ItemText>
+      </SettingsList.LinkItem>
+      {IS_WEB && (
+        <SettingsList.LinkItem to="/settings/runes/oneko" label={l`Oneko cat`}>
+          <SettingsList.ItemIcon icon={PetIcon} />
+          <SettingsList.ItemText>
+            <Trans>Oneko cat</Trans>
+          </SettingsList.ItemText>
+        </SettingsList.LinkItem>
+      )}
+
+      <SettingsList.Divider />
+
       <SettingsList.LinkItem
         to="/settings/runes/infrastructure"
         label={l`Infrastructure`}>
@@ -72,6 +83,9 @@ export function RunesSettingsScreen({}: Props) {
           <Trans>Settings sync</Trans>
         </SettingsList.ItemText>
       </SettingsList.LinkItem>
+
+      <SettingsList.Divider />
+
       <SettingsList.LinkItem
         to="/settings/runes/extra"
         label={l`Extra settings `}>
@@ -80,14 +94,6 @@ export function RunesSettingsScreen({}: Props) {
           <Trans>Extra</Trans>
         </SettingsList.ItemText>
       </SettingsList.LinkItem>
-      {IS_WEB && (
-        <SettingsList.LinkItem to="/settings/runes/oneko" label={l`Oneko cat`}>
-          <SettingsList.ItemIcon icon={PetIcon} />
-          <SettingsList.ItemText>
-            <Trans>Oneko cat</Trans>
-          </SettingsList.ItemText>
-        </SettingsList.LinkItem>
-      )}
     </RunesScreenLayout>
   )
 }

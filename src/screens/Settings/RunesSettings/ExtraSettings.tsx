@@ -65,7 +65,10 @@ import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 import {LongPressDelay} from './components/LongPressDelay'
-import {RunesScreenLayout} from './components/RunesScreenLayout'
+import {
+  RunesScreenLayout,
+  RunesSectionHeader,
+} from './components/RunesScreenLayout'
 import {MymemoryEmailDialog} from './MymemoryEmailDialog'
 
 export function RunesExtraSettingsScreen() {
@@ -105,6 +108,7 @@ export function RunesExtraSettingsScreen() {
 
   return (
     <RunesScreenLayout titleText={l`Extra`}>
+      <RunesSectionHeader icon={PageTextIcon} label={l`Posts and feeds`} />
       <Toggle.Item
         name="direct_fetch_records"
         label={l`Fetch records directly from PDS to fix broken quotes`}
@@ -171,6 +175,8 @@ export function RunesExtraSettingsScreen() {
           <Toggle.Platform />
         </SettingsList.Item>
       </Toggle.Item>
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={PageTextIcon} label={l`Interface`} />
       <Toggle.Item
         name="font_letter_spacing"
         label={l`Add letter spacing to the system font`}
@@ -185,6 +191,9 @@ export function RunesExtraSettingsScreen() {
         </SettingsList.Item>
       </Toggle.Item>
       <LongPressDelay />
+
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={LikeRepostIcon} label={l`Interactions`} />
       <Toggle.Item
         name="auto_like_on_repost"
         label={l`Auto-like what you repost`}
@@ -266,19 +275,8 @@ export function RunesExtraSettingsScreen() {
           </Trans>
         </Admonition>
       </SettingsList.Item>
-      <Toggle.Item
-        name="dev_mode"
-        label={l`Developer mode`}
-        value={devMode}
-        onChange={value => setDevMode(value)}>
-        <SettingsList.Item>
-          <SettingsList.ItemIcon icon={CodeBracketsIcon} />
-          <SettingsList.ItemText>
-            <Trans>Developer mode</Trans>
-          </SettingsList.ItemText>
-          <Toggle.Platform />
-        </SettingsList.Item>
-      </Toggle.Item>
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={TranslateIcon} label={l`Translation`} />
       <Toggle.Item
         name="auto_translate_posts"
         label={l`Automatically translate posts in other languages`}
@@ -323,6 +321,21 @@ export function RunesExtraSettingsScreen() {
           </Trans>
         </Admonition>
       </SettingsList.Item>
+      <SettingsList.Divider />
+      <RunesSectionHeader icon={CodeBracketsIcon} label={l`Developer`} />
+      <Toggle.Item
+        name="dev_mode"
+        label={l`Developer mode`}
+        value={devMode}
+        onChange={value => setDevMode(value)}>
+        <SettingsList.Item>
+          <SettingsList.ItemIcon icon={CodeBracketsIcon} />
+          <SettingsList.ItemText>
+            <Trans>Developer mode</Trans>
+          </SettingsList.ItemText>
+          <Toggle.Platform />
+        </SettingsList.Item>
+      </Toggle.Item>
       <SettingsList.LinkItem
         to="/settings/runes/extra/feature-gates"
         label={l`Feature gates`}>

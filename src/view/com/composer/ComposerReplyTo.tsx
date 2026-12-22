@@ -10,6 +10,7 @@ import {type ComposerOptsPostRef} from '#/state/shell/composer'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme, utils, web} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {OriginalPostLink} from '#/components/Composer/OriginalPostLink'
 import {ChainLinkBroken_Stroke2_Corner0_Rounded as DetachIcon} from '#/components/icons/ChainLink'
 import {QuoteEmbed} from '#/components/Post/Embed'
 import {ProfileBadges} from '#/components/ProfileBadges'
@@ -96,20 +97,24 @@ export function ComposerReplyTo({
 
   return (
     <View style={a.mx_lg}>
-      <Pressable
-        style={[a.flex_row, a.align_start, a.pt_xs, web(a.user_select_text)]}
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={l`Expand or collapse the full post you are replying to`}
-        accessibilityHint="">
-        <PreviewableUserAvatar
-          size={42}
-          profile={replyTo.author}
-          moderation={replyTo.moderation?.ui('avatar')}
-          type={replyTo.author.associated?.labeler ? 'labeler' : 'user'}
-          disableNavigation={true}
-        />
-        <View style={[a.flex_1, a.pl_md, a.pr_sm, a.gap_2xs]}>
+      <View
+        style={[a.flex_row, a.align_start, a.pt_xs, web(a.user_select_text)]}>
+        <OriginalPostLink uri={replyTo.uri} kind="reply">
+          <PreviewableUserAvatar
+            size={42}
+            profile={replyTo.author}
+            moderation={replyTo.moderation?.ui('avatar')}
+            type={replyTo.author.associated?.labeler ? 'labeler' : 'user'}
+            disableNavigation
+            disableHoverCard
+          />
+        </OriginalPostLink>
+        <Pressable
+          style={[a.flex_1, a.pl_md, a.pr_sm, a.gap_2xs]}
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={l`Expand or collapse the full post you are replying to`}
+          accessibilityHint="">
           <View style={[a.flex_row, a.align_center, a.pr_xs]}>
             <Text
               style={[
@@ -155,8 +160,8 @@ export function ComposerReplyTo({
               linkDisabled
             />
           )}
-        </View>
-      </Pressable>
+        </Pressable>
+      </View>
       <View style={[a.flex_row, a.align_center, a.mt_xs]}>
         <View style={[a.flex_1, a.border_t, t.atoms.border_contrast_medium]} />
         <Button

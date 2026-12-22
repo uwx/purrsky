@@ -182,6 +182,7 @@ import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, native, useBreakpoints, useTheme, web} from '#/alf'
 import * as Admonition from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {OriginalPostLink} from '#/components/Composer/OriginalPostLink'
 import {ComposerExitDialog} from '#/components/ComposerExitDialog'
 import * as EmojiPicker from '#/components/EmojiPicker'
 import {EphemeralAccountSwitcher} from '#/components/EphemeralAccountSwitcher'
@@ -3090,7 +3091,9 @@ function ComposerEmbeds({
         <View
           style={[a.pb_sm, video ? [a.pt_md] : [a.pt_xl], IS_WEB && [a.pb_md]]}>
           <View style={[a.relative]}>
-            <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
+            <OriginalPostLink uri={embed.quote.uri} kind="quote">
+              <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
+            </OriginalPostLink>
             <ExternalEmbedRemoveBtn
               onRemove={
                 // A quote from a link in the text can come back from it

@@ -1,4 +1,11 @@
-import {useCallback, useEffect, useLayoutEffect, useMemo, useRef} from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {ActivityIndicator, StyleSheet} from 'react-native'
 import {
   Reanimated3DefaultSpringConfig,
@@ -149,6 +156,12 @@ function HomeScreenReady({
   }, [requestNotificationsPermission])
 
   const pagerRef = useRef<PagerRef>(null)
+  /*
+   * The pager can report a tapped page as selected only once it has scrolled
+   * there, so treat it as adjacent meanwhile. That mounts and prefetches it
+   * instead of showing a blank placeholder during the scroll.
+   */
+  const [pressedIndex, setPressedIndex] = useState<number>()
   const lastPagerReportedIndexRef = useRef(selectedIndex)
   useLayoutEffect(() => {
     // Since the pager is not a controlled component, adjust it imperatively
@@ -200,6 +213,7 @@ function HomeScreenReady({
       // above from starting a loop on Android when swiping back and forth.
       lastPagerReportedIndexRef.current = index
       setSelectedFeed(maybeFeed)
+      setPressedIndex(undefined)
 
       if (maybeFeed) {
         ax.metric('home:feedDisplayed', {
@@ -314,6 +328,7 @@ function HomeScreenReady({
       testID="homeScreen"
       initialPage={selectedIndex}
       onPageSelected={onPageSelected}
+      onTabPressed={setPressedIndex}
       onPageScrollStateChanged={onPageScrollStateChanged}
       renderTabBar={renderTabBar}>
       {pinnedFeedInfos.length ? (
@@ -325,7 +340,10 @@ function HomeScreenReady({
                 key={feed}
                 testID="followingFeedPage"
                 isPageFocused={maybeSelectedFeed === feed}
-                isPageAdjacent={Math.abs(selectedIndex - index) === 1}
+                isPageAdjacent={
+                  Math.abs(selectedIndex - index) === 1 ||
+                  index === pressedIndex
+                }
                 feed={feed}
                 feedParams={homeFeedParams}
                 renderEmptyState={renderFollowingEmptyState}
@@ -340,7 +358,9 @@ function HomeScreenReady({
               key={feed}
               testID="customFeedPage"
               isPageFocused={maybeSelectedFeed === feed}
-              isPageAdjacent={Math.abs(selectedIndex - index) === 1}
+              isPageAdjacent={
+                Math.abs(selectedIndex - index) === 1 || index === pressedIndex
+              }
               feed={feed}
               renderEmptyState={renderCustomFeedEmptyState}
               savedFeedConfig={savedFeedConfig}

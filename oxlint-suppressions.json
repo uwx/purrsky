@@ -869,11 +869,6 @@
       "count": 2
     }
   },
-  "src/view/com/feeds/ComposerPrompt.tsx": {
-    "typescript/no-explicit-any": {
-      "count": 2
-    }
-  },
   "src/view/com/feeds/ProfileFeedgens.tsx": {
     "typescript/no-explicit-any": {
       "count": 3

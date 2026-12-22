@@ -20,7 +20,7 @@ import {type ThreadItem} from '#/state/queries/usePostThread/types'
 import {useSession} from '#/state/session'
 import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
-import {PostMeta} from '#/view/com/util/PostMeta'
+import {PostMeta, usePostMetaTopic} from '#/view/com/util/PostMeta'
 import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {
   OUTER_SPACE,
@@ -41,6 +41,7 @@ import {PostHider} from '#/components/moderation/PostHider'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
+import {PostTopic} from '#/components/Post/PostTopic'
 import {ShowMoreTextButton} from '#/components/Post/ShowMoreTextButton'
 import {TranslatedPost} from '#/components/Post/Translated'
 import {useBridgedHtmlSegments} from '#/components/Post/useBridgedHtmlSegments'
@@ -306,6 +307,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const moderation = item.moderation
+  const topic = usePostMetaTopic(record.topic?.value, moderation)
   const contentUI = moderation.ui('contentList')
   const labels = usePostLabels(contentUI, !!item.ui.followsSameAuthor)
   const richText = useMemo(
@@ -348,17 +350,17 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
     openComposer({
       replyTo: {
         uri: post.uri,
-        cid: post.cid,
+        cid: postShadow.cid,
         text: record.text,
         author: post.author,
-        embed: post.embed,
+        embed: postShadow.embed,
         moderation,
-        langs: post.record.langs,
+        langs: record.langs,
       },
       onPostSuccess: onPostSuccess,
       logContext: 'PostReply',
     })
-  }, [openComposer, post, record, onPostSuccess, moderation])
+  }, [openComposer, post, postShadow, record, onPostSuccess, moderation])
 
   return (
     <ThreadItemTreePostOuterWrapper item={item}>
@@ -399,6 +401,8 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
               <View style={[a.flex_row]}>
                 <ThreadItemTreeReplyChildReplyLine item={item} />
                 <View style={[a.flex_1]}>
+                  {/* Keep the branch centered on the single-line header. */}
+                  {topic && <PostTopic value={topic} />}
                   <PostAlerts
                     post={post}
                     modui={labels?.row ?? contentUI}

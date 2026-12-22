@@ -110,17 +110,8 @@ function copyDir(sourceDir, targetDir) {
     return
   }
   fs.mkdirSync(targetDir, {recursive: true})
-  const entries = fs.readdirSync(sourceDir, {withFileTypes: true})
-  for (const entry of entries) {
-    const sourcePath = path.join(sourceDir, entry.name)
-    const targetPath = path.join(targetDir, entry.name)
-    if (entry.isDirectory()) {
-      copyDir(sourcePath, targetPath)
-    } else {
-      fs.copyFileSync(sourcePath, targetPath)
-      console.log(`Copied ${sourcePath} to ${targetPath}`)
-    }
-  }
+  fs.cpSync(sourceDir, targetDir, {recursive: true})
+  console.log(`Copied ${sourceDir} to ${targetDir}`)
 }
 
 // Copy Rolldown's _expo/ tree wholesale so JS chunks (including lazy chunks

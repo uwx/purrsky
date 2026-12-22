@@ -38,8 +38,10 @@ function flowPlugin() {
   }
 }
 
-export async function createBabelPlugins({mode}) {
+export async function createBabelPlugins({mode, projectRoot}) {
   const appPlugin = await babelPlugin({
+    cwd: projectRoot,
+    parallel: 8,
     plugins: appBabelPlugins({mode, platform: 'web'}),
   })
   const sentryPlugin = await babelPlugin({

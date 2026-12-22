@@ -15,7 +15,7 @@ const ignoredWarningCodes = new Set([
 
 export async function createWebConfig({mode, projectRoot, outputDir}) {
   const {defines} = loadWebEnv(projectRoot, mode)
-  const babelPlugins = await createBabelPlugins({mode})
+  const babelPlugins = await createBabelPlugins({mode, projectRoot})
 
   return {
     cwd: projectRoot,
@@ -68,8 +68,8 @@ export async function createWebConfig({mode, projectRoot, outputDir}) {
       entryFileNames: '_expo/static/js/web/[name]-[hash].js',
       chunkFileNames: '_expo/static/js/web/[name]-[hash].js',
       assetFileNames: 'assets/[name]-[hash][extname]',
-      sourcemap: true,
-      sourcemapDebugIds: true,
+      sourcemap: mode === 'production',
+      sourcemapDebugIds: mode === 'production',
       minify: mode === 'production',
     },
   }

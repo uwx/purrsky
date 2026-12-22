@@ -9,7 +9,12 @@ async function buildPwa() {
   const root = path.resolve(__dirname, '..')
   const output = path.join(root, 'dist')
   const pwa = path.join(output, 'pwa')
-  await buildPwaIcons(pwa)
+  const skipIcons = process.argv.includes('--skip-icons')
+  if (!skipIcons) {
+    await buildPwaIcons(pwa)
+  } else {
+    await fs.mkdir(pwa, {recursive: true})
+  }
   const appName = process.env.EXPO_PUBLIC_APP_NAME
   const manifest = JSON.parse(
     await fs.readFile(

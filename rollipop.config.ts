@@ -1,19 +1,11 @@
-import fs from 'node:fs'
-import path from 'node:path'
-
-import * as babel from '@babel/core'
 import {defineConfig} from 'rollipop'
 import type {Config} from 'rollipop'
 import {and, id, include, not, or} from 'rollipop/filter'
 
 import {publicEnvDefines} from './scripts/bundler/env.mjs'
 import {createNanoIconsDevService} from './scripts/bundler/nano-icons-dev.mjs'
-import {
-  appBabelPlugins,
-  projectAliases,
-  stripSentryDebug,
-  typescriptPreStripBabelOptions,
-} from './scripts/bundler/shared.mjs'
+import {createNativeBabelPool} from './scripts/bundler/native-babel-pool.mjs'
+import {projectAliases, stripSentryDebug} from './scripts/bundler/shared.mjs'
 
 type BabelInputOptions = Extract<
   NonNullable<
@@ -33,7 +25,10 @@ function babelOptions(options: Record<string, unknown>): BabelInputOptions {
 
 export default defineConfig(({defaultConfig}) => {
   const projectRoot = defaultConfig.root
-  const isProd = defaultConfig.mode === 'production'
+  const babelPool = createNativeBabelPool({
+    mode: defaultConfig.mode === 'production' ? 'production' : 'development',
+    projectRoot,
+  })
   const rnSrcExtensions =
     typeof process.env.RN_SRC_EXT === 'string'
       ? process.env.RN_SRC_EXT.split(',').filter(Boolean)
@@ -62,13 +57,13 @@ export default defineConfig(({defaultConfig}) => {
         native: {
           react: {
             compiler: {
-              /*
-               * The Expo adapter enables the compiler for Rollipop's native
-               * transform, which runs before Babel plugin transforms. Lingui
-               * macros must run before React Compiler, so compile in the Babel
-               * rule instead and skip every file here.
-               */
-              exclude: [/.*/],
+              target: '19',
+              customOptOutDirectives: [
+                'use no memo',
+                'use no forget',
+                'worklet',
+                'widget',
+              ],
             },
           },
         },
@@ -103,37 +98,7 @@ export default defineConfig(({defaultConfig}) => {
           handler(moduleId) {
             const filePath = moduleId.split('?')[0]
             this.addWatchFile(filePath)
-            let code = fs.readFileSync(filePath, 'utf8')
-            let map = undefined
-
-            if (/\.tsx?$/.test(filePath)) {
-              const stripped = babel.transformSync(code, {
-                filename: filePath,
-                babelrc: false,
-                configFile: false,
-                sourceMaps: true,
-                ...typescriptPreStripBabelOptions(filePath),
-              })
-              code = stripped?.code ?? code
-              map = stripped?.map ?? undefined
-            }
-
-            const transformed = babel.transformSync(code, {
-              filename: filePath,
-              babelrc: false,
-              configFile: false,
-              sourceMaps: true,
-              inputSourceMap: map ?? false,
-              parserOpts: {sourceType: 'module', plugins: ['jsx']},
-              plugins: appBabelPlugins({
-                mode: isProd ? 'production' : 'development',
-                platform: 'native',
-              }),
-            })
-            if (!transformed?.code) {
-              throw new Error(`Babel produced no output for ${filePath}`)
-            }
-            return {code: transformed.code, map: transformed.map ?? undefined}
+            return babelPool.transform(filePath)
           },
         },
       },

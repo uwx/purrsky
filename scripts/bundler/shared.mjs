@@ -6,29 +6,13 @@ const require = createRequire(import.meta.url)
 export const widgetsPlugin =
   require('babel-preset-expo/build/plugins/widgets-plugin').widgetsPlugin
 
-const sentryAnnotateModule = require('@sentry/bundler-plugins/babel-plugin')
-const sentryAnnotate =
-  sentryAnnotateModule.default ?? sentryAnnotateModule
-
 export const sentryAnnotateOptions = {
   autoInjectSentryLabel: true,
   textComponentNames: ['Text', 'ButtonText'],
 }
 
-/**
- * Babel 8 renamed the JSX node helpers from `jSXAttribute`/`jSXIdentifier` to
- * `jsxAttribute`/`jsxIdentifier`; @sentry/bundler-plugins still calls the old
- * names. Give the plugin a view of `types` with both spellings.
- */
-export function sentryComponentAnnotate({types}) {
-  if (types.jSXAttribute) {
-    return sentryAnnotate({types})
-  }
-  const compatTypes = Object.create(types)
-  compatTypes.jSXAttribute = types.jsxAttribute
-  compatTypes.jSXIdentifier = types.jsxIdentifier
-  return sentryAnnotate({types: compatTypes})
-}
+export const sentryComponentAnnotatePlugin =
+  require.resolve('./sentry-component-annotate-plugin.cjs')
 
 /**
  * Inline Sentry's debug flags before bundler tree shaking. Replacing only the
@@ -119,18 +103,10 @@ export function appBabelPlugins({mode = 'development', platform}) {
   const plugins = ['@lingui/babel-plugin-lingui-macro']
 
   if (platform === 'native') {
-    plugins.push([
-      'babel-plugin-react-compiler',
-      {
-        target: '19',
-        customOptOutDirectives: [
-          'use no memo',
-          'use no forget',
-          'worklet',
-          'widget',
-        ],
-      },
-    ])
+    /*
+     * Native React Compiler runs in Rollipop's Oxc transform after this Babel
+     * pass (as a load hook), so Lingui and widgets are transformed first.
+     */
     plugins.push(widgetsPlugin)
   } else {
     plugins.push(['babel-plugin-react-compiler', {target: '19'}])
@@ -138,7 +114,7 @@ export function appBabelPlugins({mode = 'development', platform}) {
 
   plugins.push(
     '@expo/ui/babel-plugin',
-    [sentryComponentAnnotate, sentryAnnotateOptions],
+    [sentryComponentAnnotatePlugin, sentryAnnotateOptions],
   )
 
   if (isProduction) {

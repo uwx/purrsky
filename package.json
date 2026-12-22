@@ -66,7 +66,7 @@
     "web": "node scripts/web/dev.mjs",
     "use-build-number": "./scripts/useBuildNumberEnv.sh",
     "use-build-number-with-bump": "./scripts/useBuildNumberEnvWithBump.sh",
-    "build-web": "node scripts/web/build.mjs && node ./scripts/post-web-build.js && node ./scripts/build-pwa.js",
+    "build-web": "node scripts/web/build.mjs && node ./scripts/post-web-build.js && node ./scripts/build-pwa.js --skip-icons",
     "pwa:icons": "node ./scripts/build-pwa-icons.js",
     "check-web-browser-support": "es-check checkBrowser \"dist/static/_expo/static/js/web/*.js\" --module --checkFeatures --browserslistEnv=production --ignore=Uint8ArrayFromBase64,Uint8ArrayToBase64,ArrayBufferTransferToFixedLength --noColor --ignoreFile scripts/web-browser-feature-exceptions.json",
     "alt-text:build": "node ./scripts/build-local-alt-text.mjs",

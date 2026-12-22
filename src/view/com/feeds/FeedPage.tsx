@@ -36,7 +36,7 @@ import {useTheme} from '#/alf'
 import {useHeaderOffset} from '#/components/hooks/useHeaderOffset'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_ANDROID, IS_NATIVE} from '#/env'
 import {FeedFeedbackProvider, useFeedFeedback} from '#/features/feedFeedback'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {app} from '#/lexicons'
@@ -108,12 +108,16 @@ function FeedPageInner({
     }
   }, [isPageFocused, hasNew, setHomeBadge])
 
+  const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
+  const anchorOnScroll = IS_ANDROID && (isDiscoverFeed || feed === 'following')
   const scrollToTop = useCallback(() => {
+    // Release the anchor before the refresh can prepend new posts.
+    if (anchorOnScroll) setIsScrolledDown(false)
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: -headerOffset,
     })
-  }, [headerOffset])
+  }, [anchorOnScroll, headerOffset])
 
   const onSoftReset = useCallback(() => {
     const isScreenFocused =
@@ -155,7 +159,6 @@ function FeedPageInner({
   }, [ax, scrollToTop, feed, queryClient])
 
   const shouldPrefetch = IS_NATIVE && isPageAdjacent
-  const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
   return (
     <View
       testID={testID}
@@ -173,6 +176,7 @@ function FeedPageInner({
             disablePoll={hasNew || !isPageFocused}
             scrollElRef={scrollElRef}
             onScrolledDownChange={setIsScrolledDown}
+            anchorVisiblePost={anchorOnScroll && isScrolledDown}
             onHasNew={setHasNew}
             renderEmptyState={renderEmptyState}
             renderEndOfFeed={renderEndOfFeed}

@@ -896,6 +896,9 @@ importers:
       '@rollipop/expo':
         specifier: 1.0.0-beta.6
         version: 1.0.0-beta.6(patch_hash=2a836bd36b43aa305abc41d234b45aea6b633988e4a57100724a48a9f9e12d80)(expo@58.0.23)(rollipop@1.0.0-beta.6(patch_hash=ce4684bb6d335a62ba6d4e4fbde35d0ffb27deacf47ef02f59fafb14da5b1946)(@types/node@24.12.4)(crossws@0.4.17(srvx@1.0.11))(srvx@1.0.11)(supports-color@8.1.1))
+      '@rollipop/rolldown':
+        specifier: 1.3.0
+        version: 1.3.0
       '@sentry/bundler-plugins':
         specifier: 10.74.0
         version: 10.74.0(rollup@4.71.1)(supports-color@8.1.1)(webpack@5.106.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(csso@5.0.5)(esbuild@0.25.12)(lightningcss@1.32.0)(postcss@8.5.31))

@@ -356,6 +356,7 @@
     "@react-native/typescript-config": "0.88.1",
     "@rolldown/plugin-babel": "0.3.2",
     "@rollipop/expo": "1.0.0-beta.6",
+    "@rollipop/rolldown": "1.3.0",
     "@sentry/bundler-plugins": "10.74.0",
     "@testing-library/react-native": "^13.2.0",
     "@types/chroma-js": "^3.1.2",

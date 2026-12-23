@@ -95,38 +95,41 @@ export function typescriptPreStripBabelOptions(id) {
 }
 
 export function appBabelPlugins({mode = 'development', platform}) {
-  if (platform !== 'native' && platform !== 'web') {
+  if (platform !== 'native') {
     throw new Error(`Unknown Babel plugin platform: ${platform}`)
   }
 
   const isProduction = mode === 'production'
-  const plugins = ['@lingui/babel-plugin-lingui-macro']
-
-  if (platform === 'native') {
+  const plugins = [
+    '@lingui/babel-plugin-lingui-macro',
     /*
      * Native React Compiler runs in Rollipop's Oxc transform after this Babel
      * pass (as a load hook), so Lingui and widgets are transformed first.
      */
-    plugins.push(widgetsPlugin)
-  } else {
-    plugins.push(['babel-plugin-react-compiler', {target: '19'}])
-  }
-
-  plugins.push(
+    widgetsPlugin,
     '@expo/ui/babel-plugin',
     [sentryComponentAnnotatePlugin, sentryAnnotateOptions],
-  )
+  ]
 
   if (isProduction) {
     plugins.push('babel-plugin-transform-remove-console')
   }
 
-  if (platform === 'web') {
-    plugins.push([
-      'react-native-worklets/plugin',
-      {bundleMode: false, strictGlobal: true},
-    ])
-  }
-
   return plugins
+}
+
+export function webBabelPluginGroups({mode = 'development'} = {}) {
+  const isProduction = mode === 'production'
+  return {
+    preCompiler: ['@lingui/babel-plugin-lingui-macro'],
+    postCompiler: [
+      '@expo/ui/babel-plugin',
+      [sentryComponentAnnotatePlugin, sentryAnnotateOptions],
+      ...(isProduction ? ['babel-plugin-transform-remove-console'] : []),
+      [
+        'react-native-worklets/plugin',
+        {bundleMode: false, strictGlobal: true},
+      ],
+    ],
+  }
 }

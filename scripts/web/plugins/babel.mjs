@@ -1,7 +1,9 @@
 import * as babel from '@babel/core'
 import babelPlugin from '@rolldown/plugin-babel'
+import {availableParallelism} from 'node:os'
 
-import {appBabelPlugins, stripSentryDebug} from '../../bundler/shared.mjs'
+import {stripSentryDebug, webBabelPluginGroups} from '../../bundler/shared.mjs'
+import {createOxcCompilerPlugin} from './oxc-compiler.mjs'
 
 function flowPlugin() {
   const flowMarker = /@(?:flow|noflow|providesModule)\b/
@@ -38,11 +40,23 @@ function flowPlugin() {
   }
 }
 
+function babelWorkerCount() {
+  return Math.max(1, Math.min(8, Math.ceil(availableParallelism() / 2)))
+}
+
 export async function createBabelPlugins({mode, projectRoot}) {
-  const appPlugin = await babelPlugin({
+  const {preCompiler, postCompiler} = webBabelPluginGroups({mode})
+  const parallel = babelWorkerCount()
+  const prePlugin = await babelPlugin({
     cwd: projectRoot,
-    parallel: 8,
-    plugins: appBabelPlugins({mode, platform: 'web'}),
+    parallel,
+    plugins: preCompiler,
+  })
+  const oxcPlugin = createOxcCompilerPlugin()
+  const postPlugin = await babelPlugin({
+    cwd: projectRoot,
+    parallel,
+    plugins: postCompiler,
   })
   const sentryPlugin = await babelPlugin({
     include: /[\\/]node_modules[\\/]@sentry[\\/]/,
@@ -54,5 +68,5 @@ export async function createBabelPlugins({mode, projectRoot}) {
     plugins: [stripSentryDebug],
   })
 
-  return [appPlugin, sentryPlugin, flowPlugin()]
+  return [prePlugin, oxcPlugin, postPlugin, sentryPlugin, flowPlugin()]
 }

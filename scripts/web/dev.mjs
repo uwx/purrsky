@@ -9,6 +9,8 @@ import {fileURLToPath} from 'node:url'
 import {watch} from 'rolldown'
 
 import {loadWebEnv} from './env.mjs'
+import {createProgressPlugin} from './plugins/progress.mjs'
+import {createProgressReporter} from './progress.mjs'
 import {createWebConfig} from './rolldown.config.mjs'
 
 const projectRoot = path.resolve(
@@ -96,11 +98,22 @@ async function sendFile(req, res, filePath) {
 
 const tempDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'witchsky-web-'))
 loadWebEnv(projectRoot, 'development')
+const progress = createProgressReporter()
 const config = await createWebConfig({
   mode: 'development',
   projectRoot,
   outputDir: tempDir,
 })
+config.plugins.push(createProgressPlugin(progress))
+const onLog = config.onLog
+config.onLog = (level, log, defaultHandler) => {
+  progress.clear()
+  try {
+    onLog(level, log, defaultHandler)
+  } finally {
+    progress.redraw()
+  }
+}
 
 const sseClients = new Set()
 let server
@@ -236,8 +249,10 @@ const watcher = watch(config)
 watcher.on('event', async event => {
   if (event.code === 'BUNDLE_START') {
     building = true
+    progress.start({rebuild: !firstBuild})
   } else if (event.code === 'BUNDLE_END') {
     building = false
+    progress.finish()
     try {
       await event.result.close()
     } catch {
@@ -251,6 +266,7 @@ watcher.on('event', async event => {
     }
   } else if (event.code === 'ERROR') {
     building = false
+    progress.finish()
     console.error(event.error?.message ?? event.error)
   }
 })
@@ -258,6 +274,7 @@ watcher.on('event', async event => {
 async function shutdown() {
   if (shuttingDown) return
   shuttingDown = true
+  progress.finish()
   if (building) console.log('Waiting for build to stop...')
   for (const response of sseClients) response.end()
   sseClients.clear()

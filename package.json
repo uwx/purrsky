@@ -8,6 +8,7 @@
     "./src/platform/globals.web.ts",
     "./src/platform/polyfills*",
     "./src/platform/markBundleStartTime.ts",
+    "./src/lib/moderation/label-definitions.ts",
     "./index.ts",
     "./index.web.ts"
   ],
@@ -127,9 +128,9 @@
   "dependencies": {
     "@assembless/react-native-material-you": "1.0.0-beta.4",
     "@atproto/api": "0.20.37",
-    "@atproto/common-web": "0.5.10",
-    "@atproto/lex": "0.8.0",
-    "@atproto/lex-password-session": "0.3.9",
+    "@atproto/common-web": "0.5.23",
+    "@atproto/lex": "0.8.4",
+    "@atproto/lex-password-session": "0.4.1",
     "@atproto/lex-space": "0.1.0",
     "@atproto/oauth-client-browser": "0.5.4",
     "@atproto/oauth-client-expo": "0.1.12",
@@ -156,7 +157,7 @@
     "@bsky.app/tapper": "^0.8.0",
     "@bsky.app/video": "0.5.2",
     "@bsky.app/video-compressor": "0.3.3",
-    "@bsky/sdk": "1.8.0",
+    "@bsky/sdk": "2.0.0",
     "@dasl/tile-host": "^4.0.0",
     "@dasl/tile-lexicon": "^4.1.0",
     "@dasl/tile-loader": "^5.1.0",
@@ -332,7 +333,7 @@
     "tippy.js": "^6.3.7",
     "tlds": "^1.234.0",
     "tldts": "^6.1.46",
-    "unicode-segmenter": "0.14.5",
+    "unicode-segmenter": "0.17.3",
     "unicodeit": "^0.7.5",
     "uri-js": "^4.4.1",
     "zod": "^3.25.76"

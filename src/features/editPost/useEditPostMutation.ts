@@ -2,7 +2,7 @@ import {AtUri, toDatetimeString} from '@atproto/syntax'
 import {type RichText} from '@bsky/sdk/richtext'
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
-import {resolveRT} from '#/lib/api'
+import {resolveRichText} from '#/lib/api/resolveRichText'
 import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
 import {until} from '#/lib/async/until'
 import {type SelfLabel} from '#/lib/moderation'
@@ -87,11 +87,15 @@ export function useEditPostMutation() {
       let text = original.text
       let facets = original.facets
       if (richtext) {
-        const rt = await resolveRT(appviewClient, richtext, name =>
-          fetchBluemojiItemQuery(queryClient, {did: repo, name}).catch(
-            () => null,
-          ),
-        )
+        const rt = await resolveRichText({
+          appviewClient,
+          text: richtext.text,
+          syntax: true,
+          lookupEmoji: name =>
+            fetchBluemojiItemQuery(queryClient, {did: repo, name}).catch(
+              () => null,
+            ),
+        })
         text = rt.text
         facets = rt.facets?.length ? rt.facets : undefined
       }

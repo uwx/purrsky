@@ -1367,7 +1367,10 @@ export function useAgent(): AtpAgent {
       return createPublicAgent()
     }
 
-    const agent = new LegacyAgent(null, bundle.session)
+    const agent = new LegacyAgent(
+      null,
+      bundle.session as unknown as ConstructorParameters<typeof LegacyAgent>[1],
+    )
     return agent as unknown as AtpAgent
   }, [bundle])
 }

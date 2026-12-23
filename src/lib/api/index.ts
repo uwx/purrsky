@@ -14,19 +14,13 @@ import {type PollDraft} from '#/lib/api/poll'
 import {createPoll, deletePoll, tokimekiPollUrl} from '#/lib/api/poll-publish'
 import {collection, parseTags, snapshot} from '#/features/decoration/model'
 import {type LinkResolvers} from '#/lib/api/resolve'
+import {resolveRichText} from '#/lib/api/resolveRichText'
 import {retry} from '#/lib/async/retry'
 import {withCreator} from '#/lib/at-card'
 import {IMAGE_SIZE_CONFIG_POSTS, MAX_TAGS} from '#/lib/constants'
 import {createGameDescription} from '#/lib/games/kind'
 import {makeProfileLink} from '#/lib/routes/links'
 import {isNetworkError} from '#/lib/strings/errors'
-import {
-  applyFacetSyntax,
-  parseMarkdownLinks,
-  resolveSyntaxMentions,
-  shortenLinks,
-  stripInvalidMentions,
-} from '#/lib/strings/rich-text-manip'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
 import {compressImage} from '#/state/gallery'
@@ -46,7 +40,6 @@ import {
 } from '#/view/com/composer/state/composer'
 import {APP_NAME, IS_IOS, IS_WEB} from '#/env'
 import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
-import {detectBluemojiFacets} from '#/features/bluemoji/util'
 import {makeEventUrl} from '#/features/events/url'
 import {buildGameTile} from '#/features/games/tile'
 import {
@@ -312,12 +305,16 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
     const publicText = draft.decoration?.tags
       ? new RichText({text: parseTags(source).text})
       : draft.richtext
-    const rtPromise = resolveRT(opts.appviewClient, publicText, name =>
-      fetchBluemojiItemQuery(
-        queryClient,
-        draft.bluemoji?.[name] ?? {did, name},
-      ).catch(() => null),
-    )
+    const rtPromise = resolveRichText({
+      appviewClient: opts.appviewClient,
+      text: publicText.text,
+      syntax: true,
+      lookupEmoji: name =>
+        fetchBluemojiItemQuery(
+          queryClient,
+          draft.bluemoji?.[name] ?? {did, name},
+        ).catch(() => null),
+    })
     const embedPromise = draft.embed.poll
       ? Promise.resolve(undefined)
       : resolveEmbed(
@@ -554,57 +551,6 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
     ...(poll ? {poll} : {}),
     ...(eventRef ? {event: eventRef} : {}),
   }
-}
-
-/**
- * Trims the text, detects and resolves facets, shortens links, and drops
- * mentions that didn't resolve, as for a post about to be published.
- */
-export async function resolveRT(
-  appviewClient: Client,
-  richtext: RichText,
-  lookupEmoji: Parameters<typeof detectBluemojiFacets>[1],
-) {
-  const trimmedText = richtext.text
-    // Trim leading whitespace-only lines (but don't break ASCII art).
-    .replace(/^(\s*\n)+/, '')
-    // Trim any trailing whitespace.
-    .trimEnd()
-  const {text: parsedText, facets: markdownFacets} = parseMarkdownLinks(
-    new RichText({text: trimmedText}, {cleanNewlines: true}).text,
-  )
-  let rt = new RichText({text: parsedText})
-  await rt.detectFacets(appviewClient)
-
-  if (markdownFacets.length > 0) {
-    const nonOverlapping = (rt.facets || []).filter(f => {
-      return !markdownFacets.some(mf => {
-        return (
-          (f.index.byteStart >= mf.index.byteStart &&
-            f.index.byteStart < mf.index.byteEnd) ||
-          (f.index.byteEnd > mf.index.byteStart &&
-            f.index.byteEnd <= mf.index.byteEnd) ||
-          (mf.index.byteStart >= f.index.byteStart &&
-            mf.index.byteStart < f.index.byteEnd)
-        )
-      })
-    })
-    rt.facets = [...nonOverlapping, ...markdownFacets].sort(
-      (a, b) => a.index.byteStart - b.index.byteStart,
-    ) as typeof rt.facets
-  }
-
-  await detectBluemojiFacets(rt, lookupEmoji)
-  rt = applyFacetSyntax(rt, {removeSyntax: true})
-  await resolveSyntaxMentions(rt, appviewClient)
-
-  if (rt.facets?.length === 0) {
-    delete rt.facets
-  }
-
-  rt = shortenLinks(rt, true, markdownFacets)
-  rt = stripInvalidMentions(rt)
-  return rt
 }
 
 export class ReplyDeletedError extends Error {

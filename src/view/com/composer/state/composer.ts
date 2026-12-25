@@ -184,6 +184,7 @@ export type PostAction =
   | {type: 'embed_add_images'; images: ComposerImage[]}
   | {type: 'embed_update_image'; image: ComposerImage}
   | {type: 'embed_remove_image'; image: ComposerImage}
+  | {type: 'embed_split_image'; image: ComposerImage; pieces: ComposerImage[]}
   | {
       type: 'embed_add_video'
       asset: ImagePickerAsset
@@ -389,17 +390,21 @@ export const MAX_GALLERY_IMAGES = 10
 /**
  * Picks the embed variant for a set of images. <=4 lands in the legacy
  * `app.bsky.embed.images` shape; >4 promotes to `app.bsky.embed.gallery`.
- * Anything beyond the gallery cap is dropped by the hard slice; callers
- * should already have enforced the cap upstream (picker, paste, etc),
- * and the reducer logs a warning when the cap is exceeded so the UI
- * layer can surface a toast.
+ * A split wide image also keeps the gallery variant at <=4 so its pieces
+ * render as a carousel. Anything beyond the gallery cap is dropped by the
+ * hard slice; callers should already have enforced the cap upstream
+ * (picker, paste, split, etc), and the reducer logs a warning when the cap
+ * is exceeded so the UI layer can surface a toast.
  */
-function imagesToMediaVariant(
+export function imagesToMediaVariant(
   images: ComposerImage[],
 ): ImagesMedia | GalleryMedia {
-  return images.length <= LEGACY_IMAGES_EMBED_MAX
-    ? {type: 'images', images: images.slice(0, LEGACY_IMAGES_EMBED_MAX)}
-    : {type: 'gallery', images: images.slice(0, MAX_GALLERY_IMAGES)}
+  const useGallery =
+    images.length > LEGACY_IMAGES_EMBED_MAX ||
+    (images.length > 1 && images.some(image => image.carousel))
+  return useGallery
+    ? {type: 'gallery', images: images.slice(0, MAX_GALLERY_IMAGES)}
+    : {type: 'images', images: images.slice(0, LEGACY_IMAGES_EMBED_MAX)}
 }
 
 export function composerReducer(
@@ -841,6 +846,45 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
         }
       }
       return state
+    }
+    case 'embed_split_image': {
+      const prevMedia = state.embed.media
+      if (
+        (prevMedia?.type !== 'images' && prevMedia?.type !== 'gallery') ||
+        action.pieces.length === 0
+      ) {
+        return state
+      }
+
+      const index = prevMedia.images.findIndex(
+        img => img.source.id === action.image.source.id,
+      )
+      if (index === -1) {
+        return state
+      }
+
+      const nextCount = prevMedia.images.length - 1 + action.pieces.length
+      if (nextCount > MAX_GALLERY_IMAGES) {
+        logger.warn('composer: image split exceeds MAX_GALLERY_IMAGES', {
+          prevCount: prevMedia.images.length,
+          pieceCount: action.pieces.length,
+          nextCount,
+        })
+        return state
+      }
+
+      const nextImages = [
+        ...prevMedia.images.slice(0, index),
+        ...action.pieces,
+        ...prevMedia.images.slice(index + 1),
+      ]
+      return {
+        ...state,
+        embed: {
+          ...state.embed,
+          media: imagesToMediaVariant(nextImages),
+        },
+      }
     }
     case 'embed_remove_image': {
       const prevMedia = state.embed.media

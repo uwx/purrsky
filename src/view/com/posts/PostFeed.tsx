@@ -27,6 +27,7 @@ import {DISCOVER_FEED_URI, KNOWN_SHUTDOWN_FEEDS} from '#/lib/constants'
 import {useBottomBarOffset} from '#/lib/hooks/useBottomBarOffset'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
+import {shouldUseExpandedImageLayout} from '#/lib/media/image-layout'
 import {quotesBlockedAccount} from '#/lib/quotesBlockedAccount'
 import {isNetworkError} from '#/lib/strings/errors'
 import {userStyle} from '#/lib/userstyles'
@@ -1352,12 +1353,13 @@ let PostFeed = ({
                 bsky.isType(app.bsky.embed.gallery.viewImage, item),
               ).length
             : post.embed.images.length
-          const useExpandedLayout = bsky.isType(
-            app.bsky.embed.gallery.view,
-            post.embed,
-          )
-            ? totalImages > 4
-            : ax.features.enabled(ax.features.PostGalleryEmbedEnable)
+          const useExpandedLayout = shouldUseExpandedImageLayout({
+            imageCount: totalImages,
+            isGallery: bsky.isType(app.bsky.embed.gallery.view, post.embed),
+            galleryEnabled: ax.features.enabled(
+              ax.features.PostGalleryEmbedEnable,
+            ),
+          })
           const layout =
             totalImages === 1
               ? 'single'

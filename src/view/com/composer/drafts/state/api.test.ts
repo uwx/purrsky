@@ -1,4 +1,6 @@
 import {type LinkResolvers} from '#/lib/api/resolve'
+import {getImageDim} from '#/lib/media/manip'
+import {type ComposerImage} from '#/state/gallery'
 import {
   composerReducer,
   createComposerState,
@@ -98,5 +100,68 @@ describe('restoring a draft with a tile', () => {
       type: 'link',
       uri: 'https://example.com/',
     })
+  })
+})
+
+describe('restoring split carousel drafts', () => {
+  function image(id: string, carousel = false): ComposerImage {
+    return {
+      alt: '',
+      ...(carousel ? {carousel: true as const} : {}),
+      source: {
+        id,
+        path: `file:///test/${id}.jpg`,
+        width: 100,
+        height: 100,
+        mime: 'image/jpeg',
+      },
+    }
+  }
+
+  async function roundTrip(images: ComposerImage[]) {
+    let state = createComposerState({
+      initText: undefined,
+      initMention: undefined,
+      initImageUris: undefined,
+      initQuoteUri: undefined,
+      initInteractionSettings: undefined,
+    })
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId: state.thread.posts[0].id,
+      postAction: {type: 'embed_add_images', images},
+    })
+    const {draft, localRefPaths} = await composerStateToDraft(
+      {} as LinkResolvers,
+      state,
+    )
+    const parsed = app.bsky.draft.defs.draft.parse(draft)
+    const {posts} = await draftToComposerPosts(parsed, localRefPaths)
+    return posts[0].embed.media
+  }
+
+  beforeEach(() => {
+    ;(getImageDim as jest.Mock).mockResolvedValue({width: 100, height: 100})
+  })
+
+  it('restores a marked two-piece split as a gallery', async () => {
+    const media = await roundTrip([
+      image('piece-1', true),
+      image('piece-2', true),
+    ])
+
+    expect(media?.type).toBe('gallery')
+    if (media?.type !== 'gallery') throw new Error('Missing gallery media')
+    expect(media.images).toHaveLength(2)
+    expect(media.images.every(img => img.carousel === true)).toBe(true)
+  })
+
+  it('restores two unmarked images as images', async () => {
+    const media = await roundTrip([image('ordinary-1'), image('ordinary-2')])
+
+    expect(media?.type).toBe('images')
+    if (media?.type !== 'images') throw new Error('Missing images media')
+    expect(media.images).toHaveLength(2)
+    expect(media.images.every(img => !img.carousel)).toBe(true)
   })
 })

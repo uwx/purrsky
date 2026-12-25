@@ -24,7 +24,7 @@ import {threadgateAllowUISettingToAllowRecordValue} from '#/state/queries/thread
 import {
   type ComposerState,
   type EmbedDraft,
-  LEGACY_IMAGES_EMBED_MAX,
+  imagesToMediaVariant,
   type PostDraft,
 } from '#/view/com/composer/state/composer'
 import {getShortenedLength} from '#/view/com/composer/state/shortened-length'
@@ -43,6 +43,14 @@ import * as storage from './storage'
 
 const DRAFT_POLL_KEY = 'communityBlackskyPoll'
 const DRAFT_EVENT_KEY = 'witchskyEvent'
+const DRAFT_CAROUSEL_KEY = 'witchskyCarousel'
+
+// app.bsky.draft.defs is not ours to extend, so the split-carousel marker
+// travels as an extra property that the draft schema passes through untouched.
+type DraftEmbedImageWithCarousel = AppBskyDraftDefs.DraftEmbedImage & {
+  $type: 'app.bsky.draft.defs#draftEmbedImage'
+  [DRAFT_CAROUSEL_KEY]?: true
+}
 
 // app.bsky.draft.defs is not ours to extend, so the poll and event travel as
 // extra properties that the draft schema passes through untouched.
@@ -264,7 +272,7 @@ function serializeImages(
       sourcePath,
     })
 
-    return {
+    const draftImage: DraftEmbedImageWithCarousel = {
       $type: 'app.bsky.draft.defs#draftEmbedImage' as const,
       localRef: {
         $type: 'app.bsky.draft.defs#draftEmbedLocalRef',
@@ -272,6 +280,10 @@ function serializeImages(
       },
       alt: image.alt || undefined,
     }
+    if (image.carousel) {
+      draftImage[DRAFT_CAROUSEL_KEY] = true
+    }
+    return draftImage
   })
 }
 
@@ -385,8 +397,13 @@ async function restoreDraftImages(
       height,
     })
 
+    const draftImage = img as DraftEmbedImageWithCarousel
+
     return {
       alt: img.alt || '',
+      ...(draftImage[DRAFT_CAROUSEL_KEY] === true
+        ? {carousel: true as const}
+        : {}),
       // Preserve the original localRefPath for reuse when saving
       localRefPath: img.localRef.path,
       source: {
@@ -612,10 +629,7 @@ export async function draftToComposerPosts(
         )
       }
       if (restoredImages.length > 0) {
-        embed.media =
-          restoredImages.length <= LEGACY_IMAGES_EMBED_MAX
-            ? {type: 'images', images: restoredImages}
-            : {type: 'gallery', images: restoredImages}
+        embed.media = imagesToMediaVariant(restoredImages)
       }
 
       // Restore GIF from external embed

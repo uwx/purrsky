@@ -52,7 +52,7 @@ export async function compressToFit(
  * iOS Safari draws large `<img>`s from a lower resolution copy, so the output
  * comes out blurry.
  */
-async function decode(source: ImageMeta) {
+export async function decode(source: ImageMeta) {
   const blob = await (await fetch(source.path)).blob()
   if (blob.type === 'image/svg+xml') {
     return decodeWithImage(blob, source)

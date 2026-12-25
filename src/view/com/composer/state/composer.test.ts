@@ -1,6 +1,13 @@
 import {RichText} from '@bsky/sdk/richtext'
 import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
-import {composerReducer, createComposerState, type PostAction} from './composer'
+import {type ComposerImage} from '#/state/gallery'
+import {
+  composerReducer,
+  createComposerState,
+  type ComposerState,
+  MAX_GALLERY_IMAGES,
+  type PostAction,
+} from './composer'
 
 jest.mock('#/state/gallery', () => ({
   createInitialImages: jest.fn(),
@@ -498,6 +505,123 @@ describe('composerReducer polls', () => {
     state = updatePost(state, {type: 'poll_add_option'})
 
     expect(state.thread.posts[0].poll?.theme).toBe('green')
+  })
+})
+
+describe('composerReducer split image carousel', () => {
+  function updateFirstPost(state: ComposerState, postAction: PostAction) {
+    return composerReducer(state, {
+      type: 'update_post',
+      postId: state.thread.posts[0].id,
+      postAction,
+    })
+  }
+
+  function image(id: string, carousel = false): ComposerImage {
+    return {
+      alt: '',
+      ...(carousel ? {carousel: true as const} : {}),
+      source: {
+        id,
+        path: `file:///test/${id}.jpg`,
+        width: 100,
+        height: 100,
+        mime: 'image/jpeg',
+      },
+    }
+  }
+
+  it('replaces a wide image in place with marked pieces and uses the gallery variant', () => {
+    const source = image('source')
+    let state = updateFirstPost(createState(), {
+      type: 'embed_add_images',
+      images: [image('left'), source, image('right')],
+    })
+    const pieces = [image('piece-1', true), image('piece-2', true)]
+    state = updateFirstPost(state, {
+      type: 'embed_split_image',
+      image: source,
+      pieces,
+    })
+
+    const media = state.thread.posts[0].embed.media
+    expect(media?.type).toBe('gallery')
+    if (media?.type !== 'gallery') throw new Error('Missing gallery media')
+    expect(media.images.map(img => img.source.id)).toEqual([
+      'left',
+      'piece-1',
+      'piece-2',
+      'right',
+    ])
+  })
+
+  it('demotes to images when removing one marked piece leaves a single image', () => {
+    const first = image('piece-1', true)
+    const second = image('piece-2', true)
+    let state = updateFirstPost(createState(), {
+      type: 'embed_add_images',
+      images: [first, second],
+    })
+    expect(state.thread.posts[0].embed.media?.type).toBe('gallery')
+
+    state = updateFirstPost(state, {type: 'embed_remove_image', image: second})
+    const media = state.thread.posts[0].embed.media
+    expect(media?.type).toBe('images')
+    if (media?.type !== 'images') throw new Error('Missing images media')
+    expect(media.images.map(img => img.source.id)).toEqual(['piece-1'])
+  })
+
+  it('stays a gallery while a marked piece remains and demotes when all are removed', () => {
+    const first = image('piece-1', true)
+    const second = image('piece-2', true)
+    let state = updateFirstPost(createState(), {
+      type: 'embed_add_images',
+      images: [first, second],
+    })
+    state = updateFirstPost(state, {
+      type: 'embed_add_images',
+      images: [image('ordinary-1'), image('ordinary-2')],
+    })
+    expect(state.thread.posts[0].embed.media?.type).toBe('gallery')
+
+    state = updateFirstPost(state, {type: 'embed_remove_image', image: first})
+    expect(state.thread.posts[0].embed.media?.type).toBe('gallery')
+
+    state = updateFirstPost(state, {type: 'embed_remove_image', image: second})
+    const media = state.thread.posts[0].embed.media
+    expect(media?.type).toBe('images')
+    if (media?.type !== 'images') throw new Error('Missing images media')
+    expect(media.images.map(img => img.source.id)).toEqual([
+      'ordinary-1',
+      'ordinary-2',
+    ])
+  })
+
+  it('rejects a split that would exceed the gallery cap', () => {
+    const source = image('source')
+    let state = updateFirstPost(createState(), {
+      type: 'embed_add_images',
+      images: [
+        source,
+        ...Array.from({length: MAX_GALLERY_IMAGES - 1}, (_, i) =>
+          image(`extra-${i}`),
+        ),
+      ],
+    })
+    const previousPost = state.thread.posts[0]
+
+    state = updateFirstPost(state, {
+      type: 'embed_split_image',
+      image: source,
+      pieces: [image('piece-1', true), image('piece-2', true)],
+    })
+
+    expect(state.thread.posts[0]).toBe(previousPost)
+    const media = state.thread.posts[0].embed.media
+    expect(media?.type).toBe('gallery')
+    if (media?.type !== 'gallery') throw new Error('Missing gallery media')
+    expect(media.images).toHaveLength(MAX_GALLERY_IMAGES)
+    expect(media.images[0]).toBe(source)
   })
 })
 

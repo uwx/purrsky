@@ -1,12 +1,13 @@
 import {Directory, File, Paths} from 'expo-file-system'
-import {type ImageManipulatorContext, SaveFormat} from 'expo-image-manipulator'
+import {type ImageManipulatorContext} from 'expo-image-manipulator'
 import {type BlobRef} from '@atproto/api'
 import {nanoid} from 'nanoid/non-secure'
 
 import {getImageCacheDirectory, moveIfNecessary} from '#/lib/media/image/cache'
-import {renderImage} from '#/lib/media/image-manipulator'
+import {cropRegions} from '#/lib/media/image/cropRegions'
 import {getImageDim} from '#/lib/media/manip'
 import {openCropper} from '#/lib/media/picker'
+import {getWideImageSplit} from '#/lib/media/wide-image'
 import {isCancelledError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {IS_NATIVE, IS_WEB} from '#/env'
@@ -32,6 +33,11 @@ type ComposerImageBase = {
   alt: string
   source: ImageSource
   blobRef?: BlobRef
+  /**
+   * Created by splitting a wide image. Keeps the composer on the gallery
+   * embed variant even when there are four or fewer images.
+   */
+  carousel?: true
   /** Original localRef path from draft, if editing an existing draft. Used to reuse the same storage key. */
   localRefPath?: string
 }
@@ -124,6 +130,7 @@ export async function cropImage(img: ComposerImage): Promise<ComposerImage> {
     return {
       alt: img.alt,
       source: source,
+      carousel: img.carousel,
       transformed: {
         path: await moveIfNecessary(cropped.path),
         width: cropped.width,
@@ -151,23 +158,16 @@ export async function manipulateImage(
       return img
     }
 
-    return {alt: img.alt, source: img.source}
+    return {alt: img.alt, source: img.source, carousel: img.carousel}
   }
 
-  const source = img.source
-  const result = await renderImage(source.path, context => context.crop(crop), {
-    format: SaveFormat.PNG,
-  })
+  const [transformed] = await cropRegions(img.source, [crop])
 
   return {
     alt: img.alt,
     source: img.source,
-    transformed: {
-      path: await moveIfNecessary(result.uri),
-      width: result.width,
-      height: result.height,
-      mime: 'image/png',
-    },
+    carousel: img.carousel,
+    transformed,
     manips: trans,
   }
 }
@@ -176,10 +176,38 @@ export function resetImageManipulation(
   img: ComposerImage,
 ): ComposerImageWithoutTransformation {
   if (img.transformed !== undefined) {
-    return {alt: img.alt, source: img.source}
+    return {alt: img.alt, source: img.source, carousel: img.carousel}
   }
 
   return img
+}
+
+/**
+ * Split a very wide image into equal-height columns suitable for the gallery
+ * carousel. Non-wide images are returned unchanged.
+ *
+ * Pieces are always PNG: the recorded mime can be a guess, and encoding a
+ * transparent image as JPEG turns it black. Upload compression converts opaque
+ * pieces to JPEG.
+ */
+export async function splitWideImage(
+  img: ComposerImage,
+): Promise<ComposerImage[]> {
+  const visible = img.transformed ?? img.source
+  const split = getWideImageSplit({
+    width: visible.width,
+    height: visible.height,
+  })
+  if (!split) {
+    return [img]
+  }
+
+  const pieces = await cropRegions(visible, split.rects)
+  return pieces.map((piece, index) => ({
+    alt: index === 0 ? img.alt : '',
+    carousel: true,
+    source: {id: nanoid(), ...piece},
+  }))
 }
 
 /**

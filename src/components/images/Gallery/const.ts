@@ -1,2 +1,4 @@
-export const MIN_ASPECT_RATIO = 2 / 3 // portrait limit
-export const MAX_ASPECT_RATIO = 3 / 2 // landscape limit
+export {
+  MAX_GALLERY_ASPECT_RATIO as MAX_ASPECT_RATIO,
+  MIN_GALLERY_ASPECT_RATIO as MIN_ASPECT_RATIO,
+} from '#/lib/media/image-aspect'

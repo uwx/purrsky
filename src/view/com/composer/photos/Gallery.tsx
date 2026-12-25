@@ -1,5 +1,6 @@
 import {memo, useMemo, useState} from 'react'
 import {
+  ActivityIndicator,
   findNodeHandle,
   type ImageStyle,
   Keyboard,
@@ -13,13 +14,15 @@ import {
 import {Image} from 'expo-image'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {Trans, useLingui as useLinguiMacro} from '@lingui/react/macro'
 
 import {useWebMediaQueries} from '#/lib/hooks/useWebMediaQueries'
 import {type Dimensions} from '#/lib/media/types'
+import {getWideImageSplit} from '#/lib/media/wide-image'
 import {getShapeStyle} from '#/lib/shapes'
 import {colors} from '#/lib/styles'
-import {type ComposerImage, cropImage} from '#/state/gallery'
+import {logger} from '#/logger'
+import {type ComposerImage, cropImage, splitWideImage} from '#/state/gallery'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
@@ -27,13 +30,15 @@ import * as Dialog from '#/components/Dialog'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {Pencil_Stroke2_Corner0_Rounded as PencilIcon} from '#/components/icons/Pencil'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
+import {Split2x1_Stroke2_Corner0_Rounded as SplitIcon} from '#/components/icons/Split'
 import {TimesLarge_Stroke2_Corner0_Rounded as TimesIcon} from '#/components/icons/Times'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
+import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE} from '#/env'
 import {imageAltTextKey, useRegisterAltTextEditor} from '../altTextResolver'
-import {type PostAction} from '../state/composer'
+import {MAX_GALLERY_IMAGES, type PostAction} from '../state/composer'
 import {EditImageDialog} from './EditImageDialog'
 import {ImageAltTextDialog} from './ImageAltTextDialog'
 
@@ -78,6 +83,59 @@ const GalleryInner = ({
   languages,
 }: GalleryInnerProps) => {
   const {isMobile} = useWebMediaQueries()
+  const {t: l} = useLinguiMacro()
+
+  const onSplit = async (image: ComposerImage) => {
+    const visible = image.transformed ?? image.source
+    const split = getWideImageSplit({
+      width: visible.width,
+      height: visible.height,
+    })
+    if (!split) {
+      return
+    }
+
+    if (split.count > MAX_GALLERY_IMAGES) {
+      Toast.show(
+        l({
+          message: 'This image is too wide to split into a carousel.',
+          comment:
+            'Toast shown when a wide image needs more carousel pieces than a post can hold',
+        }),
+        {type: 'warning'},
+      )
+      return
+    }
+
+    // The image being replaced frees one slot before the pieces are added.
+    const available = MAX_GALLERY_IMAGES - images.length + 1
+    if (split.count > available) {
+      Toast.show(
+        l({
+          message: 'Remove some images to make room for this carousel.',
+          comment:
+            'Toast shown when splitting a wide image would exceed the post gallery cap',
+        }),
+        {type: 'warning'},
+      )
+      return
+    }
+
+    try {
+      const pieces = await splitWideImage(image)
+      dispatch({type: 'embed_split_image', image, pieces})
+    } catch (e) {
+      logger.error('Failed to split wide image', {safeMessage: e})
+      Toast.show(
+        l({
+          message: 'Unable to split image. Please try again.',
+          comment:
+            'Toast shown when cropping a wide image into carousel pieces fails',
+        }),
+        {type: 'error'},
+      )
+    }
+  }
 
   const {altTextControlStyle, imageControlsStyle, imageStyle} = useMemo(() => {
     // Cap columns at 4 so tiles stay tappable when MAX_GALLERY_IMAGES is high;
@@ -132,6 +190,7 @@ const GalleryInner = ({
               onRemove={() => {
                 dispatch({type: 'embed_remove_image', image})
               }}
+              onSplit={() => onSplit(image)}
             />
           )
         })}
@@ -156,6 +215,7 @@ type GalleryItemProps = {
   imageStyle?: ImageStyle
   onChange: (next: ComposerImage) => void
   onRemove: () => void
+  onSplit: () => Promise<void>
 }
 
 const GalleryItem = ({
@@ -166,10 +226,12 @@ const GalleryItem = ({
   imageStyle,
   onChange,
   onRemove,
+  onSplit,
 }: GalleryItemProps): React.ReactNode => {
   const {_} = useLingui()
   const t = useTheme()
   const ax = useAnalytics()
+  const [splitting, setSplitting] = useState(false)
 
   const altTextControl = Dialog.useDialogControl()
   const editControl = Dialog.useDialogControl()
@@ -204,6 +266,21 @@ const GalleryItem = ({
     altTextControl.open()
   }
   useRegisterAltTextEditor(imageAltTextKey(image.source.id), onAltTextEdit)
+
+  const visible = image.transformed ?? image.source
+  const canSplit =
+    getWideImageSplit({
+      width: visible.width,
+      height: visible.height,
+    }) !== null
+
+  const onSplitPress = () => {
+    if (splitting) {
+      return
+    }
+    setSplitting(true)
+    void onSplit().finally(() => setSplitting(false))
+  }
 
   return (
     <View
@@ -272,6 +349,31 @@ const GalleryItem = ({
         style={styles.altTextHiddenRegion}
       />
 
+      {canSplit && (
+        <TouchableOpacity
+          testID="splitPhotoButton"
+          accessibilityRole="button"
+          accessibilityLabel={_(msg`Split into image carousel`)}
+          accessibilityHint={_(
+            msg`Crops this wide image into pieces and adds them as a carousel.`,
+          )}
+          disabled={splitting}
+          onPress={onSplitPress}
+          style={[
+            getShapeStyle(
+              enableSquareButtons,
+              styles.imageControlSquare,
+              styles.imageControl,
+            ),
+            styles.splitControl,
+          ]}>
+          {splitting ? (
+            <ActivityIndicator size="small" color={colors.white} />
+          ) : (
+            <SplitIcon width={12} style={{color: colors.white}} />
+          )}
+        </TouchableOpacity>
+      )}
       <Image
         testID="selectedPhotoImage"
         style={[styles.image, imageStyle]}
@@ -331,6 +433,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.75)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  splitControl: {
+    position: 'absolute',
+    right: 4,
+    bottom: 4,
+    zIndex: 2,
   },
   altTextControl: {
     position: 'absolute',

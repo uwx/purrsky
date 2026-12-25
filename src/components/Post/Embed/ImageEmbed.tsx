@@ -5,6 +5,7 @@ import {Image} from 'expo-image'
 
 import {getPostMediaDownloadName} from '#/lib/media/downloadFilename'
 import {resolveEmbedImageUris} from '#/lib/media/embed-image-formats'
+import {shouldUseExpandedImageLayout} from '#/lib/media/image-layout'
 import {getRecordImageMimeType} from '#/lib/media/recordImageMimeType'
 import {getShapeRadius} from '#/lib/shapes'
 import {userStyle} from '#/lib/userstyles'
@@ -33,8 +34,6 @@ import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {type EmbedType} from '#/types/bsky/post'
 import {type CommonProps} from './types'
-
-const MAX_GRID_IMAGES = 4
 
 export function ImageEmbed({
   embed,
@@ -88,9 +87,11 @@ export function ImageEmbed({
   })
   const useExpandedLayout = imageLayout
     ? imageLayout === 'carousel'
-    : embed.type === 'gallery'
-      ? images.length > MAX_GRID_IMAGES
-      : ax.features.enabled(ax.features.PostGalleryEmbedEnable)
+    : shouldUseExpandedImageLayout({
+        imageCount: images.length,
+        isGallery: embed.type === 'gallery',
+        galleryEnabled: ax.features.enabled(ax.features.PostGalleryEmbedEnable),
+      })
 
   const layout: 'single' | 'grid' | 'carousel' =
     images.length === 1 ? 'single' : useExpandedLayout ? 'carousel' : 'grid'

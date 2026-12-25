@@ -1,12 +1,12 @@
 import {File, Paths} from 'expo-file-system'
-import {type ImageResult, SaveFormat} from 'expo-image-manipulator'
+import {type ImageResult} from 'expo-image-manipulator'
 import {byteLength} from 'base64-js'
 
 import {createLimit} from '#/lib/async/limit'
 import {moveIfNecessary} from '#/lib/media/image/cache'
 import {compressToFit} from '#/lib/media/image/compressToFit'
+import {renderPng} from '#/lib/media/image/renderPng'
 import {renderedPngHasTransparency} from '#/lib/media/image/transparency'
-import {renderImage} from '#/lib/media/image-manipulator'
 import {type PickerImage} from '#/lib/media/picker.shared'
 import {type ComposerImage, type ImageMeta} from '#/state/gallery'
 import {IS_NATIVE} from '#/env'
@@ -63,16 +63,7 @@ async function compressAsPng(
   let selectedUri: string | undefined
 
   async function render() {
-    const [width, height] = containImageRes(
-      source.width,
-      source.height,
-      currentDimension,
-    )
-    const result = await renderImage(
-      source.path,
-      context => context.resize({width, height}),
-      {compress: 1, format: SaveFormat.PNG, base64: true},
-    )
+    const result = await renderPng(source, currentDimension)
     intermediateUris.push(result.uri)
     if (!result.base64) throw new Error('Unable to compress image')
     return result
@@ -121,16 +112,4 @@ function deleteIntermediate(uri: string) {
       URL.revokeObjectURL(uri)
     }
   } catch {}
-}
-
-function containImageRes(
-  w: number,
-  h: number,
-  max: number,
-): [width: number, height: number] {
-  const scale = Math.min(1, max / Math.max(w, h))
-  return [
-    Math.max(1, Math.floor(w * scale)),
-    Math.max(1, Math.floor(h * scale)),
-  ]
 }

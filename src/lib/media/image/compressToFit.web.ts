@@ -21,7 +21,8 @@ export async function compressToFit(
     let longSide = Math.min(Math.max(image.width, image.height), maxDimension)
 
     for (let attempt = 0; attempt < MAX_DIMENSION_ATTEMPTS; attempt++) {
-      const canvas = draw(image, longSide)
+      // White, since JPEG has no transparency.
+      const canvas = draw(image, longSide, '#ffffff')
       try {
         const fit = await findEncoding(canvas, maxSize)
         if (fit) {
@@ -97,10 +98,14 @@ async function decodeWithImage(blob: Blob, source: ImageMeta) {
 }
 
 /**
- * Draws the image with its long side at `longSide` (never upscaling), onto
- * white since JPEG has no transparency.
+ * Draws the image with its long side at `longSide` (never upscaling), keeping
+ * its transparency unless there's a `background`.
  */
-function draw(image: ImageBitmap, longSide: number) {
+export function draw(
+  image: ImageBitmap,
+  longSide: number,
+  background?: string,
+) {
   const scale = Math.min(longSide / Math.max(image.width, image.height), 1)
   const width = Math.max(1, Math.round(image.width * scale))
   const height = Math.max(1, Math.round(image.height * scale))
@@ -125,8 +130,10 @@ function draw(image: ImageBitmap, longSide: number) {
   }
 
   const {canvas, context} = createCanvas(width, height)
-  context.fillStyle = '#ffffff'
-  context.fillRect(0, 0, width, height)
+  if (background) {
+    context.fillStyle = background
+    context.fillRect(0, 0, width, height)
+  }
   context.drawImage(source, 0, 0, width, height)
   if (source instanceof HTMLCanvasElement) {
     releaseCanvas(source)
@@ -179,7 +186,7 @@ function encode(canvas: HTMLCanvasElement, quality: number) {
  * Safari keeps a canvas's pixels until it's garbage collected unless it's
  * shrunk to nothing.
  */
-function releaseCanvas(canvas: HTMLCanvasElement) {
+export function releaseCanvas(canvas: HTMLCanvasElement) {
   canvas.width = 0
   canvas.height = 0
 }

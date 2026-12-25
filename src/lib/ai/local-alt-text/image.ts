@@ -2,20 +2,7 @@ import {SaveFormat} from 'expo-image-manipulator'
 import {decode} from 'jpeg-js'
 
 import {renderImage} from '#/lib/media/image-manipulator'
-
-/**
- * Longest edge fed to the model. The native preprocessor letterboxes to
- * 512x512 and the web image processor tiles at 512, so larger input is
- * discarded anyway.
- */
-const MAX_EDGE = 512
-
-export type ModelImage = {
-  /** RGBA pixels, height-major, 4 bytes per pixel. */
-  data: Uint8Array
-  width: number
-  height: number
-}
+import {MODEL_IMAGE_MAX_EDGE, type ModelImage} from './protocol'
 
 const BASE64_ALPHABET =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
@@ -46,16 +33,15 @@ export function base64ToBytes(base64: string): Uint8Array {
 }
 
 /**
- * Renders the composer image down to at most {@link MAX_EDGE} on its long edge
- * (or `maxEdge`) and decodes it to RGBA for the model. JPEG rather than PNG
- * because the intermediate is throwaway and PNG encoding of a photo is far
- * slower.
+ * Renders the composer image down to at most `maxEdge` on its long edge and
+ * decodes it to RGBA for the model. JPEG rather than PNG because the
+ * intermediate is throwaway and PNG encoding of a photo is far slower.
  */
 export async function loadModelImage(
   uri: string,
   width: number,
   height: number,
-  maxEdge = MAX_EDGE,
+  maxEdge = MODEL_IMAGE_MAX_EDGE,
 ): Promise<ModelImage> {
   const scale = Math.min(1, maxEdge / Math.max(width, height, 1))
   const targetWidth = Math.max(1, Math.round(width * scale))

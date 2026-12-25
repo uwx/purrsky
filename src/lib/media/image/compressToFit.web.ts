@@ -2,6 +2,8 @@ import {QualitySearch} from '#/lib/media/image/qualitySearch'
 import {type PickerImage} from '#/lib/media/picker.shared'
 import {type ImageMeta} from '#/state/gallery'
 
+type DecodeSource = Pick<ImageMeta, 'path' | 'width' | 'height'>
+
 /** Same as expo-bluesky-image-compressor on native. */
 const MAX_DIMENSION_ATTEMPTS = 4
 const SHRINK_FACTOR = 0.8
@@ -53,7 +55,7 @@ export async function compressToFit(
  * iOS Safari draws large `<img>`s from a lower resolution copy, so the output
  * comes out blurry.
  */
-export async function decode(source: ImageMeta) {
+export async function decode(source: DecodeSource) {
   const blob = await (await fetch(source.path)).blob()
   if (blob.type === 'image/svg+xml') {
     return decodeWithImage(blob, source)
@@ -76,7 +78,7 @@ export async function decode(source: ImageMeta) {
  * `createImageBitmap` can't decode, and for browsers whose
  * `createImageBitmap` rejects our options.
  */
-async function decodeWithImage(blob: Blob, source: ImageMeta) {
+async function decodeWithImage(blob: Blob, source: DecodeSource) {
   const url = URL.createObjectURL(blob)
   try {
     const image = new Image()

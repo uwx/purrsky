@@ -7,6 +7,20 @@ export type LocalAltTextStage = OnDeviceStage
 
 export type LocalAltTextProgress = OnDeviceProgress
 
+/**
+ * Longest edge fed to the alt text model. The native preprocessor letterboxes
+ * to 512x512 and the web image processor tiles at 512, so larger input is
+ * discarded anyway.
+ */
+export const MODEL_IMAGE_MAX_EDGE = 512
+
+export type ModelImage = {
+  /** RGBA pixels, height-major, 4 bytes per pixel. */
+  data: Uint8Array
+  width: number
+  height: number
+}
+
 export type WorkerGenerateRequest = {
   id: number
   type: 'generate'
